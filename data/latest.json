@@ -26,47 +26,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.007,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 66.04,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.75,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.499,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.099,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.211,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.976,
-          "min_in": 0.75,
+          "average_in": 0.799,
+          "min_in": 0.5,
           "max_in": 1.0,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -97,47 +100,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.006,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 59.68,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.713,
-          "min_in": 0.5,
-          "max_in": 1.0,
+          "average_in": 0.431,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.1,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.223,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.911,
-          "min_in": 0.5,
+          "average_in": 0.763,
+          "min_in": 0.25,
           "max_in": 1.0,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -168,47 +174,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.01,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 99.52,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.75,
-          "min_in": 0.75,
-          "max_in": 0.75,
+          "average_in": 0.5,
+          "min_in": 0.5,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.1,
-          "min_in": 0.1,
-          "max_in": 0.1,
+          "average_in": 0.25,
+          "min_in": 0.25,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 1.0,
+          "average_in": 0.821,
           "min_in": 0.75,
           "max_in": 1.0,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -221,16 +230,13 @@
       "source": "https://api.water.usgs.gov/nldi/linked-data/nwissite/USGS-09361500/basin",
       "periods": {
         "Day 1": {
-          "average_in": 0.002,
+          "average_in": 0.0,
           "min_in": 0.0,
-          "max_in": 0.01,
-          "coverage_pct": 15.39,
-          "issue_time": "2026-11-28 22:07:40",
-          "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-11-30 00:00:00"
-          ],
-          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
+          "max_in": 0.0,
+          "coverage_pct": 0.0,
+          "issue_time": null,
+          "valid_period": null,
+          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 2": {
           "average_in": 0.0,
@@ -242,47 +248,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.001,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 10.19,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.612,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.335,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.067,
+          "average_in": 0.139,
           "min_in": 0.01,
-          "max_in": 0.1,
-          "coverage_pct": 99.91,
-          "issue_time": "2026-11-28 16:18:21",
+          "max_in": 0.25,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.707,
-          "min_in": 0.5,
+          "average_in": 0.584,
+          "min_in": 0.25,
           "max_in": 1.0,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -322,38 +331,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.704,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.453,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.087,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.193,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.855,
+          "average_in": 0.697,
           "min_in": 0.5,
-          "max_in": 1.0,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -397,38 +406,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.251,
-          "min_in": 0.25,
-          "max_in": 0.5,
+          "average_in": 0.115,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.008,
-          "min_in": 0.0,
-          "max_in": 0.01,
-          "coverage_pct": 77.65,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.051,
+          "min_in": 0.01,
+          "max_in": 0.1,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.255,
-          "min_in": 0.25,
+          "average_in": 0.251,
+          "min_in": 0.1,
           "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -467,26 +476,26 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.25,
-          "min_in": 0.25,
+          "average_in": 0.119,
+          "min_in": 0.1,
           "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.007,
-          "min_in": 0.0,
-          "max_in": 0.01,
-          "coverage_pct": 66.93,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.05,
+          "min_in": 0.01,
+          "max_in": 0.1,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
@@ -495,10 +504,10 @@
           "min_in": 0.25,
           "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -537,38 +546,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.203,
-          "min_in": 0.1,
+          "average_in": 0.11,
+          "min_in": 0.01,
           "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.005,
-          "min_in": 0.0,
-          "max_in": 0.01,
-          "coverage_pct": 45.54,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.029,
+          "min_in": 0.01,
+          "max_in": 0.1,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.216,
+          "average_in": 0.199,
           "min_in": 0.1,
           "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -607,38 +616,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.236,
+          "average_in": 0.15,
           "min_in": 0.1,
           "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.006,
-          "min_in": 0.0,
-          "max_in": 0.01,
-          "coverage_pct": 55.92,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.056,
+          "min_in": 0.01,
+          "max_in": 0.1,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.261,
+          "average_in": 0.249,
           "min_in": 0.1,
-          "max_in": 0.5,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -677,35 +686,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.153,
-          "min_in": 0.1,
-          "max_in": 0.25,
+          "average_in": 0.096,
+          "min_in": 0.01,
+          "max_in": 0.1,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.0,
-          "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "average_in": 0.023,
+          "min_in": 0.01,
+          "max_in": 0.1,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
+          "valid_period": [
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.16,
+          "average_in": 0.163,
           "min_in": 0.1,
           "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -735,47 +747,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.007,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 70.16,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.749,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.498,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.099,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.226,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.954,
-          "min_in": 0.75,
+          "average_in": 0.807,
+          "min_in": 0.5,
           "max_in": 1.0,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -814,38 +829,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.316,
-          "min_in": 0.25,
-          "max_in": 0.5,
+          "average_in": 0.18,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.011,
-          "min_in": 0.0,
+          "average_in": 0.082,
+          "min_in": 0.01,
           "max_in": 0.1,
-          "coverage_pct": 99.69,
-          "issue_time": "2026-11-28 16:18:21",
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.336,
+          "average_in": 0.325,
           "min_in": 0.25,
-          "max_in": 0.75,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -884,38 +899,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.606,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.368,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.056,
-          "min_in": 0.01,
+          "average_in": 0.1,
+          "min_in": 0.1,
           "max_in": 0.1,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.728,
+          "average_in": 0.592,
           "min_in": 0.5,
-          "max_in": 1.0,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -929,14 +944,11 @@
         "Day 1": {
           "average_in": 0.0,
           "min_in": 0.0,
-          "max_in": 0.01,
-          "coverage_pct": 0.01,
-          "issue_time": "2026-11-28 22:07:40",
-          "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-11-30 00:00:00"
-          ],
-          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
+          "max_in": 0.0,
+          "coverage_pct": 0.0,
+          "issue_time": null,
+          "valid_period": null,
+          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 2": {
           "average_in": 0.0,
@@ -948,47 +960,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.001,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 14.19,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.698,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.442,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.066,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.12,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.785,
+          "average_in": 0.633,
           "min_in": 0.5,
-          "max_in": 1.0,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1027,38 +1042,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.665,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.333,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.1,
+          "average_in": 0.165,
           "min_in": 0.1,
-          "max_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.769,
-          "min_in": 0.75,
-          "max_in": 1.0,
+          "average_in": 0.608,
+          "min_in": 0.5,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1088,47 +1103,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.005,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 45.78,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.652,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.38,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.1,
+          "average_in": 0.209,
           "min_in": 0.1,
-          "max_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.802,
+          "average_in": 0.652,
           "min_in": 0.5,
           "max_in": 1.0,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1167,38 +1185,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.558,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.284,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.062,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.129,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.63,
-          "min_in": 0.5,
-          "max_in": 1.0,
+          "average_in": 0.531,
+          "min_in": 0.25,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1228,47 +1246,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.006,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 61.54,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.698,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.456,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.1,
+          "average_in": 0.241,
           "min_in": 0.1,
-          "max_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.894,
-          "min_in": 0.75,
+          "average_in": 0.761,
+          "min_in": 0.5,
           "max_in": 1.0,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1307,38 +1328,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.359,
-          "min_in": 0.25,
-          "max_in": 0.5,
+          "average_in": 0.218,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.02,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.1,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.404,
+          "average_in": 0.348,
           "min_in": 0.25,
-          "max_in": 0.75,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1377,38 +1398,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.323,
-          "min_in": 0.25,
-          "max_in": 0.5,
+          "average_in": 0.234,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.01,
-          "min_in": 0.01,
-          "max_in": 0.01,
+          "average_in": 0.1,
+          "min_in": 0.1,
+          "max_in": 0.1,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.405,
+          "average_in": 0.291,
           "min_in": 0.25,
           "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1447,38 +1468,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.354,
-          "min_in": 0.25,
-          "max_in": 0.75,
+          "average_in": 0.246,
+          "min_in": 0.1,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.018,
-          "min_in": 0.0,
-          "max_in": 0.1,
-          "coverage_pct": 86.26,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.107,
+          "min_in": 0.01,
+          "max_in": 0.25,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.441,
+          "average_in": 0.338,
           "min_in": 0.25,
-          "max_in": 1.0,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1517,38 +1538,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.387,
-          "min_in": 0.25,
-          "max_in": 0.75,
+          "average_in": 0.249,
+          "min_in": 0.1,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.025,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.114,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.446,
+          "average_in": 0.378,
           "min_in": 0.25,
-          "max_in": 1.0,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1587,38 +1608,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.221,
+          "average_in": 0.116,
           "min_in": 0.1,
           "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.005,
-          "min_in": 0.0,
-          "max_in": 0.01,
-          "coverage_pct": 52.36,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.052,
+          "min_in": 0.01,
+          "max_in": 0.1,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.226,
+          "average_in": 0.231,
           "min_in": 0.1,
           "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1657,38 +1678,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.516,
+          "average_in": 0.269,
           "min_in": 0.25,
-          "max_in": 0.75,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.038,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.109,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.612,
+          "average_in": 0.479,
           "min_in": 0.25,
-          "max_in": 1.0,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1718,47 +1739,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.006,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 57.55,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.715,
-          "min_in": 0.5,
-          "max_in": 1.0,
+          "average_in": 0.434,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.1,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.224,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.911,
-          "min_in": 0.5,
+          "average_in": 0.762,
+          "min_in": 0.25,
           "max_in": 1.0,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1797,35 +1821,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.101,
-          "min_in": 0.1,
-          "max_in": 0.25,
+          "average_in": 0.073,
+          "min_in": 0.01,
+          "max_in": 0.1,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.0,
-          "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "average_in": 0.01,
+          "min_in": 0.01,
+          "max_in": 0.01,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
+          "valid_period": [
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.103,
-          "min_in": 0.1,
+          "average_in": 0.104,
+          "min_in": 0.01,
           "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1864,38 +1891,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.53,
+          "average_in": 0.332,
           "min_in": 0.25,
-          "max_in": 0.75,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.053,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.134,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.63,
+          "average_in": 0.578,
           "min_in": 0.25,
           "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1925,47 +1952,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.001,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 6.57,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.557,
+          "average_in": 0.324,
           "min_in": 0.25,
-          "max_in": 0.75,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.078,
-          "min_in": 0.01,
-          "max_in": 0.1,
+          "average_in": 0.171,
+          "min_in": 0.1,
+          "max_in": 0.25,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.674,
+          "average_in": 0.602,
           "min_in": 0.25,
-          "max_in": 1.0,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -1977,16 +2007,13 @@
       "parent_huc8": "14080104",
       "periods": {
         "Day 1": {
-          "average_in": 0.007,
+          "average_in": 0.0,
           "min_in": 0.0,
-          "max_in": 0.01,
-          "coverage_pct": 65.67,
-          "issue_time": "2026-11-28 22:07:40",
-          "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-11-30 00:00:00"
-          ],
-          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
+          "max_in": 0.0,
+          "coverage_pct": 0.0,
+          "issue_time": null,
+          "valid_period": null,
+          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 2": {
           "average_in": 0.0,
@@ -2007,38 +2034,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.5,
-          "min_in": 0.5,
+          "average_in": 0.251,
+          "min_in": 0.25,
           "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.01,
-          "min_in": 0.0,
-          "max_in": 0.01,
-          "coverage_pct": 99.61,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.097,
+          "min_in": 0.01,
+          "max_in": 0.1,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.524,
-          "min_in": 0.5,
-          "max_in": 0.75,
+          "average_in": 0.497,
+          "min_in": 0.25,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -2052,16 +2079,13 @@
       "huc8": "14080104",
       "periods": {
         "Day 1": {
-          "average_in": 0.001,
+          "average_in": 0.0,
           "min_in": 0.0,
-          "max_in": 0.01,
-          "coverage_pct": 7.64,
-          "issue_time": "2026-11-28 22:07:40",
-          "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-11-30 00:00:00"
-          ],
-          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
+          "max_in": 0.0,
+          "coverage_pct": 0.0,
+          "issue_time": null,
+          "valid_period": null,
+          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 2": {
           "average_in": 0.0,
@@ -2073,47 +2097,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.001,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 10.36,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.491,
-          "min_in": 0.1,
-          "max_in": 0.75,
+          "average_in": 0.281,
+          "min_in": 0.01,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.048,
-          "min_in": 0.0,
-          "max_in": 0.1,
-          "coverage_pct": 89.02,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.119,
+          "min_in": 0.01,
+          "max_in": 0.25,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.569,
+          "average_in": 0.476,
           "min_in": 0.1,
           "max_in": 1.0,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -2144,45 +2171,48 @@
         "Day 3": {
           "average_in": 0.0,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 0.95,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.266,
-          "min_in": 0.1,
-          "max_in": 1.0,
+          "average_in": 0.141,
+          "min_in": 0.01,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.01,
-          "min_in": 0.0,
-          "max_in": 0.1,
-          "coverage_pct": 58.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.059,
+          "min_in": 0.01,
+          "max_in": 0.25,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.293,
+          "average_in": 0.239,
           "min_in": 0.1,
-          "max_in": 1.25,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -2211,47 +2241,50 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Day 3": {
-          "average_in": 0.0,
+          "average_in": 0.001,
           "min_in": 0.0,
-          "max_in": 0.0,
-          "coverage_pct": 0.0,
-          "issue_time": null,
-          "valid_period": null,
-          "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+          "max_in": 0.01,
+          "coverage_pct": 6.74,
+          "issue_time": "2026-11-29 10:12:37",
+          "valid_period": [
+            "2026-12-01 12:00:00",
+            "2026-12-02 12:00:00"
+          ],
+          "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 4-5": {
-          "average_in": 0.352,
-          "min_in": 0.1,
-          "max_in": 1.0,
+          "average_in": 0.223,
+          "min_in": 0.01,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.019,
+          "average_in": 0.11,
           "min_in": 0.0,
-          "max_in": 0.1,
-          "coverage_pct": 71.73,
-          "issue_time": "2026-11-28 16:18:21",
+          "max_in": 0.25,
+          "coverage_pct": 99.59,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.389,
-          "min_in": 0.1,
+          "average_in": 0.4,
+          "min_in": 0.01,
           "max_in": 1.0,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -2289,38 +2322,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.171,
+          "average_in": 0.09,
           "min_in": 0.01,
-          "max_in": 0.75,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.004,
-          "min_in": 0.0,
-          "max_in": 0.1,
-          "coverage_pct": 24.18,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.03,
+          "min_in": 0.01,
+          "max_in": 0.25,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.189,
+          "average_in": 0.142,
           "min_in": 0.01,
-          "max_in": 1.0,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -2358,38 +2391,38 @@
           "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
         },
         "Days 4-5": {
-          "average_in": 0.215,
+          "average_in": 0.136,
           "min_in": 0.01,
-          "max_in": 0.75,
+          "max_in": 0.5,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 16:18:21",
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-02 00:00:00",
-            "2026-12-04 00:00:00"
+            "2026-12-02 12:00:00",
+            "2026-12-04 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 6-7": {
-          "average_in": 0.009,
-          "min_in": 0.0,
-          "max_in": 0.1,
-          "coverage_pct": 50.33,
-          "issue_time": "2026-11-28 16:18:21",
+          "average_in": 0.051,
+          "min_in": 0.01,
+          "max_in": 0.25,
+          "coverage_pct": 100.0,
+          "issue_time": "2026-11-29 04:50:26",
           "valid_period": [
-            "2026-12-04 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-12-04 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         },
         "Days 1-7": {
-          "average_in": 0.233,
-          "min_in": 0.01,
-          "max_in": 1.0,
+          "average_in": 0.221,
+          "min_in": 0.1,
+          "max_in": 0.75,
           "coverage_pct": 100.0,
-          "issue_time": "2026-11-28 22:32:08",
+          "issue_time": "2026-11-29 10:31:31",
           "valid_period": [
-            "2026-11-29 00:00:00",
-            "2026-12-06 00:00:00"
+            "2026-11-29 12:00:00",
+            "2026-12-06 12:00:00"
           ],
           "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
         }
@@ -2398,7 +2431,7 @@
   },
   "watershed_source": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4",
   "watershed_level": "USGS HUC8 full subbasins intersecting La Plata County",
-  "generated_utc": "2026-11-29T01:31:52.354361+00:00",
+  "generated_utc": "2026-11-29T13:30:31.983089+00:00",
   "location": "La Plata County CO",
   "source": "https://mapservices.weather.noaa.gov/vector/rest/services/precip/wpc_qpf/MapServer",
   "periods": {
@@ -2407,10 +2440,10 @@
       "min_in": 0.0,
       "max_in": 0.0,
       "coverage_pct": 0.0,
-      "issue_time": "2026-11-28 22:07:40",
+      "issue_time": "2026-11-29 10:07:50",
       "valid_period": [
-        "2026-11-29 00:00:00",
-        "2026-11-30 00:00:00"
+        "2026-11-29 12:00:00",
+        "2026-11-30 12:00:00"
       ],
       "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
     },
@@ -2419,58 +2452,58 @@
       "min_in": 0.0,
       "max_in": 0.0,
       "coverage_pct": 0.0,
-      "issue_time": "2026-11-28 22:13:06",
+      "issue_time": "2026-11-29 10:05:35",
       "valid_period": [
-        "2026-11-30 00:00:00",
-        "2026-12-01 00:00:00"
+        "2026-11-30 12:00:00",
+        "2026-12-01 12:00:00"
       ],
       "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
     },
     "Day 3": {
-      "average_in": 0.0,
+      "average_in": 0.001,
       "min_in": 0.0,
-      "max_in": 0.0,
-      "coverage_pct": 0.0,
-      "issue_time": "2026-11-28 22:14:42",
+      "max_in": 0.01,
+      "coverage_pct": 14.23,
+      "issue_time": "2026-11-29 10:12:37",
       "valid_period": [
-        "2026-12-01 00:00:00",
-        "2026-12-02 00:00:00"
+        "2026-12-01 12:00:00",
+        "2026-12-02 12:00:00"
       ],
-      "note": "No WPC mapped precipitation polygons intersect the county; below display threshold, not necessarily exactly zero."
+      "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
     },
     "Days 4-5": {
-      "average_in": 0.472,
-      "min_in": 0.25,
-      "max_in": 0.75,
+      "average_in": 0.289,
+      "min_in": 0.1,
+      "max_in": 0.5,
       "coverage_pct": 100.0,
-      "issue_time": "2026-11-28 16:18:21",
+      "issue_time": "2026-11-29 04:50:26",
       "valid_period": [
-        "2026-12-02 00:00:00",
-        "2026-12-04 00:00:00"
+        "2026-12-02 12:00:00",
+        "2026-12-04 12:00:00"
       ],
       "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
     },
     "Days 6-7": {
-      "average_in": 0.048,
-      "min_in": 0.0,
-      "max_in": 0.1,
-      "coverage_pct": 95.44,
-      "issue_time": "2026-11-28 16:18:21",
+      "average_in": 0.142,
+      "min_in": 0.01,
+      "max_in": 0.25,
+      "coverage_pct": 100.0,
+      "issue_time": "2026-11-29 04:50:26",
       "valid_period": [
-        "2026-12-04 00:00:00",
-        "2026-12-06 00:00:00"
+        "2026-12-04 12:00:00",
+        "2026-12-06 12:00:00"
       ],
       "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
     },
     "Days 1-7": {
-      "average_in": 0.564,
+      "average_in": 0.474,
       "min_in": 0.25,
       "max_in": 1.0,
       "coverage_pct": 100.0,
-      "issue_time": "2026-11-28 22:32:08",
+      "issue_time": "2026-11-29 10:31:31",
       "valid_period": [
-        "2026-11-29 00:00:00",
-        "2026-12-06 00:00:00"
+        "2026-11-29 12:00:00",
+        "2026-12-06 12:00:00"
       ],
       "note": "Areas outside WPC QPF contours are treated as zero; area average is a lower-bound approximation."
     }
