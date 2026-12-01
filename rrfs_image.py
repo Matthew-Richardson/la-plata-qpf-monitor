@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
@@ -21,6 +22,10 @@ IMAGE = 'LPC_RRFS_precip_vs_rain_preview.png'
 MAX_AGE = timedelta(hours=18)
 
 
+class ManifestFreshnessError(ValueError):
+    """Raised when the published RRFS cycle is not safe to deliver."""
+
+
 def timestamp(value):
     result = datetime.fromisoformat(value.replace('Z', '+00:00'))
     if result.tzinfo is None:
@@ -31,8 +36,23 @@ def timestamp(value):
 def validate_manifest(manifest, now):
     start = timestamp(manifest['initialized'])
     end = timestamp(manifest['frames'][-1]['valid'])
-    if not timedelta(0) <= now-start <= MAX_AGE or end <= now:
-        raise ValueError('RRFS run is stale, future-dated, or expired; image withheld')
+    age = now-start
+    reasons = []
+    if age < timedelta(0):
+        reasons.append(f'future-dated by {-age}')
+    elif age > MAX_AGE:
+        reasons.append(f'stale by {age-MAX_AGE} (age {age}, limit {MAX_AGE})')
+    if end <= now:
+        reasons.append(f'expired {now-end} ago')
+    if reasons:
+        details = (
+            f"directory={manifest.get('directory', 'missing')}, "
+            f"initialized={start.isoformat()}, forecast_end={end.isoformat()}, "
+            f"checked={now.isoformat()}"
+        )
+        raise ManifestFreshnessError(
+            'RRFS run is '+', '.join(reasons)+'; image withheld; '+details
+        )
     if manifest['completeThroughHour'] != 84 or manifest['frames'][-1]['hour'] != 84 or end-start != timedelta(hours=84):
         raise ValueError('RRFS forecast is not a complete 84-hour run')
     if not re.fullmatch(r'\d{10}', manifest['directory']) or manifest['directory'] != start.strftime('%Y%m%d%H'):
@@ -57,12 +77,18 @@ def validate_grid(grid, manifest):
 def fetch_forecast(destination, now):
     destination.mkdir(parents=True, exist_ok=True)
     # A publishing rollover may remove the old run between these two reads.
-    for attempt in range(2):
+    # Briefly retry a stale manifest so a just-publishing cycle can replace it.
+    for attempt in range(3):
         try:
-            response = requests.get(BASE+'/manifest.json', params={'t': now.timestamp()}, timeout=45)
+            checked = datetime.now(timezone.utc)
+            response = requests.get(
+                BASE+'/manifest.json',
+                params={'t': f'{checked.timestamp()}-{attempt}'},
+                timeout=45,
+            )
             response.raise_for_status()
             manifest = response.json()
-            validate_manifest(manifest, now)
+            validate_manifest(manifest, checked)
             response = requests.get(BASE+'/'+manifest['directory']+'/grid-084.json', timeout=45)
             response.raise_for_status()
             grid = response.json()
@@ -70,8 +96,13 @@ def fetch_forecast(destination, now):
             (destination/'manifest.json').write_text(json.dumps(manifest))
             (destination/'grid.json').write_text(json.dumps(grid))
             return manifest
+        except ManifestFreshnessError as exc:
+            if attempt == 2:
+                raise
+            print(f'{exc}; retrying manifest in 10 seconds', file=sys.stderr)
+            time.sleep(10)
         except requests.HTTPError:
-            if attempt:
+            if attempt == 2:
                 raise
 
 
