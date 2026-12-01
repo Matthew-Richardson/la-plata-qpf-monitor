@@ -80,10 +80,10 @@ def fetch_forecast(destination, now):
     # Briefly retry a stale manifest so a just-publishing cycle can replace it.
     for attempt in range(3):
         try:
-            checked = datetime.now(timezone.utc)
+            checked = now
             response = requests.get(
                 BASE+'/manifest.json',
-                params={'t': f'{checked.timestamp()}-{attempt}'},
+                params={'t': f'{datetime.now(timezone.utc).timestamp()}-{attempt}'},
                 timeout=45,
             )
             response.raise_for_status()
