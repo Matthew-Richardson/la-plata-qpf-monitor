@@ -33,9 +33,18 @@ def timestamp(value):
     return result.astimezone(timezone.utc)
 
 
-def validate_manifest(manifest, now):
+def manifest_period(manifest):
     start = timestamp(manifest['initialized'])
     end = timestamp(manifest['frames'][-1]['valid'])
+    if manifest['completeThroughHour'] != 84 or manifest['frames'][-1]['hour'] != 84 or end-start != timedelta(hours=84):
+        raise ValueError('RRFS forecast is not a complete 84-hour run')
+    if not re.fullmatch(r'\d{10}', manifest['directory']) or manifest['directory'] != start.strftime('%Y%m%d%H'):
+        raise ValueError('RRFS directory and initialization disagree')
+    return start, end
+
+
+def validate_manifest(manifest, now):
+    start, end = manifest_period(manifest)
     age = now-start
     reasons = []
     if age < timedelta(0):
@@ -53,10 +62,6 @@ def validate_manifest(manifest, now):
         raise ManifestFreshnessError(
             'RRFS run is '+', '.join(reasons)+'; image withheld; '+details
         )
-    if manifest['completeThroughHour'] != 84 or manifest['frames'][-1]['hour'] != 84 or end-start != timedelta(hours=84):
-        raise ValueError('RRFS forecast is not a complete 84-hour run')
-    if not re.fullmatch(r'\d{10}', manifest['directory']) or manifest['directory'] != start.strftime('%Y%m%d%H'):
-        raise ValueError('RRFS directory and initialization disagree')
     grid = manifest['grid']
     reference = json.loads((ROOT/'assets/rrfs/watershed-weights.json').read_text())['grid']
     if any(grid[key] != reference[key] for key in ('width', 'height', 'bounds')):
@@ -72,6 +77,18 @@ def validate_grid(grid, manifest):
             raise ValueError('Missing or invalid RRFS '+field+' grid')
     if any(rain > total + .02 for total, rain in zip(grid['qpf'], grid['rain'])):
         raise ValueError('RRFS rainfall exceeds total precipitation')
+
+
+def fetch_latest_manifest():
+    response = requests.get(
+        BASE+'/manifest.json',
+        params={'t': datetime.now(timezone.utc).timestamp()},
+        timeout=45,
+    )
+    response.raise_for_status()
+    manifest = response.json()
+    manifest_period(manifest)
+    return manifest
 
 
 def fetch_forecast(destination, now):
@@ -142,6 +159,50 @@ def caption(manifest, current=None, previous=None):
     return 'RRFS 84h totals: '+label+'.'
 
 
+def post_text(text):
+    bot = os.environ.get('GROUPME_BOT_ID')
+    if not bot:
+        raise RuntimeError('RRFS status message requires GitHub Actions secret GROUPME_BOT_ID')
+    response = requests.post(
+        'https://api.groupme.com/v3/bots/post',
+        json={'bot_id': bot, 'text': text},
+        timeout=30,
+    )
+    if not response.ok:
+        raise RuntimeError(f'GroupMe RRFS status post failed (HTTP {response.status_code})')
+
+
+def send_current_notice(state_path, now, force=False):
+    """Explain a withheld image only when the prior post is still the newest cycle."""
+    slot = delivery_slot(now)
+    if slot is None:
+        print('RRFS status: outside daytime delivery window')
+        return False
+    state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    if not force and state.get('last_current_notice_slot') == slot:
+        print('RRFS status already delivered for '+slot)
+        return False
+    previous_cycle = state.get('cycle')
+    if not previous_cycle:
+        print('RRFS status withheld: no successfully posted image baseline')
+        return False
+    manifest = fetch_latest_manifest()
+    if manifest['directory'] != previous_cycle:
+        print('RRFS status withheld: latest manifest does not match the previously posted image')
+        return False
+    _, end = manifest_period(manifest)
+    if end <= now:
+        message = 'RRFS: No current cycle available; the previous image has expired and was not reposted.'
+    else:
+        message = 'RRFS: Previous image remains the newest available model cycle; no replacement image posted.'
+    post_text(message)
+    state.update(last_current_notice_slot=slot, last_current_notice_at=now.isoformat())
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(state, indent=2)+'\n')
+    print('RRFS status delivered for '+slot)
+    return True
+
+
 def send(destination, state_path, now, force=False):
     slot = delivery_slot(now)
     if slot is None:
@@ -185,7 +246,7 @@ def send(destination, state_path, now, force=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('render', 'send'))
+    parser.add_argument('command', choices=('render', 'send', 'notice-current'))
     parser.add_argument('--directory', type=Path, default=ROOT/'data/rrfs-map')
     parser.add_argument('--state', type=Path, default=ROOT/'data/rrfs_image_state.json')
     parser.add_argument('--force', action='store_true')
@@ -193,6 +254,8 @@ def main():
     now = datetime.now(timezone.utc)
     if args.command == 'render':
         render(args.directory, now)
+    elif args.command == 'notice-current':
+        send_current_notice(args.state, now, force=args.force)
     else:
         send(args.directory, args.state, now, force=args.force)
 
