@@ -67,3 +67,15 @@ def test_fetch_latest_manifest_rejects_incomplete_cycle(monkeypatch):
         assert '84-hour' in str(exc)
     else:
         raise AssertionError('incomplete cycle should not support a current-image notice')
+
+
+def test_comparison_profile_uses_last_different_published_run(tmp_path):
+    profiles = tmp_path/'profiles.json'
+    profiles.write_text(json.dumps({'profiles': [
+        {'cycle': '2026120112'}, {'cycle': '2026120206'}
+    ]}))
+    assert rrfs.select_comparison_profile(profiles, '2026120206') == {'cycle': '2026120112'}
+
+
+def test_comparison_profile_is_absent_without_history(tmp_path):
+    assert rrfs.select_comparison_profile(tmp_path/'missing.json', '2026120206') is None
