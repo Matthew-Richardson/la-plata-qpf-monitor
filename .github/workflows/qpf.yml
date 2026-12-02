@@ -9,6 +9,7 @@ on:
       - 'groupme_notify.py'
       - 'rrfs_image.py'
       - 'scripts/render_rrfs_comparison.py'
+      - 'scripts/render_rrfs_daily_table.py'
       - 'assets/rrfs/**'
       - 'local_rain_monitor.py'
       - 'operational_monitor.py'
@@ -66,7 +67,7 @@ jobs:
               report=json.load(source)
           print("essentially_dry="+("true" if essentially_no_moisture(report) else "false"))
           PYCODE
-      - name: Render latest RRFS comparison image
+      - name: Render latest RRFS map and daily table
         id: rrfs_render
         if: ${{ steps.moisture.outputs.essentially_dry != 'true' }}
         continue-on-error: true
@@ -93,7 +94,7 @@ jobs:
             git commit -m "Save GroupMe notification state"
             git push
           fi
-      - name: Send RRFS image to the QPF GroupMe
+      - name: Send RRFS map and daily table to the QPF GroupMe
         id: rrfs_send
         if: ${{ !cancelled() && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'success' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check')) }}
         env:
