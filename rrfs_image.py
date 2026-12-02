@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent
 BASE = 'https://matthew-richardson.github.io/LPC_rrfs/data'
 LOCAL = ZoneInfo('America/Denver')
 IMAGE = 'LPC_RRFS_precip_vs_rain_preview.png'
+TABLE_IMAGE = 'LPC_RRFS_daily_period_totals.png'
+GRID_HOURS = (24, 48, 72, 84)
 MAX_AGE = timedelta(hours=18)
 
 
@@ -91,7 +93,49 @@ def fetch_latest_manifest():
     return manifest
 
 
-def fetch_forecast(destination, now):
+def fetch_grid(cycle, hour):
+    """Fetch one cumulative RRFS grid from the published cycle archive."""
+    response = requests.get(BASE+f'/{cycle}/grid-{hour:03d}.json', timeout=45)
+    response.raise_for_status()
+    return response.json()
+
+
+def comparison_cycle(state, current_cycle):
+    """Choose the last successfully posted model cycle different from current."""
+    if state.get('cycle') and state['cycle'] != current_cycle:
+        return state['cycle'], state.get('forecast_start')
+    return state.get('previous_cycle'), state.get('previous_forecast_start')
+
+
+def fetch_comparison(destination, manifest, state_path):
+    """Download prior-run cumulative grids aligned to current daily boundaries."""
+    state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    cycle, initialized = comparison_cycle(state, manifest['directory'])
+    comparison = {'cycle': cycle, 'initialized': initialized, 'boundaries': {}}
+    if not cycle:
+        (destination/'comparison.json').write_text(json.dumps(comparison))
+        return
+    prior_start = timestamp(initialized) if initialized else datetime.strptime(cycle, '%Y%m%d%H').replace(tzinfo=timezone.utc)
+    current_start = timestamp(manifest['initialized'])
+    offset = int((current_start-prior_start).total_seconds()/3600)
+    for boundary in (0,)+GRID_HOURS:
+        prior_hour = offset+boundary
+        if prior_hour == 0:
+            comparison['boundaries'][str(boundary)] = {'hour': 0, 'file': None}
+        elif 0 < prior_hour <= 84 and prior_hour % 3 == 0:
+            try:
+                grid = fetch_grid(cycle, prior_hour)
+                validate_grid(grid, manifest)
+            except (requests.RequestException, ValueError) as exc:
+                print(f'Prior RRFS grid unavailable for f{prior_hour:03d}: {exc}', file=sys.stderr)
+                continue
+            filename = f'comparison-grid-{prior_hour:03d}.json'
+            (destination/filename).write_text(json.dumps(grid))
+            comparison['boundaries'][str(boundary)] = {'hour': prior_hour, 'file': filename}
+    (destination/'comparison.json').write_text(json.dumps(comparison))
+
+
+def fetch_forecast(destination, now, state_path):
     destination.mkdir(parents=True, exist_ok=True)
     # A publishing rollover may remove the old run between these two reads.
     # Briefly retry a stale manifest so a just-publishing cycle can replace it.
@@ -106,12 +150,16 @@ def fetch_forecast(destination, now):
             response.raise_for_status()
             manifest = response.json()
             validate_manifest(manifest, checked)
-            response = requests.get(BASE+'/'+manifest['directory']+'/grid-084.json', timeout=45)
-            response.raise_for_status()
-            grid = response.json()
-            validate_grid(grid, manifest)
+            grids = {}
+            for hour in GRID_HOURS:
+                grid = fetch_grid(manifest['directory'], hour)
+                validate_grid(grid, manifest)
+                grids[hour] = grid
             (destination/'manifest.json').write_text(json.dumps(manifest))
-            (destination/'grid.json').write_text(json.dumps(grid))
+            (destination/'grid.json').write_text(json.dumps(grids[84]))
+            for hour, grid in grids.items():
+                (destination/f'grid-{hour:03d}.json').write_text(json.dumps(grid))
+            fetch_comparison(destination, manifest, state_path)
             return manifest
         except ManifestFreshnessError as exc:
             if attempt == 2:
@@ -123,13 +171,16 @@ def fetch_forecast(destination, now):
                 raise
 
 
-def render(destination, now):
+def render(destination, state_path, now):
     destination.mkdir(parents=True, exist_ok=True)
     (destination/IMAGE).unlink(missing_ok=True)
-    manifest = fetch_forecast(destination, now)
+    (destination/TABLE_IMAGE).unlink(missing_ok=True)
+    manifest = fetch_forecast(destination, now, state_path)
     subprocess.run([sys.executable, str(ROOT/'scripts/render_rrfs_comparison.py'), str(destination)], check=True)
-    with Image.open(destination/IMAGE) as image:
-        image.verify()
+    subprocess.run([sys.executable, str(ROOT/'scripts/render_rrfs_daily_table.py'), str(destination)], check=True)
+    for filename in (IMAGE, TABLE_IMAGE):
+        with Image.open(destination/filename) as image:
+            image.verify()
     return manifest
 
 
@@ -170,6 +221,33 @@ def post_text(text):
     )
     if not response.ok:
         raise RuntimeError(f'GroupMe RRFS status post failed (HTTP {response.status_code})')
+
+
+def upload_image(path, token):
+    with Image.open(path) as image:
+        image.verify()
+    response = requests.post(
+        'https://image.groupme.com/pictures',
+        headers={'X-Access-Token': token, 'Content-Type': 'image/png'},
+        data=path.read_bytes(),
+        timeout=60,
+    )
+    if not response.ok:
+        raise RuntimeError(f'GroupMe image upload failed for {path.name} (HTTP {response.status_code})')
+    url = response.json()['payload']['url']
+    if urlparse(url).scheme != 'https' or urlparse(url).hostname != 'i.groupme.com':
+        raise ValueError('GroupMe returned an unexpected image URL')
+    return url
+
+
+def post_image(bot, text, url, label):
+    response = requests.post(
+        'https://api.groupme.com/v3/bots/post',
+        json={'bot_id': bot, 'text': text, 'attachments': [{'type': 'image', 'url': url}]},
+        timeout=30,
+    )
+    if not response.ok:
+        raise RuntimeError(f'GroupMe {label} post failed (HTTP {response.status_code})')
 
 
 def send_current_notice(state_path, now, force=False):
@@ -221,23 +299,17 @@ def send(destination, state_path, now, force=False):
     token = os.environ.get('GROUPME_ACCESS_TOKEN')
     if not bot or not token:
         raise RuntimeError('RRFS image requires GitHub Actions secrets GROUPME_BOT_ID and GROUPME_ACCESS_TOKEN; text delivery is unchanged')
-    with Image.open(destination/IMAGE) as image:
-        image.verify()
-    response = requests.post('https://image.groupme.com/pictures',
-                             headers={'X-Access-Token': token, 'Content-Type': 'image/png'},
-                             data=(destination/IMAGE).read_bytes(), timeout=60)
-    if not response.ok:
-        raise RuntimeError(f'GroupMe image upload failed (HTTP {response.status_code})')
-    url = response.json()['payload']['url']
-    if urlparse(url).scheme != 'https' or urlparse(url).hostname != 'i.groupme.com':
-        raise ValueError('GroupMe returned an unexpected image URL')
-    response = requests.post('https://api.groupme.com/v3/bots/post',
-                             json={'bot_id': bot, 'text': caption(manifest,totals,state.get('basin_totals')),
-                                   'attachments': [{'type': 'image', 'url': url}]}, timeout=30)
-    if not response.ok:
-        raise RuntimeError(f'GroupMe image post failed (HTTP {response.status_code})')
-    state.update(last_sent_slot=slot, cycle=manifest['directory'], sent_at=now.isoformat(), image_url=url, basin_totals=totals,
-                 forecast_start=manifest['initialized'], forecast_end=manifest['frames'][-1]['valid'])
+    map_url = upload_image(destination/IMAGE, token)
+    table_url = upload_image(destination/TABLE_IMAGE, token)
+    post_image(bot, caption(manifest, totals, state.get('basin_totals')), map_url, 'RRFS map')
+    post_image(bot, 'RRFS daily period totals; arrows show change from the previous model run.', table_url, 'RRFS daily table')
+    prior_cycle = state.get('cycle')
+    prior_start = state.get('forecast_start')
+    if prior_cycle and prior_cycle != manifest['directory']:
+        state.update(previous_cycle=prior_cycle, previous_forecast_start=prior_start)
+    state.update(last_sent_slot=slot, cycle=manifest['directory'], sent_at=now.isoformat(), image_url=map_url,
+                 table_image_url=table_url, basin_totals=totals, forecast_start=manifest['initialized'],
+                 forecast_end=manifest['frames'][-1]['valid'])
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state_path.write_text(json.dumps(state, indent=2)+'\n')
     print('RRFS image delivered for '+slot)
@@ -253,7 +325,7 @@ def main():
     args = parser.parse_args()
     now = datetime.now(timezone.utc)
     if args.command == 'render':
-        render(args.directory, now)
+        render(args.directory, args.state, now)
     elif args.command == 'notice-current':
         send_current_notice(args.state, now, force=args.force)
     else:
