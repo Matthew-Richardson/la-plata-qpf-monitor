@@ -110,51 +110,86 @@ def add_table(ax, title, subtitle, headers, rows, first_label, first_width=.23):
 manifest = json.loads((ROOT/'manifest.json').read_text())
 grid_spec = manifest['grid']
 size = grid_spec['width']*grid_spec['height']
-current_boundaries = [zero(size)]+[load_grid(ROOT/f'grid-{hour:03d}.json') for hour in BOUNDARIES[1:]]
-current_periods = periods(current_boundaries)
-
-comparison_path = ROOT/'comparison.json'
-comparison = json.loads(comparison_path.read_text()) if comparison_path.exists() else {'boundaries': {}}
-previous_boundaries = []
-for boundary in BOUNDARIES:
-    item = comparison.get('boundaries', {}).get(str(boundary))
-    if not item:
-        previous_boundaries.append(None)
-    elif item['hour'] == 0:
-        previous_boundaries.append(zero(size))
-    else:
-        previous_boundaries.append(load_grid(ROOT/item['file']))
-previous_periods = periods(previous_boundaries)
-
 features = json.loads((ASSETS/'watersheds.geojson').read_text())['features']
 names = {feature['properties']['id']: feature['properties']['shortName'] for feature in features}
 basins = json.loads((ASSETS/'watershed-weights.json').read_text())['basins']
 snow_points = json.loads((ASSETS/'snow-points.json').read_text())['points']
 
+
+def profile_metrics(grid):
+    return {
+        'basins': {
+            basin['id']: {field: weighted(grid[field], basin['samples']) for field in ('qpf', 'rain')}
+            for basin in basins
+        },
+        'towns': {
+            name: {field: model_cell(grid[field], lon, lat, grid_spec) for field in ('qpf', 'rain')}
+            for name, (lon, lat) in TOWNS.items()
+        },
+        'snow': {
+            point['name']: {'snow': model_cell(grid['snow'], point['lon'], point['lat'], grid_spec)}
+            for point in snow_points
+        },
+    }
+
+
+current_boundaries = [zero(size)]+[load_grid(ROOT/f'grid-{hour:03d}.json') for hour in BOUNDARIES[1:]]
+current_periods = periods(current_boundaries)
+current_profile = {
+    'cycle': manifest['directory'],
+    'initialized': manifest['initialized'],
+    'hours': {'0': profile_metrics(zero(size))},
+}
+for hour in range(3, 85, 3):
+    current_profile['hours'][str(hour)] = profile_metrics(load_grid(ROOT/f'grid-{hour:03d}.json'))
+(ROOT/'current-profile.json').write_text(json.dumps(current_profile))
+
+comparison_path = ROOT/'comparison.json'
+comparison = json.loads(comparison_path.read_text()) if comparison_path.exists() else {}
+current_start_utc = timestamp(manifest['initialized'])
+comparison_start_utc = timestamp(comparison['initialized']) if comparison.get('initialized') else None
+comparison_offset = None if comparison_start_utc is None else int((current_start_utc-comparison_start_utc).total_seconds()/3600)
+
+
+def prior_period(section, name, field, start_hour, end_hour):
+    if comparison_offset is None:
+        return None
+    start = comparison_offset+start_hour
+    end = comparison_offset+end_hour
+    try:
+        first = comparison['hours'][str(start)][section][name][field]
+        last = comparison['hours'][str(end)][section][name][field]
+    except (KeyError, TypeError):
+        return None
+    return max(last-first, 0)
+
 basin_rows = []
 for basin in basins:
     row = [names[basin['id']].replace(' · Lemon', ' / Lemon').replace(' / Durango', '').replace(' / Hesperus', '')]
-    for current, previous in zip(current_periods, previous_periods):
+    for index, current in enumerate(current_periods):
         values = tuple(weighted(current[field], basin['samples']) for field in ('qpf', 'rain'))
-        prior = None if previous is None else tuple(weighted(previous[field], basin['samples']) for field in ('qpf', 'rain'))
+        prior_values = tuple(prior_period('basins', basin['id'], field, BOUNDARIES[index], BOUNDARIES[index+1]) for field in ('qpf', 'rain'))
+        prior = None if any(value is None for value in prior_values) else prior_values
         row.append(liquid_text(values, direction(values, prior, 2)))
     basin_rows.append(row)
 
 town_rows = []
 for name, (lon, lat) in TOWNS.items():
     row = [name]
-    for current, previous in zip(current_periods, previous_periods):
+    for index, current in enumerate(current_periods):
         values = tuple(model_cell(current[field], lon, lat, grid_spec) for field in ('qpf', 'rain'))
-        prior = None if previous is None else tuple(model_cell(previous[field], lon, lat, grid_spec) for field in ('qpf', 'rain'))
+        prior_values = tuple(prior_period('towns', name, field, BOUNDARIES[index], BOUNDARIES[index+1]) for field in ('qpf', 'rain'))
+        prior = None if any(value is None for value in prior_values) else prior_values
         row.append(liquid_text(values, direction(values, prior, 2)))
     town_rows.append(row)
 
 snow_rows = []
 for point in snow_points:
     row = [point['name']]
-    for current, previous in zip(current_periods, previous_periods):
+    for index, current in enumerate(current_periods):
         value = model_cell(current['snow'], point['lon'], point['lat'], grid_spec)
-        prior = None if previous is None else (model_cell(previous['snow'], point['lon'], point['lat'], grid_spec),)
+        prior_value = prior_period('snow', point['name'], 'snow', BOUNDARIES[index], BOUNDARIES[index+1])
+        prior = None if prior_value is None else (prior_value,)
         trend = direction((value,), prior, 1)[0]
         row.append(f'{SYMBOLS[trend]} {value:.1f}')
     snow_rows.append(row)
