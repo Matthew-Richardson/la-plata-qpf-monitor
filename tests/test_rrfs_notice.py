@@ -25,7 +25,7 @@ def test_notice_confirms_previous_image_is_newest_available(tmp_path, monkeypatc
     monkeypatch.setattr(rrfs, 'fetch_latest_manifest', lambda: manifest())
     monkeypatch.setattr(rrfs, 'post_text', posts.append)
     assert rrfs.send_current_notice(state, NOW)
-    assert posts == ['RRFS: Previous image remains the newest available model cycle; no replacement image posted.']
+    assert posts == ['RRFS: Previous image remains the newest available on the LPC RRFS feed; no replacement image posted.']
     assert not rrfs.send_current_notice(state, NOW)
 
 

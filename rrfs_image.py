@@ -194,7 +194,7 @@ def send_current_notice(state_path, now, force=False):
     if end <= now:
         message = 'RRFS: No current cycle available; the previous image has expired and was not reposted.'
     else:
-        message = 'RRFS: Previous image remains the newest available model cycle; no replacement image posted.'
+        message = 'RRFS: Previous image remains the newest available on the LPC RRFS feed; no replacement image posted.'
     post_text(message)
     state.update(last_current_notice_slot=slot, last_current_notice_at=now.isoformat())
     state_path.parent.mkdir(parents=True, exist_ok=True)
