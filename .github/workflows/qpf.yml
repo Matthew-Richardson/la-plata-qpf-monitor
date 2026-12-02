@@ -112,6 +112,9 @@ jobs:
         run: |
           if [ -f data/rrfs_image_state.json ]; then
             git add data/rrfs_image_state.json
+            if [ -f data/rrfs_model_profiles.json ]; then
+              git add data/rrfs_model_profiles.json
+            fi
             if ! git diff --staged --quiet; then
               git commit -m "Save RRFS image delivery state"
               git push
