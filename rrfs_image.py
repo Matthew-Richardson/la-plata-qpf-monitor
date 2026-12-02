@@ -20,7 +20,7 @@ BASE = 'https://matthew-richardson.github.io/LPC_rrfs/data'
 LOCAL = ZoneInfo('America/Denver')
 IMAGE = 'LPC_RRFS_precip_vs_rain_preview.png'
 TABLE_IMAGE = 'LPC_RRFS_daily_period_totals.png'
-GRID_HOURS = (24, 48, 72, 84)
+GRID_HOURS = tuple(range(3, 85, 3))
 MAX_AGE = timedelta(hours=18)
 
 
@@ -100,39 +100,17 @@ def fetch_grid(cycle, hour):
     return response.json()
 
 
-def comparison_cycle(state, current_cycle):
-    """Choose the last successfully posted model cycle different from current."""
-    if state.get('cycle') and state['cycle'] != current_cycle:
-        return state['cycle'], state.get('forecast_start')
-    return state.get('previous_cycle'), state.get('previous_forecast_start')
+def select_comparison_profile(profiles_path, current_cycle):
+    """Return the newest successfully posted model profile before current."""
+    if not profiles_path.exists():
+        return None
+    profiles = json.loads(profiles_path.read_text()).get('profiles', [])
+    return next((profile for profile in reversed(profiles) if profile.get('cycle') != current_cycle), None)
 
 
-def fetch_comparison(destination, manifest, state_path):
-    """Download prior-run cumulative grids aligned to current daily boundaries."""
-    state = json.loads(state_path.read_text()) if state_path.exists() else {}
-    cycle, initialized = comparison_cycle(state, manifest['directory'])
-    comparison = {'cycle': cycle, 'initialized': initialized, 'boundaries': {}}
-    if not cycle:
-        (destination/'comparison.json').write_text(json.dumps(comparison))
-        return
-    prior_start = timestamp(initialized) if initialized else datetime.strptime(cycle, '%Y%m%d%H').replace(tzinfo=timezone.utc)
-    current_start = timestamp(manifest['initialized'])
-    offset = int((current_start-prior_start).total_seconds()/3600)
-    for boundary in (0,)+GRID_HOURS:
-        prior_hour = offset+boundary
-        if prior_hour == 0:
-            comparison['boundaries'][str(boundary)] = {'hour': 0, 'file': None}
-        elif 0 < prior_hour <= 84 and prior_hour % 3 == 0:
-            try:
-                grid = fetch_grid(cycle, prior_hour)
-                validate_grid(grid, manifest)
-            except (requests.RequestException, ValueError) as exc:
-                print(f'Prior RRFS grid unavailable for f{prior_hour:03d}: {exc}', file=sys.stderr)
-                continue
-            filename = f'comparison-grid-{prior_hour:03d}.json'
-            (destination/filename).write_text(json.dumps(grid))
-            comparison['boundaries'][str(boundary)] = {'hour': prior_hour, 'file': filename}
-    (destination/'comparison.json').write_text(json.dumps(comparison))
+def save_comparison(destination, manifest, state_path):
+    profile = select_comparison_profile(state_path.parent/'rrfs_model_profiles.json', manifest['directory'])
+    (destination/'comparison.json').write_text(json.dumps(profile or {}))
 
 
 def fetch_forecast(destination, now, state_path):
@@ -159,7 +137,7 @@ def fetch_forecast(destination, now, state_path):
             (destination/'grid.json').write_text(json.dumps(grids[84]))
             for hour, grid in grids.items():
                 (destination/f'grid-{hour:03d}.json').write_text(json.dumps(grid))
-            fetch_comparison(destination, manifest, state_path)
+            save_comparison(destination, manifest, state_path)
             return manifest
         except ManifestFreshnessError as exc:
             if attempt == 2:
@@ -303,10 +281,12 @@ def send(destination, state_path, now, force=False):
     table_url = upload_image(destination/TABLE_IMAGE, token)
     post_image(bot, caption(manifest, totals, state.get('basin_totals')), map_url, 'RRFS map')
     post_image(bot, 'RRFS daily period totals; arrows show change from the previous model run.', table_url, 'RRFS daily table')
-    prior_cycle = state.get('cycle')
-    prior_start = state.get('forecast_start')
-    if prior_cycle and prior_cycle != manifest['directory']:
-        state.update(previous_cycle=prior_cycle, previous_forecast_start=prior_start)
+    current_profile = json.loads((destination/'current-profile.json').read_text())
+    profiles_path = state_path.parent/'rrfs_model_profiles.json'
+    profile_state = json.loads(profiles_path.read_text()) if profiles_path.exists() else {'profiles': []}
+    profiles = [profile for profile in profile_state.get('profiles', []) if profile.get('cycle') != current_profile['cycle']]
+    profiles.append(current_profile)
+    profiles_path.write_text(json.dumps({'profiles': profiles[-3:]}, indent=2)+'\n')
     state.update(last_sent_slot=slot, cycle=manifest['directory'], sent_at=now.isoformat(), image_url=map_url,
                  table_image_url=table_url, basin_totals=totals, forecast_start=manifest['initialized'],
                  forecast_end=manifest['frames'][-1]['valid'])
