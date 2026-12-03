@@ -19,6 +19,8 @@ def prepared(tmp_path):
     (tmp_path/'manifest.json').write_text(json.dumps(manifest))
     (tmp_path/'grid.json').write_text(json.dumps(grid))
     Image.new('RGB',(10,10)).save(tmp_path/rrfs.IMAGE)
+    Image.new('RGB',(10,10)).save(tmp_path/rrfs.TABLE_IMAGE)
+    (tmp_path/'current-profile.json').write_text(json.dumps({'cycle':manifest['directory']}))
     return tmp_path,manifest,grid
 
 
@@ -86,10 +88,11 @@ def test_upload_attach_and_deduplicate_only_after_success(prepared,monkeypatch):
     monkeypatch.setattr(rrfs.requests,'post',post)
     assert rrfs.send(p,state,NOW)
     assert posts[0][1]['headers']['X-Access-Token']=='test-token'
-    assert posts[1][1]['json']['attachments']==[{'type':'image','url':'https://i.groupme.com/test.png'}]
+    assert posts[2][1]['json']['attachments']==[{'type':'image','url':'https://i.groupme.com/test.png'}]
+    assert posts[3][1]['json']['attachments']==[{'type':'image','url':'https://i.groupme.com/test.png'}]
     assert json.loads(state.read_text())['basin_totals']==rrfs.basin_totals(prepared[2])
     assert not rrfs.send(p,state,NOW)
-    assert len(posts)==2
+    assert len(posts)==4
     manifest=json.loads((p/'manifest.json').read_text())
     start=NOW.replace(hour=18)
     manifest.update(initialized=start.isoformat(),directory='2026111318')
@@ -127,6 +130,7 @@ def test_fetch_uses_manifest_cycle_and_retries_publish_rollover(prepared,monkeyp
             if fail:raise rrfs.requests.HTTPError('publishing rollover')
         return SimpleNamespace(raise_for_status=check,json=lambda:m if 'manifest' in url else g)
     monkeypatch.setattr(rrfs.requests,'get',get)
-    result=rrfs.fetch_forecast(tmp_path/'download',NOW)
+    monkeypatch.setattr(rrfs,'GRID_HOURS',(84,))
+    result=rrfs.fetch_forecast(tmp_path/'download',NOW,tmp_path/'state.json')
     assert result['directory']=='2026111306'
     assert len(urls)==4 and urls[-1].endswith('/2026111306/grid-084.json')
