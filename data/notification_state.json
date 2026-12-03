@@ -1,194 +1,154 @@
 {
   "status": "wet",
   "dry_streak": 0,
-  "last_sent_at": "2026-12-02T06:36:16.175395-07:00",
+  "last_sent_at": "2026-12-02T18:35:07.119133-07:00",
   "last_alert_totals": {
-    "county": 1.161,
-    "Vallecito": 1.977,
-    "Los Pinos": 1.861,
-    "Lemon": 1.987,
-    "Animas": 1.49,
-    "La Plata": 1.764
+    "county": 0.421,
+    "Vallecito": 0.687,
+    "Los Pinos": 0.672,
+    "Lemon": 0.75,
+    "Animas": 0.527,
+    "La Plata": 0.692
   },
   "unchanged_day": "2026-11-29",
   "snow_signature": [
     [
-      "Day 1",
+      "Day 3",
       4,
       70
     ],
     [
-      "Day 1",
+      "Day 3",
       8,
-      70
-    ],
-    [
-      "Day 1",
-      12,
       40
     ],
     [
       "Day 3",
-      4,
-      70
-    ],
-    [
-      "Day 3",
-      8,
+      12,
       10
     ]
   ],
   "snow_elevation_signature": [
     [
-      "Day 1",
+      "Day 3",
       "7,000\u20139,000 ft",
       4,
       70
     ],
     [
-      "Day 1",
+      "Day 3",
       "7,000\u20139,000 ft",
       8,
-      70
+      40
     ],
     [
-      "Day 1",
+      "Day 3",
       "7,000\u20139,000 ft",
       12,
       10
     ],
     [
-      "Day 1",
+      "Day 3",
       "Above 9,000 ft",
       4,
       70
     ],
     [
-      "Day 1",
+      "Day 3",
       "Above 9,000 ft",
       8,
-      70
+      40
     ],
     [
-      "Day 1",
+      "Day 3",
       "Above 9,000 ft",
       12,
-      40
-    ],
-    [
-      "Day 1",
-      "Below 7,000 ft",
-      4,
-      70
-    ],
-    [
-      "Day 1",
-      "Below 7,000 ft",
-      8,
-      10
-    ],
-    [
-      "Day 3",
-      "7,000\u20139,000 ft",
-      4,
-      70
-    ],
-    [
-      "Day 3",
-      "7,000\u20139,000 ft",
-      8,
-      10
-    ],
-    [
-      "Day 3",
-      "Above 9,000 ft",
-      4,
-      70
-    ],
-    [
-      "Day 3",
-      "Above 9,000 ft",
-      8,
       10
     ],
     [
       "Day 3",
       "Below 7,000 ft",
       4,
+      70
+    ],
+    [
+      "Day 3",
+      "Below 7,000 ft",
+      8,
       40
     ],
     [
       "Day 3",
       "Below 7,000 ft",
-      8,
+      12,
       10
     ]
   ],
-  "wet_update_slot": "2026-12-02 AM",
+  "wet_update_slot": "2026-12-02 PM",
   "operational": {
     "rivers": {
       "drgc2": {
-        "cfs": 627,
-        "time": "2026-12-03T14:00:00Z",
+        "cfs": 674,
+        "time": "2026-12-03T11:00:00Z",
         "category": "below action",
-        "stage_ft": 2.97,
-        "issued": "2026-12-01T15:52:00Z",
+        "stage_ft": 3.03,
+        "issued": "2026-12-02T16:36:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
-        "baseline_cfs": 612,
-        "baseline_time": "2026-12-02T12:30:00Z",
+        "baseline_cfs": 643,
+        "baseline_time": "2026-12-03T00:30:00Z",
         "baseline_category": "below action",
         "baseline_source": "observed"
       },
       "vnbc2": {
-        "cfs": 88,
-        "time": "2026-12-02T14:00:00Z",
+        "cfs": 86,
+        "time": "2026-12-03T02:00:00Z",
         "category": "undefined",
-        "stage_ft": 1.42,
-        "issued": "2026-12-01T15:52:00Z",
+        "stage_ft": 1.41,
+        "issued": "2026-12-02T16:36:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
-        "baseline_cfs": 73,
-        "baseline_time": "2026-12-02T12:45:00Z",
+        "baseline_cfs": 76,
+        "baseline_time": "2026-12-03T00:45:00Z",
         "baseline_category": "undefined",
         "baseline_source": "observed"
       },
       "lpac2": {
         "cfs": 152,
-        "time": "2026-12-02T14:00:00Z",
+        "time": "2026-12-03T02:00:00Z",
         "category": "undefined",
         "stage_ft": 3.97,
-        "issued": "2026-12-01T15:52:00Z",
+        "issued": "2026-12-02T16:36:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
-        "baseline_cfs": 166,
-        "baseline_time": "2026-12-02T12:45:00Z",
+        "baseline_cfs": 172,
+        "baseline_time": "2026-12-03T00:45:00Z",
         "baseline_category": "undefined",
         "baseline_source": "observed"
       },
       "lphc2": {
         "cfs": 28,
-        "time": "2026-12-02T14:00:00Z",
+        "time": "2026-12-03T02:00:00Z",
         "category": "below action",
         "stage_ft": 3.63,
-        "issued": "2026-12-01T15:52:00Z",
+        "issued": "2026-12-02T16:36:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
-        "baseline_cfs": 30,
-        "baseline_time": "2026-12-02T12:30:00Z",
+        "baseline_cfs": 32,
+        "baseline_time": "2026-12-03T00:30:00Z",
         "baseline_category": "below action",
         "baseline_source": "observed"
       },
       "fric2": {
-        "cfs": 44,
-        "time": "2026-12-02T12:15:00Z",
+        "cfs": 46,
+        "time": "2026-12-03T00:15:00Z",
         "category": "below action",
-        "stage_ft": 1.82,
-        "issued": "2026-12-02T12:15:00Z",
+        "stage_ft": 1.83,
+        "issued": "2026-12-03T00:15:00Z",
         "at_horizon": false,
         "observed": true
       }
@@ -492,27 +452,27 @@
     "timing": {
       "Durango": {
         "window": {
-          "start": "2026-12-02T06:00:00-07:00",
-          "end": "2026-12-02T21:00:00-07:00",
+          "start": "2026-12-04T11:00:00-07:00",
+          "end": "2026-12-05T17:00:00-07:00",
           "open_end": false
         },
-        "issued": "2026-12-02T11:16:21+00:00"
+        "issued": "2026-12-03T00:46:14+00:00"
       },
       "Bayfield": {
         "window": {
-          "start": "2026-12-02T06:00:00-07:00",
-          "end": "2026-12-02T21:00:00-07:00",
+          "start": "2026-12-04T11:00:00-07:00",
+          "end": "2026-12-05T17:00:00-07:00",
           "open_end": false
         },
-        "issued": "2026-12-02T11:16:21+00:00"
+        "issued": "2026-12-03T00:46:14+00:00"
       },
       "Ignacio": {
         "window": {
-          "start": "2026-12-02T06:00:00-07:00",
-          "end": "2026-12-02T21:00:00-07:00",
+          "start": "2026-12-04T17:00:00-07:00",
+          "end": "2026-12-05T17:00:00-07:00",
           "open_end": false
         },
-        "issued": "2026-12-02T11:16:21+00:00"
+        "issued": "2026-12-03T00:46:14+00:00"
       }
     },
     "reservoirs": {
