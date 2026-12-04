@@ -1,6 +1,6 @@
 # La Plata County WPC QPF
 
-Generated UTC: 2026-12-04T13:35:40.406389+00:00
+Generated UTC: 2026-12-04T14:06:24.178810+00:00
 
 | Period | Avg (in) | Min (in) | Max (in) | Coverage | WPC issue |
 |---|---:|---:|---:|---:|---|
@@ -124,6 +124,28 @@ Gauge catchments: https://api.water.usgs.gov/nldi
 Watershed boundaries: https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4; https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5
 
 ## WPC Day 1–3 snowfall probability by elevation
+
+
+### Named-point probabilities
+
+- Hesperus, Day 1: ≥4 in at ≥40%, ≥8 in at ≥10%, ≥12 in at ≥10%
+- Hesperus, Day 2: ≥4 in at ≥40%
+- Kennebec Pass, Day 1: ≥4 in at ≥70%, ≥8 in at ≥40%, ≥12 in at ≥10%
+- Kennebec Pass, Day 2: ≥4 in at ≥70%
+- Purgatory, Day 1: ≥4 in at ≥70%, ≥8 in at ≥40%, ≥12 in at ≥10%
+- Purgatory, Day 2: ≥4 in at ≥70%
+- Bayfield, Day 2: ≥4 in at ≥10%
+- Durango, Day 1: ≥4 in at ≥40%, ≥8 in at ≥10%
+- Durango, Day 2: ≥4 in at ≥40%
+- Ignacio, Day 2: ≥4 in at ≥10%
+- Chicago Basin, Day 1: ≥4 in at ≥70%, ≥8 in at ≥40%, ≥12 in at ≥10%
+- Chicago Basin, Day 2: ≥4 in at ≥70%
+- Vallecito, Day 1: ≥4 in at ≥70%, ≥8 in at ≥40%, ≥12 in at ≥10%
+- Vallecito, Day 2: ≥4 in at ≥70%
+- Lemon, Day 1: ≥4 in at ≥70%, ≥8 in at ≥10%, ≥12 in at ≥10%
+- Lemon, Day 2: ≥4 in at ≥70%
+
+### Elevation-band coverage
 
 - Day 1, Below 7,000 ft: ≥4 in at ≥70%, ≥8 in at ≥10%, ≥12 in at ≥10%
 - Day 1, 7,000–9,000 ft: ≥4 in at ≥70%, ≥8 in at ≥40%, ≥12 in at ≥10%

@@ -2386,7 +2386,7 @@
   },
   "watershed_source": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4",
   "watershed_level": "USGS HUC8 full subbasins intersecting La Plata County",
-  "generated_utc": "2026-12-04T13:35:40.406389+00:00",
+  "generated_utc": "2026-12-04T14:06:24.178810+00:00",
   "location": "La Plata County CO",
   "source": "https://mapservices.weather.noaa.gov/vector/rest/services/precip/wpc_qpf/MapServer",
   "periods": {
@@ -2467,7 +2467,7 @@
   "snow": {
     "source": "https://mapservices.weather.noaa.gov/vector/rest/services/precip/wpc_prob_winter_precip/MapServer",
     "elevation_source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
-    "scope": "WPC probability polygons summarized by USGS 3DEP elevation band within La Plata County",
+    "scope": "WPC probability polygons summarized at named points and by USGS 3DEP elevation band within La Plata County",
     "periods": {
       "Day 1": [
         {
@@ -2519,6 +2519,448 @@
         }
       ],
       "Day 3": []
+    },
+    "point_probabilities": {
+      "Hesperus": {
+        "Day 1": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 40
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 10
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 10
+          }
+        ],
+        "Day 2": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 40
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 3": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ]
+      },
+      "Kennebec Pass": {
+        "Day 1": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 70
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 40
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 10
+          }
+        ],
+        "Day 2": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 70
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 3": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ]
+      },
+      "Purgatory": {
+        "Day 1": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 70
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 40
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 10
+          }
+        ],
+        "Day 2": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 70
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 3": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ]
+      },
+      "Bayfield": {
+        "Day 1": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 2": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 10
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 3": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ]
+      },
+      "Durango": {
+        "Day 1": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 40
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 10
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 2": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 40
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 3": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ]
+      },
+      "Ignacio": {
+        "Day 1": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 2": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 10
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 3": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ]
+      },
+      "Bondad": {
+        "Day 1": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 2": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 3": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ]
+      },
+      "Chicago Basin": {
+        "Day 1": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 70
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 40
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 10
+          }
+        ],
+        "Day 2": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 70
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 3": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ]
+      },
+      "Vallecito": {
+        "Day 1": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 70
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 40
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 10
+          }
+        ],
+        "Day 2": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 70
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 3": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ]
+      },
+      "Lemon": {
+        "Day 1": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 70
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 10
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 10
+          }
+        ],
+        "Day 2": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 70
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ],
+        "Day 3": [
+          {
+            "threshold_in": 4,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 8,
+            "minimum_probability_pct": 0
+          },
+          {
+            "threshold_in": 12,
+            "minimum_probability_pct": 0
+          }
+        ]
+      }
     },
     "elevation_bands": {
       "Day 1": {
