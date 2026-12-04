@@ -1,6 +1,7 @@
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 import json
+import math
 from pathlib import Path
 from types import SimpleNamespace
 from PIL import Image
@@ -69,6 +70,29 @@ def test_caption_keeps_opposing_basin_changes_explicit(prepared):
     _,m,g=prepared;old=rrfs.basin_totals(g);new=deepcopy(old)
     ids=list(new);new[ids[0]]['rain']+=.2;new[ids[1]]['rain']-=.2
     assert rrfs.caption(m,new,old)=='RRFS 84h totals: Mixed changes.'
+
+
+def test_written_summary_combines_liquid_trend_and_highest_snow(prepared,tmp_path):
+    directory,manifest,grid=prepared
+    state=tmp_path/'state.json'
+    previous=rrfs.basin_totals(grid)
+    state.write_text(json.dumps({'basin_totals':previous}))
+    points=json.loads((rrfs.ROOT/'assets/rrfs/snow-points.json').read_text())['points']
+    values=grid['snow']
+    # Keep a valid full grid while making one named model cell the clear maximum.
+    first=points[0]
+    width=manifest['grid']['width'];radius=6378137
+    west,south,east,north=manifest['grid']['bounds']
+    xmin,xmax=(radius*math.radians(value) for value in (west,east))
+    ymin,ymax=(radius*math.log(math.tan(math.pi/4+math.radians(value)/2)) for value in (south,north))
+    x=radius*math.radians(first['lon']);y=radius*math.log(math.tan(math.pi/4+math.radians(first['lat'])/2))
+    col=math.floor((x-xmin)/(xmax-xmin)*width)
+    row=math.floor((ymax-y)/(ymax-ymin)*manifest['grid']['height'])
+    values[row*width+col]=5.2
+    (directory/'grid.json').write_text(json.dumps(grid))
+    text=rrfs.written_summary(directory,state)
+    assert 'basin precip/rain unchanged' in text
+    assert 'modeled snow highest Hesperus 5.2"' in text
 
 
 def test_delivery_slots_use_mountain_time_and_quiet_hours():

@@ -178,6 +178,32 @@ def basin_totals(grid):
                      for field in ('qpf','rain')} for b in basins}
 
 
+def model_cell(values, lon, lat, grid):
+    """Sample the same approximately 3 km RRFS cell used by the maps."""
+    width, height = grid['width'], grid['height']
+    radius = 6378137
+    if 'extent3857' in grid:
+        xmin, ymin, xmax, ymax = grid['extent3857']
+    else:
+        west, south, east, north = grid['bounds']
+        xmin, xmax = (radius*math.radians(value) for value in (west,east))
+        ymin, ymax = (radius*math.log(math.tan(math.pi/4+math.radians(value)/2))
+                      for value in (south,north))
+    x = radius*math.radians(lon)
+    y = radius*math.log(math.tan(math.pi/4+math.radians(lat)/2))
+    col = math.floor((x-xmin)/(xmax-xmin)*width)
+    row = math.floor((ymax-y)/(ymax-ymin)*height)
+    if not (0 <= row < height and 0 <= col < width):
+        raise ValueError('RRFS named point falls outside the published grid')
+    return values[row*width+col]
+
+
+def snow_point_totals(grid, manifest):
+    points=json.loads((ROOT/'assets/rrfs/snow-points.json').read_text())['points']
+    return {point['name']:model_cell(grid['snow'],point['lon'],point['lat'],manifest['grid'])
+            for point in points}
+
+
 def caption(manifest, current=None, previous=None):
     if not current or not previous or set(current)!=set(previous):
         return 'RRFS 84h forecast.'
@@ -186,6 +212,25 @@ def caption(manifest, current=None, previous=None):
     down=any(d<=-.10+1e-9 for d in differences)
     label='Mixed changes' if up and down else 'Increased' if up else 'Decreased' if down else 'Unchanged'
     return 'RRFS 84h totals: '+label+'.'
+
+
+def written_summary(destination, state_path):
+    """Brief model context for the separate official WPC snow text."""
+    manifest=json.loads((destination/'manifest.json').read_text())
+    grid=json.loads((destination/'grid.json').read_text())
+    validate_grid(grid,manifest)
+    state=json.loads(state_path.read_text()) if state_path.exists() else {}
+    liquid=caption(manifest,basin_totals(grid),state.get('basin_totals'))
+    comparison=liquid.removeprefix('RRFS 84h totals: ').removesuffix('.').lower()
+    if liquid=='RRFS 84h forecast.': comparison='no prior posted basin comparison'
+    snow=snow_point_totals(grid,manifest)
+    highest=max(snow.values(),default=0)
+    if highest < .05:
+        snowfall='modeled snow negligible at named points'
+    else:
+        leaders=[name for name,value in snow.items() if round(value,1)==round(highest,1)]
+        snowfall=f"modeled snow highest {'/'.join(leaders[:3])} {highest:.1f}\""
+    return f'RRFS 84h model: basin precip/rain {comparison}; {snowfall}.'
 
 
 def post_text(text):

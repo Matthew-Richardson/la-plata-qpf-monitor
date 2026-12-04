@@ -122,7 +122,7 @@ def test_preview_never_sends_or_saves_baseline(tmp_path,monkeypatch):
     groupme_notify.main()
     assert not (tmp_path/'data/notification_state.json').exists()
 
-def test_wet_brief_sends_only_short_weather_and_rivers(tmp_path,monkeypatch):
+def test_wet_brief_omits_non_notable_river_text(tmp_path,monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path/'data').mkdir()
     (tmp_path/'data/latest.json').write_text(json.dumps(report()))
@@ -138,17 +138,63 @@ def test_wet_brief_sends_only_short_weather_and_rivers(tmp_path,monkeypatch):
     def send(*a,**k):posts.append(k['json']['text']);return Response()
     monkeypatch.setattr(groupme_notify.requests,'post',send)
     groupme_notify.main()
-    assert len(posts)==2
+    assert len(posts)==1
     assert posts[0].startswith('LPC WEATHER |')
-    assert posts[1].startswith('LPC RIVERS |')
     assert 'Animas at Durango' not in posts[0]
-    assert 'La Plata at Hesperus' in posts[1] and 'state line' not in posts[1]
     assert 'Gauge basins' not in posts[0]
     assert 'Days 1–3' in posts[0] and 'Days 4–5' in posts[0] and 'Days 6–7' in posts[0]
     assert 'NBM' not in posts[0]
-    assert len(posts[0])<300
+    assert 'Not sent: LPC Snow—no notable WPC signal | LPC Rivers—' in posts[0]
     assert all(len(t)<=1000 for t in posts)
     assert json.loads((tmp_path/'data/notification_state.json').read_text())['operational']['rivers']
+
+
+def test_quiet_rivers_are_explicitly_suppressed_in_weather_summary():
+    current=quiet_forecast()
+    text=groupme_notify.weather_brief(report(),current,'No material changes',[],NOW,
+                                      'storm tracking',rrfs_ready=True)
+    assert 'Following: RRFS map/table' in text
+    assert 'LPC Rivers—no significant rises expected' in text
+    assert 'LPC RIVERS |' not in text
+
+
+def test_notable_river_signal_keeps_separate_river_product():
+    current=quiet_forecast()
+    current['rivers']['drgc2']['cfs']=1300
+    assert groupme_notify.river_notable(current,[],NOW)
+    text=groupme_notify.weather_brief(report(),current,'River / flood / timing change',[],NOW,
+                                      'storm tracking',rrfs_ready=True)
+    assert 'Following: LPC Rivers | RRFS map/table' in text
+
+
+def test_observed_only_river_at_action_stage_is_not_suppressed():
+    current=quiet_forecast()
+    current['rivers']['fric2']={'cfs':500,'time':NOW.isoformat(),'category':'action',
+        'issued':NOW.isoformat(),'at_horizon':False,'observed':True,'forecast_hazard':False}
+    assert groupme_notify.river_notable(current,[],NOW)
+
+
+def test_snow_probabilities_move_to_separate_lpc_snow_text():
+    current=report()
+    rows=lambda four,eight=0,twelve=0:[
+        {'threshold_in':4,'minimum_probability_pct':four},
+        {'threshold_in':8,'minimum_probability_pct':eight},
+        {'threshold_in':12,'minimum_probability_pct':twelve}]
+    current['snow']={'active':True,
+        'periods':{'Day 1':[{'threshold_in':4,'minimum_probability_pct':70}],
+                   'Day 2':[],'Day 3':[]},
+        'point_probabilities':{
+            'Durango':{'Day 1':rows(40,10),'Day 2':rows(0),'Day 3':rows(0)},
+            'Purgatory':{'Day 1':rows(70,40,10),'Day 2':rows(0),'Day 3':rows(0)}}}
+    weather=groupme_notify.weather_brief(current,quiet_forecast(),'Snow guidance increased',[],NOW,
+                                         'storm tracking',rrfs_ready=True)
+    snow=groupme_notify.snow_brief(current,'Snow guidance increased',NOW)
+    assert 'Following: LPC Snow | RRFS map/table' in weather
+    assert 'WPC point odds' not in weather and '70–100%' not in weather
+    assert snow.startswith('LPC SNOW |')
+    assert 'WPC probabilities: Increased.' in snow
+    assert '≥4" H Purgatory, M Durango' in snow
+    assert '≥8" M Purgatory, S Durango' in snow
 
 def test_stage_labels_are_in_every_river_brief_even_if_unchanged():
     for category,label in [('action','ACTION STAGE'),('minor','MINOR FLOOD STAGE'),

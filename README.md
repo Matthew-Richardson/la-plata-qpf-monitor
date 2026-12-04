@@ -17,7 +17,7 @@ Dates and valid periods in messages use **America/Denver** local time, respectin
 
 - **WPC QPF** is the primary numerical source for county, period and highlighted-area precipitation totals, including Days 1–7. Trend language such as **increased** or **decreased** compares WPC with WPC.
 - **NWS Grand Junction / NDFD** supplies local precipitation timing and operational context. It may be used as a clearly labeled short-range fallback when a newer WPC graphical forecast is available but WPC numerical GIS files are still pending. NWS/NDFD totals are never silently substituted for WPC totals or compared against earlier WPC totals as a forecast change.
-- **NWS river forecasts** are a separate product and remain in a separate GroupMe text.
+- **NWS river forecasts** are summarized in the opening weather text. A separate river text is sent only for a material rise, stage/risk signal, consequential change, or reservoir concern.
 - **Bureau of Reclamation reservoir operations** supply provisional daily storage, inflow and total-release values for [Vallecito](https://www.usbr.gov/rsvrWater/rsv40Day.html?reservoirtype=Reservoir&siteid=933) and [Lemon](https://www.usbr.gov/rsvrWater/rsv40Day.html?reservoirtype=Reservoir&siteid=934) reservoirs. Percent full and headroom are calculated against Reclamation's published total capacities: 129,700 acre-feet for Vallecito and 40,146 acre-feet for Lemon.
 
 Product times mean the source's **issuance time**, not the time the monitor checked the source. The weather text uses one compact line:
@@ -55,7 +55,7 @@ GroupMe also checks official operational guidance on the **same Rain Watch runs*
 - **WPC excessive-rainfall outlooks, Days 1–5:** check polygons against the actual county boundary. Alert on new risk coverage or an increase/decrease in risk category. The same valid period is tracked across daily layer rollovers. A risk somewhere in the county does not imply the whole county has that category.
 - **NWS hourly timing:** check Durango, Bayfield and Ignacio. Track the next sustained window with hourly precipitation probability at least 50% (at least six wet hours, bridging gaps up to six hours). Alert on a new/removed window or a start/end shift of **6 hours or more**. This is a likely-precipitation window, not an exact onset, ending time, peak-intensity forecast, or interpretation of AFD prose.
 
-Storm-tracking and monitor modes send a WPC weather text, a separate river/hydrology text, and the RRFS image at the existing 6:30 AM and 6:30 PM Mountain Time checks. The image remains its own post; there is no third local-drainage text. NBM comparison text remains removed.
+Storm-tracking and monitor modes begin with a WPC/NWS weather overview that states which products follow. Active official snow guidance is moved to a separate **LPC Snow** text. **LPC Rivers** is sent only when notable; otherwise the weather overview explicitly states that no separate river text follows. The RRFS map and table remain separate image posts. There is no local-drainage text, and NBM comparison text remains removed.
 
 ### Three GroupMe operating modes
 
@@ -70,13 +70,14 @@ The workflow selects one mode for each verified run so message volume matches th
 
 **Storm-tracking mode** is the default whenever dry-mode criteria are not met and monitor-mode triggers are absent. It preserves the existing concise twice-daily format:
 
-- **Weather:** dated WPC **Days 1–3**, **Days 4–5**, and **Days 6–7** county averages; active NWS likely-precipitation window; current WPC excessive-rainfall category; and active WPC snow guidance.
-- **Rivers:** available NWS peak/max flow, time and stage for Animas at Durango, Vallecito Creek, Los Pinos above Vallecito and La Plata at Hesperus; the Florida-above-Lemon observation; and the NWS river-forecast issue time.
+- **Weather:** big-picture change statement; dated WPC **Days 1–3**, **Days 4–5**, and **Days 6–7** county averages; active NWS likely-precipitation window; current WPC excessive-rainfall category; and a concise list of products that will or will not follow.
+- **Snow when active:** a separate written summary of every WPC ≥4, ≥8 and ≥12 inch point-probability category, followed by a labeled RRFS 84-hour model summary. No separate snow text is sent when the official WPC snow signal is inactive.
+- **Rivers when notable:** available NWS peak/max flow, time and stage for Animas at Durango, Vallecito Creek, Los Pinos above Vallecito and La Plata at Hesperus; the Florida-above-Lemon observation; and the NWS river-forecast issue time. When complete forecast guidance supports no significant rises, that finding appears in the weather overview and the river text is omitted.
 - The current RRFS precipitation/rain/snow image is posted.
 
 **Monitor mode** replaces the former event-escalation label and activates when any of the following is present: a WPC Moderate or High excessive-rainfall risk in the county; a forecast action/flood-stage condition; a materially increasing river or WPC risk signal; an increasing material QPF change; a county Days 1–3 WPC average of at least 1.50 inches; or a reservoir at least 90% full with inflow exceeding release.
 
-- **Weather:** timing, WPC period totals, five upstream gauge-catchment totals, current WPC risk and active snow guidance.
+- **Weather:** timing, WPC period totals, five upstream gauge-catchment totals, current WPC risk, and the product-following summary. Snow probabilities remain in the separate LPC Snow text.
 - **River/hydrology:** all official peaks and stages, current Florida observation, material changes, and provisional Vallecito and Lemon storage, percent full, headroom, inflow and release.
 - The current RRFS precipitation/rain/snow image is posted.
 
@@ -124,7 +125,7 @@ LPC precipitation | No material changes
 WPC 7-day avg: 2.82" (Tue 10/20–Tue 10/27)
 ```
 
-The river summary remains separate. The image caption is a single short change label. Active snow guidance and material official timing/risk changes are retained when relevant; map values and map timestamps are not repeated in its caption.
+The opening text is the executive summary. Separate snow and river texts are conditional, while RRFS maps remain image posts. The image caption is a single short change label; the active LPC Snow text includes one RRFS model sentence before the official WPC point probabilities.
 
 ## Running manually / validating
 
