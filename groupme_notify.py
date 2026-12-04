@@ -369,7 +369,8 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     day123=sum(periods[name]['average_in'] for name in ('Day 1','Day 2','Day 3'))
     first={'valid_period':[periods['Day 1']['valid_period'][0],periods['Day 3']['valid_period'][1]]}
     header=now.strftime('LPC WEATHER | %a %-m/%-d, %-I:%M %p')
-    qpf=(f"Days 1–3 ({short_range(first)}): {day123:.2f}\" | "
+    qpf=(f"WPC county-average precipitation (liquid equivalent): "
+         f"Days 1–3 ({short_range(first)}): {day123:.2f}\" | "
          f"Days 4–5 ({short_range(periods['Days 4-5'])}): {periods['Days 4-5']['average_in']:.2f}\" | "
          f"Days 6–7 ({short_range(periods['Days 6-7'])}): {periods['Days 6-7']['average_in']:.2f}\"")
     outlook=active_outlook(operational,now)
@@ -388,14 +389,14 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
         return '\n'.join(lines)
 
     if mode=='storm tracking':
-        lines=[header,'Big picture: '+weather_big_picture(reason),qpf]
+        lines=[header,'Summary: '+weather_big_picture(reason),qpf]
         if timing: lines.append(timing)
         if risk: lines.append(risk)
         lines.extend(weather_changes)
         lines.extend(product_lines(snow_follow,river_follow,rrfs_ready,operational,changes,now))
         return '\n'.join(lines)
 
-    lines=[header,'MONITOR MODE','Big picture: '+weather_big_picture(reason)]
+    lines=[header,'MONITOR MODE','Summary: '+weather_big_picture(reason)]
     detail=change_line(reason)
     if detail: lines.extend(['',detail])
     if timing: lines.extend(['','TIMING',timing])

@@ -70,7 +70,7 @@ The workflow selects one mode for each verified run so message volume matches th
 
 **Storm-tracking mode** is the default whenever dry-mode criteria are not met and monitor-mode triggers are absent. It preserves the existing concise twice-daily format:
 
-- **Weather:** big-picture change statement; dated WPC **Days 1–3**, **Days 4–5**, and **Days 6–7** county averages; active NWS likely-precipitation window; current WPC excessive-rainfall category; and a concise list of products that will or will not follow.
+- **Weather:** plain-language **Summary** statement; dated WPC **Days 1–3**, **Days 4–5**, and **Days 6–7** county-average liquid-equivalent precipitation; active NWS likely-precipitation window; current WPC excessive-rainfall category; and a concise list of products that will or will not follow.
 - **Snow when active:** a separate written summary of every WPC ≥4, ≥8 and ≥12 inch point-probability category, followed by a labeled RRFS 84-hour model summary. No separate snow text is sent when the official WPC snow signal is inactive.
 - **Rivers when notable:** available NWS peak/max flow, time and stage for Animas at Durango, Vallecito Creek, Los Pinos above Vallecito and La Plata at Hesperus; the Florida-above-Lemon observation; and the NWS river-forecast issue time. When complete forecast guidance supports no significant rises, that finding appears in the weather overview and the river text is omitted.
 - The current RRFS precipitation/rain/snow image is posted.

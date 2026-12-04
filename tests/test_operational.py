@@ -143,6 +143,9 @@ def test_wet_brief_omits_non_notable_river_text(tmp_path,monkeypatch):
     assert 'Animas at Durango' not in posts[0]
     assert 'Gauge basins' not in posts[0]
     assert 'Days 1–3' in posts[0] and 'Days 4–5' in posts[0] and 'Days 6–7' in posts[0]
+    assert 'Summary:' in posts[0]
+    assert 'WPC county-average precipitation (liquid equivalent):' in posts[0]
+    assert 'Big picture:' not in posts[0]
     assert 'NBM' not in posts[0]
     assert 'Not sent: LPC Snow—no notable WPC signal | LPC Rivers—' in posts[0]
     assert all(len(t)<=1000 for t in posts)
