@@ -29,6 +29,16 @@ def test_snow_intersection_and_elevation_bands():
     assert result["periods"]["Day 1"][0]["minimum_probability_pct"]==40
     assert all(rows[0]["minimum_probability_pct"]==40 for rows in result["elevation_bands"]["Day 1"].values())
 
+def test_named_point_probabilities_include_below_contour_thresholds():
+    feature={"geometry":box(0,0,0.5,1).__geo_interface__,"properties":{"outlook":"Moderate (40-69%)"}}
+    points=[{"name":"Inside","lon":0.25,"lat":0.5},{"name":"Outside","lon":0.75,"lat":0.5}]
+    result=analyze(box(0,0,1,1),query=lambda url,params:[feature] if url.endswith("/1") else [],
+                   elevation=lambda g:grid(),points=points)
+    inside={r["threshold_in"]:r["minimum_probability_pct"] for r in result["point_probabilities"]["Inside"]["Day 1"]}
+    outside={r["threshold_in"]:r["minimum_probability_pct"] for r in result["point_probabilities"]["Outside"]["Day 1"]}
+    assert inside=={4:40,8:0,12:0}
+    assert outside=={4:0,8:0,12:0}
+
 def test_snow_starts_wet_alert_with_dry_qpf():
     reason,state=decide(synthetic(snow=True),{},now=datetime(2026,10,8,19,tzinfo=ZoneInfo("America/Denver")))
     assert reason=="Wet pattern detected" and state["status"]=="wet"

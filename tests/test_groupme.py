@@ -130,6 +130,26 @@ def test_elevation_snow_message():
     assert '7,000–9,000 ft: 40–69% for 4+"' in text
     assert 'Above 9,000 ft: 70%+ for 4+"; 40–69% for 8+"' in text
 
+def test_point_snow_message_replaces_elevation_list():
+    current=report()
+    rows=lambda a,b=0,c=0:[
+        {"threshold_in":4,"minimum_probability_pct":a},
+        {"threshold_in":8,"minimum_probability_pct":b},
+        {"threshold_in":12,"minimum_probability_pct":c}]
+    current["snow"]={"active":True,
+        "periods":{"Day 1":[{"threshold_in":4,"minimum_probability_pct":70}],"Day 2":[],"Day 3":[]},
+        "point_probabilities":{
+            "Durango":{"Day 1":rows(40,10),"Day 2":rows(0),"Day 3":rows(0)},
+            "Bayfield":{"Day 1":rows(0),"Day 2":rows(10),"Day 3":rows(0)},
+            "Vallecito":{"Day 1":rows(70,40,10),"Day 2":rows(70),"Day 3":rows(0)}},
+        "elevation_bands":{"Day 1":{"Below 7,000 ft":[{"threshold_in":4,"minimum_probability_pct":70}]}}}
+    text=message(current,"Snow guidance increased")
+    assert 'Snow | WPC point odds (24h, 5 AM–5 AM)' in text
+    assert '≥4" H Vallecito, M Durango' in text
+    assert '≥8" M Vallecito, S Durango' in text
+    assert '≥12" S Vallecito' in text
+    assert 'Below 7,000 ft' not in text
+
 def test_legacy_nested_snow_state_does_not_create_false_change():
     current=report()
     current["snow"]={"active":True,"periods":{"Day 1":[
@@ -146,6 +166,18 @@ def test_first_elevation_state_does_not_create_false_change():
     _,state=decide(current,{},now=EVENING)
     state.pop("snow_elevation_signature")
     assert decide(current,state,now=EVENING)[0] is None
+
+def test_point_summary_ignores_elevation_only_change():
+    current=report()
+    current["snow"]={"active":True,
+        "periods":{"Day 1":[{"threshold_in":4,"minimum_probability_pct":40}],"Day 2":[],"Day 3":[]},
+        "point_probabilities":{"Durango":{"Day 1":[{"threshold_in":4,"minimum_probability_pct":40}],
+            "Day 2":[],"Day 3":[]}},
+        "elevation_bands":{"Day 1":{"Above 9,000 ft":[{"threshold_in":4,"minimum_probability_pct":40}]}}}
+    _,state=decide(current,{},now=EVENING)
+    changed={**current,"snow":{**current["snow"],"elevation_bands":{"Day 1":{
+        "Above 9,000 ft":[{"threshold_in":4,"minimum_probability_pct":70}]}}}}
+    assert decide(changed,state,now=EVENING)[0] is None
 
 @pytest.mark.parametrize("month", [1, 10])
 @pytest.mark.parametrize("hour", [0, 1, 5, 21, 23])

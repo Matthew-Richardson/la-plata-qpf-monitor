@@ -46,6 +46,13 @@ def snow_elevation_summary(snow):
             rows.extend((day,label,threshold,pct) for threshold,pct in strongest.items())
     return sorted(rows)
 
+def snow_point_summary(snow):
+    rows=[]
+    for name,days in snow.get("point_probabilities",{}).items():
+        for day,values in days.items():
+            rows.extend((day,name,row["threshold_in"],row["minimum_probability_pct"]) for row in values)
+    return sorted(rows)
+
 def totals(r):
     return {"county":r["periods"]["Days 1-7"]["average_in"],
             **{name:r["gauge_catchments"][site]["periods"]["Days 1-7"]["average_in"] for name,site in WATCHED.items()}}
@@ -86,13 +93,21 @@ def decide(report,state,force=False,now=None):
     previous_snow=normalize_snow_signature(state.get("snow_signature",[]))
     elevation_signature=snow_elevation_summary(snow)
     previous_elevation=sorted(tuple(row) for row in state.get("snow_elevation_signature",[]))
-    elevation_changed="snow_elevation_signature" in state and previous_elevation!=elevation_signature
-    snow_changed=previous_snow!=snow_signature or elevation_changed
+    point_signature=snow_point_summary(snow)
+    previous_points=sorted(tuple(row) for row in state.get("snow_point_signature",[]))
+    points_changed="snow_point_signature" in state and previous_points!=point_signature
+    # Named-point probabilities drive the written GroupMe summary. Retain the
+    # elevation-band signature only as a compatibility fallback for older
+    # reports, so an unseen elevation-only change cannot create a point alert.
+    elevation_changed=(not point_signature and "snow_elevation_signature" in state
+                       and previous_elevation!=elevation_signature)
+    snow_changed=previous_snow!=snow_signature or elevation_changed or points_changed
     if status=="wet":
         if previous!="wet": reason="Wet pattern detected"
         elif dry: reason=None  # wait for second dry forecast before declaring pattern over
         elif snow_changed:
             direction=(snow_direction(previous_snow,snow_signature) if previous_snow!=snow_signature
+                       else snow_direction(previous_points,point_signature) if points_changed
                        else snow_direction(previous_elevation,elevation_signature))
             reason=f"Snow guidance {direction}"
         elif changes:
@@ -111,6 +126,7 @@ def decide(report,state,force=False,now=None):
     next_state={**state,"status":status,"dry_streak":streak,
                 "qpf_area_schema":schema,
                 "snow_signature":[list(x) for x in snow_signature],
+                "snow_point_signature":[list(x) for x in point_signature],
                 "snow_elevation_signature":[list(x) for x in elevation_signature]}
     if state.get("qpf_area_schema")!=schema and status=="wet":
         next_state["last_alert_totals"]=t
@@ -168,6 +184,30 @@ def chance_label(pct,threshold):
     chance=f"{pct}%+" if pct>=70 else f"{pct}–{39 if pct==10 else 69}%"
     return f"{chance} for {threshold}+\""
 
+def point_snow_lines(report):
+    """Compact WPC point probabilities into one written line per forecast day."""
+    snow=report.get("snow",{})
+    points=snow.get("point_probabilities",{})
+    if not points: return []
+    labels={70:"H",40:"M",10:"S"}
+    lines=['Snow | WPC point odds (24h, 5 AM–5 AM)',
+           'H=70–100% | M=40–69% | S=10–39% | unlisted <10%']
+    for day in ("Day 1","Day 2","Day 3"):
+        if day not in report["periods"]: continue
+        groups=[]
+        for threshold in (4,8,12):
+            categories=[]
+            for pct in (70,40,10):
+                names=[]
+                for name,days in points.items():
+                    rows={row["threshold_in"]:row["minimum_probability_pct"] for row in days.get(day,[])}
+                    if rows.get(threshold,0)==pct: names.append(name)
+                if names: categories.append(labels[pct]+' '+"/".join(names))
+            if categories: groups.append(f'≥{threshold}\" '+", ".join(categories))
+        if groups:
+            lines.append(short_range(report["periods"][day])+': '+' | '.join(groups))
+    return lines
+
 def message(report,reason):
     p=report["periods"];t=totals(report)
     day123=sum(p[k]["average_in"] for k in ("Day 1","Day 2","Day 3"))
@@ -183,8 +223,11 @@ def message(report,reason):
     snow=report.get("snow",{})
     if "periods" in snow:
         if snow.get("active"):
+            point_lines=point_snow_lines(report)
             bands=snow.get("elevation_bands",{})
-            if bands:
+            if point_lines:
+                lines.extend(point_lines)
+            elif bands:
                 for day in snow["periods"]:
                     active=list(bands.get(day,{}).items())
                     if not any(rows for _,rows in active): continue

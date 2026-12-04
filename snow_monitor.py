@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 import requests
 from shapely import contains_xy
-from shapely.geometry import shape
+from shapely.geometry import Point, shape
 from qpf_monitor import county, features
 
 SNOW="https://mapservices.weather.noaa.gov/vector/rest/services/precip/wpc_prob_winter_precip/MapServer"
@@ -13,6 +13,7 @@ ELEVATION="https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/
 LAYERS={"Day 1":{4:1,8:2,12:3},"Day 2":{4:6,8:7,12:8},"Day 3":{4:11,8:12,12:13}}
 PROBS={"Slight (10-39%)":10,"Moderate (40-69%)":40,"High (70-100%)":70}
 BANDS=(("Below 7,000 ft",None,7000),("7,000–9,000 ft",7000,9000),("Above 9,000 ft",9000,None))
+SNOW_POINTS=json.loads((Path(__file__).parent/"assets/rrfs/snow-points.json").read_text())["points"]
 
 def elevation_grid(geom,session=requests):
     """Download a compact USGS 3DEP elevation raster covering the county."""
@@ -52,7 +53,24 @@ def elevation_rows(polygons,grid):
                        for threshold,pct in sorted(strongest.items())]
     return result
 
-def analyze(geom,query=features,elevation=elevation_grid):
+def point_rows(polygons_by_day,points=SNOW_POINTS):
+    """Return strongest WPC category at each named RRFS snow point."""
+    result={}
+    for item in points:
+        location=Point(item["lon"],item["lat"])
+        days={}
+        for day,polygons in polygons_by_day.items():
+            strongest={}
+            for polygon,row in polygons:
+                if polygon.covers(location):
+                    threshold=row["threshold_in"]
+                    strongest[threshold]=max(strongest.get(threshold,0),row["minimum_probability_pct"])
+            days[day]=[{"threshold_in":threshold,"minimum_probability_pct":strongest.get(threshold,0)}
+                       for threshold in (4,8,12)]
+        result[item["name"]]=days
+    return result
+
+def analyze(geom,query=features,elevation=elevation_grid,points=SNOW_POINTS):
     bbox=",".join(str(n) for n in geom.bounds)
     periods={}; polygons_by_day={}
     for day,layers in LAYERS.items():
@@ -78,8 +96,9 @@ def analyze(geom,query=features,elevation=elevation_grid):
         grid=elevation(geom)
         bands={day:elevation_rows(polygons,grid) for day,polygons in polygons_by_day.items()}
     return {"source":SNOW,"elevation_source":ELEVATION,
-            "scope":"WPC probability polygons summarized by USGS 3DEP elevation band within La Plata County",
-            "periods":periods,"elevation_bands":bands,"active":active}
+            "scope":"WPC probability polygons summarized at named points and by USGS 3DEP elevation band within La Plata County",
+            "periods":periods,"point_probabilities":point_rows(polygons_by_day,points) if active else {},
+            "elevation_bands":bands,"active":active}
 
 def main():
     file=Path("data/latest.json"); report=json.loads(file.read_text())
@@ -88,6 +107,14 @@ def main():
     md=Path("data/latest.md")
     lines=["","## WPC Day 1–3 snowfall probability by elevation",""]
     if snow["active"]:
+        lines.extend(["","### Named-point probabilities",""])
+        for name,days in snow["point_probabilities"].items():
+            for day,rows in days.items():
+                active=[r for r in rows if r["minimum_probability_pct"]]
+                if active:
+                    lines.append(f"- {name}, {day}: "+", ".join(
+                        f"≥{r['threshold_in']} in at ≥{r['minimum_probability_pct']}%" for r in active))
+        lines.extend(["","### Elevation-band coverage",""])
         for day,bands in snow["elevation_bands"].items():
             for label,rows in bands.items():
                 if rows: lines.append(f"- {day}, {label}: "+", ".join(f"≥{r['threshold_in']} in at ≥{r['minimum_probability_pct']}%" for r in rows))

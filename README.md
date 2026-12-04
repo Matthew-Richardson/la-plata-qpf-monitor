@@ -43,9 +43,9 @@ Each successful analysis updates [data/latest.md](data/latest.md) and [data/late
 - WPC averages for the USGS NLDI basin delineations upstream of Vallecito Creek near Bayfield, Los Pinos River above Vallecito Reservoir, Florida River above Lemon Reservoir, Animas River at Durango and La Plata River at Hesperus
 - Day 1, Day 2, Day 3, Days 4–5, Days 6–7, and seven-day QPF
 - WPC issue times and valid forecast periods
-- **Snow:** NOAA WPC Days 1–3 probabilities for ≥4, ≥8, and ≥12 inches, summarized within La Plata County as below 7,000 feet, 7,000–9,000 feet, and above 9,000 feet using the USGS 3DEP elevation service
+- **Snow:** NOAA WPC Days 1–3 probabilities for ≥4, ≥8, and ≥12 inches at the ten named RRFS snow points. GroupMe groups the point probabilities into High (70–100%), Moderate (40–69%) and Slight (10–39%) written summaries; unlisted points are below the mapped 10% contour. The underlying report also retains the county elevation-band analysis using the USGS 3DEP elevation service.
 
-The rain message uses five gauge-upstream catchments rather than general HUC10 units: Vallecito Creek near Bayfield, Los Pinos River above Vallecito Reservoir, Florida River above Lemon Reservoir, Animas River at Durango and La Plata River at Hesperus. The full HUC tables remain in `data/latest.md` for reference. Snow is presented by elevation rather than watershed.
+The rain message uses five gauge-upstream catchments rather than general HUC10 units: Vallecito Creek near Bayfield, Los Pinos River above Vallecito Reservoir, Florida River above Lemon Reservoir, Animas River at Durango and La Plata River at Hesperus. The full HUC tables remain in `data/latest.md` for reference. Snow is presented as a location-based written probability summary rather than an elevation-band list.
 
 ## When GroupMe sends a message
 
