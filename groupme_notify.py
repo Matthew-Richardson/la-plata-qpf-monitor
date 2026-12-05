@@ -269,7 +269,7 @@ def timing_line(operational,now):
         towns.append(town)
         phases.add(row.get('phase'))
         open_end|=row.get('open_end',False)
-    place='near '+' / '.join(towns) if len(towns)<3 else 'at monitored towns'
+    place='near '+' / '.join(towns)
     phase=(next(iter(phases)) if len(phases)==1 and None not in phases else
            'rain or snow' if phases<= {'rain','snow','rain or snow'} else 'precipitation')
     when=f"{stamp(start.isoformat())}–{stamp(end.isoformat())}"
@@ -433,9 +433,44 @@ def river_notable(operational,changes,now):
     return (any(map(river_signal,operational.get('rivers',{}).values()))
             or any(map(reservoir_signal,operational.get('reservoirs',{}).values())))
 
-def product_line(snow_follow,river_follow,rrfs_ready,operational,now,dry=False):
-    following=[name for include,name in ((snow_follow,'snow'),(river_follow,'rivers'),
-                                         (rrfs_ready,'RRFS map + table')) if include]
+def hazard_lead(operational,now,report=None):
+    """Return the same (topic, headline) for the opening and both routing paths."""
+    candidates=[]
+    rivers=operational.get('rivers',{})
+    river=official_river_headline(operational)
+    if river:
+        flooding=any({v.get('category'),v.get('baseline_category')} & {'minor','moderate','major'} for v in rivers.values())
+        candidates.append((95 if flooding else 62,'rivers',river))
+    other=operational_headline(operational)
+    if other: candidates.append((35,'rivers',other))
+    outlook=active_outlook(operational,now)
+    if outlook:
+        n=outlook['level']
+        candidates.append(({1:22,2:48,3:76,4:94}[n],'rivers',
+                           f"WPC: {LEVELS[n]} excessive-rain risk in part of LPC: {stamp(outlook['start'])}–{stamp(outlook['end'])}."))
+    for a in operational.get('nws',{}).get('alerts',[]):
+        if dt(a['end'])<=now: continue
+        event=a['event']; flood='flood' in event.lower()
+        score=(100 if flood else 86) if 'Warning' in event else 60 if 'Watch' in event else 52
+        when=('from '+stamp(a['start'])+' ' if dt(a['start'])>now else '')+'through '+stamp(a['end'])
+        candidates.append((score,'rivers' if flood else 'snow',
+                           f"NWS {event} for {a['where']} {when}. "+a['impact']))
+    if report and report.get('snow',{}).get('active'):
+        snow=official_snow_headline(report,now)
+        if snow: candidates.append((40 if '70%+' in snow or '40–69%' in snow else 18,'snow',snow))
+    _,topic,headline=max(candidates,key=lambda c:c[0],default=(0,None,None))
+    return topic,headline.strip() if headline else None
+
+def detail_order(mode,snow_follow,river_follow,operational,now,report=None):
+    order=[name for include,name in ((snow_follow,'snow'),(river_follow,'rivers')) if include]
+    if len(order)==2 and hazard_lead(operational,now,report)[0]=='rivers':
+        order.reverse()
+    return order
+
+def product_line(snow_follow,river_follow,rrfs_ready,operational,now,mode,report=None):
+    dry=mode=='dry'
+    following=detail_order(mode,snow_follow,river_follow,operational,now,report)
+    if rrfs_ready: following.append('RRFS map + table')
     parts=[]
     if not dry and not river_follow:
         if not no_significant_rises(operational,now):
@@ -469,16 +504,17 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     snow_follow=report.get('snow',{}).get('active',False) if snow_follow is None else snow_follow
     river_follow=river_notable(operational,changes,now) if river_follow is None else river_follow
     lines=[header]
-    river_headline=official_river_headline(operational)
-    lead=river_headline or (('WPC: '+risk+'.') if risk else operational_headline(operational))
+    topic,lead=hazard_lead(operational,now,report)
+    pattern=(operational.get('nws',{}).get('discussion') or {}).get('text')
     if mode=='dry' and not lead:
         end=short_range(period).split('–')[-1]
         lines.append(f'Summary: Essentially dry through {end}. WPC 7-day county-average precipitation: '
                      f'{period["average_in"]:.2f}" liquid equivalent.')
     else:
-        snow_lead=official_snow_headline(report,now) if snow_follow else None
-        lines.append('Summary: '+(lead or snow_lead or timing or precip_headline(report,now)))
-        if timing and timing!=lines[-1].removeprefix('Summary: ') and mode!='dry':
+        summary=lead or pattern or timing or precip_headline(report,now)
+        if lead and pattern and len(lead)+len(pattern)<280: summary+=' '+pattern
+        lines.append('Summary: '+summary)
+        if timing and not lead and timing!=summary and mode!='dry':
             lines.append(timing)
         if mode!='dry': lines.append(qpf)
         if detail:=change_line(reason): lines.append(detail+'.')
@@ -486,7 +522,7 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
         if timing_changes: lines.append(timing_changes[0])
     if risk_changes: lines.append(risk_changes[0])
     elif risk and lead!='WPC: '+risk+'.': lines.append(risk)
-    closing=product_line(snow_follow,river_follow,rrfs_ready,operational,now,dry=mode=='dry')
+    closing=product_line(snow_follow,river_follow,rrfs_ready,operational,now,mode,report)
     if closing: lines.append(closing)
     return '\n'.join(lines)
 
@@ -528,7 +564,12 @@ def river_brief(operational,changes,now,mode='routine'):
     lines=[]
     changes=river_change_lines(changes)
     matched=set()
-    for gauge,name in RIVERS.items():
+    def urgency(item):
+        v=operational.get('rivers',{}).get(item[0],{})
+        levels={'major':4,'moderate':3,'minor':2,'action':1}
+        return (-max(levels.get(v.get(k),0) for k in ('category','baseline_category')),
+                dt(v['time']).timestamp() if v.get('time') else float('inf'))
+    for gauge,name in sorted(RIVERS.items(),key=urgency):
         v=operational.get('rivers',{}).get(gauge)
         related=[c for c in changes if c.startswith((name+' ',name+':'))]
         if not v or not (related or river_signal(v)): continue
@@ -585,10 +626,9 @@ def main():
         rrfs_ready=args.rrfs_ready and mode!='dry'
         texts=[weather_brief(report,operational,reason,changes,now,mode,rrfs_ready,
                             snow_follow,river_follow)]
-        if snow_follow:
-            texts.append(snow_brief(report,reason,now,rrfs_ready,args.rrfs_directory,args.rrfs_state))
-        if river_follow:
-            texts.append(river_brief(operational,changes,now,mode))
+        for product in detail_order(mode,snow_follow,river_follow,operational,now,report):
+            texts.append(river_brief(operational,changes,now,mode) if product=='rivers' else
+                         snow_brief(report,reason,now,rrfs_ready,args.rrfs_directory,args.rrfs_state))
         new_state["operational"]=delivered_baseline(operational,state.get("operational",{}))
         if new_state.get('status')=='wet':
             new_state['wet_update_slot']=wet_slot(now)

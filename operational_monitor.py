@@ -212,12 +212,58 @@ def outlook(day, boundary, now):
                       "end": p["end_time"].replace(" ", "T") + "Z", "issued": issue.isoformat()}
     return result
 
+def local_alerts(boundary,now):
+    rows=get("https://api.weather.gov/alerts/active?area=CO")["features"]
+    result=[]
+    for item in rows:
+        p=item["properties"]
+        event=p.get("event","")
+        if not re.search(r'flood|winter|snow|blizzard|ice storm|avalanche',event,re.I): continue
+        if p.get("status")!="Actual" or p.get("messageType") not in ("Alert","Update"): continue
+        end=p.get("ends") or p.get("expires")
+        if not end or min(dt(end),dt(p["expires"]))<=now or dt(p["sent"])>now: continue
+        codes=p.get("geocode") or {}
+        if item.get("geometry"):
+            if not shape(item["geometry"]).intersection(boundary).area: continue
+        elif not ({"COC067","COZ019","COZ022"}.intersection(codes.get("UGC",[]))
+                  or "008067" in codes.get("SAME",[])): continue
+        desc=p.get("description") or ""
+        def section(label):
+            match=re.search(r'(?:^|\n)\s*\*?\s*'+label+r'\s*\.{2,}\s*(.*?)(?=\n\s*\*|\n\s*\n|$)',desc,re.I|re.S)
+            return ' '.join(match.group(1).split()) if match else ''
+        where=section("WHERE").rstrip(".")
+        impact=re.split(r'(?<=[.!?])\s+',section("IMPACTS?"))[0]
+        result.append(dict(event=event,where=where if 0<len(where)<=90 else "parts of La Plata County",
+                           impact=impact if len(impact)<=125 else "",start=p.get("onset") or p["effective"],
+                           end=end,issued=p["sent"],source=item.get("id")))
+    return result
+
+def local_discussion(now):
+    base="https://api.weather.gov/products"
+    rows=get(base+"/types/AFD/locations/GJT")["@graph"]
+    if not rows: return None
+    latest=max(rows,key=lambda r:dt(r["issuanceTime"]))
+    if not timedelta(0)<=now-dt(latest["issuanceTime"])<=timedelta(hours=12): return None
+    source=base+"/"+latest["id"]
+    doc=get(source)
+    if doc.get("issuingOffice") not in ("GJT","KGJT"): return None
+    # Use a complete, locally scoped sentence from the forecast discussion;
+    # never promote an office-wide or aviation statement to a county forecast.
+    for section in re.split(r'\n\s*\.',doc.get("productText","")):
+        if not re.match(r'(DISCUSSION|SHORT TERM|LONG TERM|KEY MESSAGES)\b',section,re.I): continue
+        for sentence in re.split(r'(?<=[.!?])\s+', ' '.join(section.split())):
+            if not (25<=len(sentence)<=200 and sentence.endswith('.')): continue
+            if re.search(r'\b(Durango|Bayfield|Ignacio|La Plata County|southern San Juans|southwest San Juan Mountains|Coal Bank Pass|Molas Pass)\b',sentence,re.I) and re.search(r'\b(front|storm|showers|rain|snow|dry|moisture)\b',sentence,re.I):
+                return dict(text=sentence.lstrip('- '),issued=doc["issuanceTime"],source=source)
+    return None
+
 def collect(now=None):
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
-    result = {"rivers": {}, "outlooks": {}, "timing": {}, "reservoirs": {},
+    result = {"rivers": {}, "outlooks": {}, "timing": {}, "reservoirs": {}, "nws": {},
               "errors": [], "checked": now.isoformat()}
     jobs = {}
     with ThreadPoolExecutor(max_workers=10) as pool:
+        jobs[pool.submit(local_discussion,now)]=("nws","discussion")
         for gauge in RIVERS:
             jobs[pool.submit(river, gauge, now)] = ("rivers", gauge)
         for town in TOWNS:
@@ -226,6 +272,7 @@ def collect(now=None):
             jobs[pool.submit(reservoir, key, now)] = ("reservoirs", key)
         try:
             boundary = county()
+            jobs[pool.submit(local_alerts,boundary,now)]=("nws","alerts")
             for day in range(5):
                 jobs[pool.submit(outlook, day, boundary, now)] = ("outlooks", str(day))
         except Exception as exc:

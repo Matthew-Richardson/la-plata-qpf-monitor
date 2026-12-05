@@ -123,6 +123,48 @@ def test_dry_river_stage_alert_leads_over_dry_label():
     text=groupme_notify.weather_brief(r,current,'No material changes',[],NOW)
     assert text.splitlines()[1].startswith('Summary: NWS: Animas at Durango forecast at minor flood stage')
 
+def test_monitor_follows_lead_hazard_without_adding_posts():
+    current=forecast()
+    current['rivers']['drgc2']['category']='minor'
+    order=groupme_notify.detail_order
+    assert order('monitor',True,True,current,NOW)==['rivers','snow']
+    assert order('monitor',True,True,quiet_forecast(),NOW)==['snow','rivers']
+    assert order('monitor',True,False,current,NOW)==['snow']
+    assert order('storm tracking',True,True,current,NOW)==['rivers','snow']
+    current['rivers']['drgc2']['category']='action'
+    current['nws']={'alerts':[{'event':'Winter Storm Warning','start':NOW.isoformat(),
+        'end':(NOW+timedelta(hours=8)).isoformat(),'where':'Southwest San Juan Mountains',
+        'impact':'Travel could be difficult.'}]}
+    assert order('monitor',True,True,current,NOW)==['snow','rivers']
+    assert 'Winter Storm Warning' in groupme_notify.hazard_lead(current,NOW)[1]
+    current['rivers']['drgc2']['category']='minor'
+    assert groupme_notify.product_line(True,True,True,current,NOW,'monitor')=='Next: rivers, then snow, then RRFS map + table.'
+
+def test_nws_advisory_only_for_current_local_area(monkeypatch):
+    from operational_monitor import local_alerts
+    from shapely.geometry import box
+    p={'status':'Actual','messageType':'Update','event':'Winter Weather Advisory',
+       'effective':NOW.isoformat(),'sent':NOW.isoformat(),
+       'expires':(NOW+timedelta(hours=12)).isoformat(),
+       'geocode':{'UGC':['COZ019']},
+       'description':'* WHERE...Southwest San Juan Mountains.\n\n* IMPACTS...Travel could be difficult.'}
+    other=dict(p,geocode={'UGC':['COZ001']})
+    expired=dict(p,expires=NOW.isoformat())
+    monkeypatch.setattr('operational_monitor.get',lambda url:{'features':[
+        {'properties':x} for x in (other,expired,p)]})
+    alerts=local_alerts(box(-109,36,-107,38),NOW)
+    assert len(alerts)==1 and alerts[0]['impact']=='Travel could be difficult.'
+
+def test_only_local_fresh_discussion_text(monkeypatch):
+    from operational_monitor import local_discussion
+    issued=NOW.isoformat()
+    doc={'issuingOffice':'GJT','issuanceTime':issued,'productText':
+        '\n.DISCUSSION...\nRain will spread into Durango after the cold front arrives tonight.\n.AVIATION...\n'}
+    monkeypatch.setattr('operational_monitor.get',lambda url:doc if url.endswith('/abc') else
+                        {'@graph':[{'id':'abc','issuanceTime':issued}]})
+    assert local_discussion(NOW)['text'].startswith('Rain will spread into Durango')
+    assert local_discussion(NOW+timedelta(days=1)) is None
+
 def test_groupme_chunks_fit_and_preserve_lines():
     text='\n'.join('Forecast '+str(n)+' '+('x'*150) for n in range(20))
     chunks=message_parts(text)

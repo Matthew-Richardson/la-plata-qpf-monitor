@@ -125,7 +125,7 @@ LPC precipitation | No material changes
 WPC 7-day avg: 2.82" (Tue 10/20–Tue 10/27)
 ```
 
-Delivery order is Weather → optional Snow → optional Rivers → RRFS map → daily table. Dry runs omit both images; unavailable current products are not promised in Weather. The map caption is a short change label; the Snow text puts one RRFS model sentence before the grouped official WPC odds.
+Weather comes first. A single priority decision selects the summary and orders the qualifying Snow and Rivers texts, regardless of mode. Flood warnings and flood-stage forecasts outrank winter advisories; a winter storm warning outranks an action-stage-only river signal. A locally applicable active NWS alert supplies its area, validity and impact when available. A fresh GJT discussion can add a short locally named forecast sentence. Where those inputs are unusable, fall back to verified NWPS/WPC and local NWS timing, not a stale narrative. The RRFS map and daily table follow in that order when available. Dry runs omit both images.
 
 ## Running manually / validating
 
