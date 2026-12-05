@@ -248,7 +248,7 @@ def test_dry_mode_is_one_compact_weather_text():
     text=weather_brief(dry,{"outlooks":{},"timing":{}},
                        "Manual status: Dry pattern; monitoring continues",[],MORNING)
     assert text.count("\n")==1
-    assert "7-day outlook: Essentially dry" in text
+    assert "Summary: Essentially dry" in text
     assert "Days 1–3" not in text and "Gauge basins" not in text
 
 

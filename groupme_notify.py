@@ -263,21 +263,48 @@ def timing_line(operational):
     end=max(dt(row['end']) for row in windows)
     return f"NWS likely precipitation: {stamp(start.isoformat())}–{stamp(end.isoformat())}"
 
-def compact_snow_lines(report,reason):
-    if not report.get('snow',{}).get('active'): return []
-    text=message(report,reason).splitlines()
-    start=next((i for i,line in enumerate(text) if line.startswith('Snow |')),None)
-    return text[start:] if start is not None else []
-
 def snow_trend(reason):
     match=re.fullmatch(r'Snow guidance (increased|decreased|mixed)',reason)
-    return match.group(1).capitalize() if match else 'Unchanged since previous briefing'
+    if reason=='Wet pattern detected': return 'New snow signal'
+    return match.group(1).capitalize() if match else 'No material change reported'
+
+def terrain_snow_lines(report):
+    snow=report.get('snow',{})
+    terrain=(('Below 7,000 ft','Valleys'),('7,000–9,000 ft','Foothills'),
+             ('Above 9,000 ft','High country'))
+    bands=snow_elevation_summary(snow)
+    lines=[]
+    for day in ('Day 1','Day 2','Day 3'):
+        profiles={}
+        deep=[(p,name) for d,name,t,p in snow_point_summary(snow) if d==day and t==12 and p>=40]
+        for band,name in terrain:
+            odds=[(t,p) for d,b,t,p in bands if d==day and b==band and p>=10]
+            if odds:
+                main=max(odds,key=lambda pair:(pair[1]>=40,pair[0]))
+                strong=max(odds,key=lambda pair:(pair[1],pair[0]))
+                profile=tuple(sorted({main,strong}))
+                profiles.setdefault(profile,[]).append(name)
+        groups=[' / '.join(names)+': '+', '.join(chance_label(p,t) for t,p in odds)
+                for odds,names in profiles.items()]
+        # Highlight at most one named high-end exception per forecast window.
+        if deep:
+            p,name=max(deep)
+            if not any((12,p) in odds for odds in profiles):
+                groups.append(f'{name}: {chance_label(p,12)}')
+        if not groups:
+            county=[(t,p) for d,t,p in snow_summary(snow) if d==day]
+            if county:
+                t,p=max(county,key=lambda pair:(pair[1]>=40,pair[0]))
+                groups.append(chance_label(p,t))
+        if groups:
+            lines.append('WPC local odds | '+short_range(report['periods'][day],include_time=True)+': '+' · '.join(groups))
+    return lines
 
 def snow_brief(report,reason,now,rrfs_ready=False,
                rrfs_directory=Path('data/rrfs-map'),rrfs_state=Path('data/rrfs_image_state.json')):
-    """Official WPC point probabilities with a clearly labeled RRFS scenario."""
-    lines=[now.strftime('LPC SNOW | %a %-m/%-d, %-I:%M %p'),
-           'WPC probabilities: '+snow_trend(reason)+'.']
+    """Official terrain probabilities with a clearly labeled RRFS scenario."""
+    lines=[now.astimezone(ZoneInfo('America/Denver')).strftime('LPC SNOW | %a %-m/%-d, %-I:%M %p %Z'),
+           'Trend (WPC): '+snow_trend(reason)+'.']
     if rrfs_ready:
         try:
             from rrfs_image import written_summary
@@ -285,12 +312,7 @@ def snow_brief(report,reason,now,rrfs_ready=False,
         except (FileNotFoundError,KeyError,TypeError,ValueError,json.JSONDecodeError) as exc:
             print('RRFS written summary unavailable:',exc)
             lines.append('RRFS model summary unavailable; no stale guidance substituted.')
-    point_lines=point_snow_lines(report)
-    if point_lines:
-        point_lines[0]='WPC point odds (24h, 5 AM–5 AM)'
-        lines.extend(point_lines)
-    else:
-        lines.extend(compact_snow_lines(report,reason))
+    lines.extend(terrain_snow_lines(report))
     return '\n'.join(lines)
 
 def brief_mode(report,operational,reason,changes,now):
@@ -319,47 +341,50 @@ def weather_big_picture(reason):
     if reason.startswith('Material change — forecast increased:'): return 'Forecast precipitation increased.'
     if reason.startswith('Material change — forecast decreased:'): return 'Forecast precipitation decreased.'
     if reason.startswith('Material change — forecast mixed:'): return 'Forecast precipitation changes are mixed by location.'
-    if reason.startswith('Snow guidance '): return 'Wet pattern continues; official snow guidance changed.'
+    if reason=='Snow guidance mixed': return 'WPC snow probabilities rose in some areas and fell in others.'
+    if reason.startswith('Snow guidance '): return 'WPC '+reason.lower()+'.'
     if reason=='River / flood / timing change': return 'Operational timing or hydrologic guidance changed.'
     return reason.rstrip('.')+'.'
 
+def weather_change(change):
+    return change.startswith('WPC risk') or bool(re.match(r'^[^:]+(?:: NWS likely precipitation| NWS timing:)',change))
+
 def river_change_lines(changes):
-    return [change for change in changes if not change.startswith(('NWS timing','WPC risk'))]
+    return [change for change in changes if not weather_change(change)]
+
+STAGE_ALERTS={'action','minor','moderate','major'}
+
+def river_signal(value):
+    if (value.get('category') in STAGE_ALERTS or value.get('forecast_hazard')
+            or value.get('baseline_category') in STAGE_ALERTS):
+        return True
+    baseline=value.get('baseline_cfs')
+    return (not value.get('observed') and baseline is not None
+            and value.get('cfs',0)-baseline >= max(100,baseline*.20))
+
+def reservoir_signal(value):
+    return value.get('percent_full',0)>=90 and value.get('inflow_cfs',0)>value.get('release_cfs',0)
 
 def river_notable(operational,changes,now):
     """Show a separate river text only for an actual rise, hazard, or change."""
     if river_change_lines(changes): return True
-    if any(value.get('category') in ('action','minor','moderate','major') or value.get('forecast_hazard')
-           for value in operational.get('rivers',{}).values()):
-        return True
-    for gauge in RIVERS.keys()-OBSERVED_ONLY_RIVERS:
-        value=operational.get('rivers',{}).get(gauge)
-        if not value: continue
-        baseline=value.get('baseline_cfs')
-        if baseline is not None and value.get('cfs',0)-baseline >= max(100,baseline*.20):
-            return True
-    return any(value.get('percent_full',0)>=90 and value.get('inflow_cfs',0)>value.get('release_cfs',0)
-               for value in operational.get('reservoirs',{}).values())
+    return (any(map(river_signal,operational.get('rivers',{}).values()))
+            or any(map(reservoir_signal,operational.get('reservoirs',{}).values())))
 
-def river_disposition(operational,changes,now):
-    if river_notable(operational,changes,now):
-        return 'notable forecast/change signal'
-    if no_significant_rises(operational,now):
-        return 'no significant rises expected'
-    return 'no material rise identified; incomplete guidance is not treated as lower risk'
-
-def product_lines(snow_follow,river_follow,rrfs_ready,operational,changes,now):
-    following=[];omitted=[]
-    if snow_follow: following.append('LPC Snow')
-    else: omitted.append('LPC Snow—no notable WPC signal')
-    if river_follow: following.append('LPC Rivers')
-    else: omitted.append('LPC Rivers—'+river_disposition(operational,changes,now))
-    if rrfs_ready: following.append('RRFS map/table')
-    else: omitted.append('RRFS map/table—current product unavailable')
-    lines=[]
-    if following: lines.append('Following: '+' | '.join(following))
-    if omitted: lines.append('Not sent: '+' | '.join(omitted))
-    return lines
+def product_line(snow_follow,river_follow,rrfs_ready,operational,now,dry=False):
+    following=[name for include,name in ((snow_follow,'snow'),(river_follow,'rivers'),
+                                         (rrfs_ready,'RRFS map + table')) if include]
+    parts=[]
+    if not dry and not river_follow:
+        if not no_significant_rises(operational,now):
+            parts.append('River guidance incomplete.')
+        elif snow_follow:
+            parts.append('No significant river rises expected.')
+        else:
+            parts.append('No notable snow or river signal.')
+    if following: parts.append('Next: '+', then '.join(following)+'.')
+    if not dry and not rrfs_ready: parts.append('Current RRFS map/table unavailable.')
+    return ' '.join(parts)
 
 def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=False,
                   snow_follow=None,river_follow=None):
@@ -368,7 +393,8 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     period=periods['Days 1-7']
     day123=sum(periods[name]['average_in'] for name in ('Day 1','Day 2','Day 3'))
     first={'valid_period':[periods['Day 1']['valid_period'][0],periods['Day 3']['valid_period'][1]]}
-    header=now.strftime('LPC WEATHER | %a %-m/%-d, %-I:%M %p')
+    header=now.astimezone(ZoneInfo('America/Denver')).strftime(
+        'LPC WEATHER | '+('MONITOR | ' if mode=='monitor' else '')+'%a %-m/%-d, %-I:%M %p %Z')
     qpf=(f"WPC county-average precipitation (liquid equivalent): "
          f"Days 1–3 ({short_range(first)}): {day123:.2f}\" | "
          f"Days 4–5 ({short_range(periods['Days 4-5'])}): {periods['Days 4-5']['average_in']:.2f}\" | "
@@ -377,39 +403,25 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     risk=(f"{LEVELS[outlook['level']]} excessive-rain risk in part of LPC: "
           f"{stamp(outlook['start'])}–{stamp(outlook['end'])}" if outlook else None)
     timing=timing_line(operational)
-    weather_changes=[change for change in changes if change.startswith(('NWS timing','WPC risk'))]
+    risk_changes=[change for change in changes if change.startswith('WPC risk')]
     snow_follow=report.get('snow',{}).get('active',False) if snow_follow is None else snow_follow
     river_follow=river_notable(operational,changes,now) if river_follow is None else river_follow
+    lines=[header]
     if mode=='dry':
-        lines=[header,
-               f"7-day outlook: Essentially dry | WPC county avg {period['average_in']:.2f}\" "
-               f"(max {period['max_in']:.2f}\")"]
-        if risk: lines.append(risk)
-        lines.extend(weather_changes)
-        return '\n'.join(lines)
-
-    if mode=='storm tracking':
-        lines=[header,'Summary: '+weather_big_picture(reason),qpf]
+        end=short_range(period).split('–')[-1]
+        lines.append(f'Summary: Essentially dry through {end}. WPC 7-day county-average precipitation: '
+                     f'{period["average_in"]:.2f}" liquid equivalent.')
+    else:
+        detail=change_line(reason)
+        lines.append('Summary: '+(detail.removeprefix('Change: ')+'.' if detail else weather_big_picture(reason)))
         if timing: lines.append(timing)
-        if risk: lines.append(risk)
-        lines.extend(weather_changes)
-        lines.extend(product_lines(snow_follow,river_follow,rrfs_ready,operational,changes,now))
-        return '\n'.join(lines)
-
-    lines=[header,'MONITOR MODE','Summary: '+weather_big_picture(reason)]
-    detail=change_line(reason)
-    if detail: lines.extend(['',detail])
-    if timing: lines.extend(['','TIMING',timing])
-    lines.extend(['','RAINFALL',qpf,f"WPC county 7-day: {period['average_in']:.2f}\""])
-    basin_values=totals(report)
-    lines.extend(['','UPSTREAM BASINS — 7 DAY',
-                  ' | '.join(f"{name} {basin_values[name]:.2f}\"" for name in WATCHED)])
-    if risk or weather_changes:
-        lines.extend(['','RISK'])
-        if risk: lines.append(risk)
-        lines.extend(weather_changes)
-    lines.extend(['','PRODUCTS',*product_lines(snow_follow,river_follow,rrfs_ready,
-                                               operational,changes,now)])
+        timing_changes=[change for change in changes if weather_change(change) and not change.startswith('WPC risk')]
+        if timing_changes: lines.append(timing_changes[0])
+        lines.append(qpf)
+    if risk_changes: lines.append(risk_changes[0])
+    elif risk: lines.append(risk)
+    closing=product_line(snow_follow,river_follow,rrfs_ready,operational,now,dry=mode=='dry')
+    if closing: lines.append(closing)
     return '\n'.join(lines)
 
 def no_significant_rises(operational, now):
@@ -447,33 +459,31 @@ def reservoir_line(value):
             f"{value['headroom_af']:,} AF headroom | in {value['inflow_cfs']:,} / out {value['release_cfs']:,} cfs")
 
 def river_brief(operational,changes,now,mode='routine'):
-    quiet=no_significant_rises(operational,now)
-    lines=[now.strftime('LPC RIVERS | %a %-m/%-d, %-I:%M %p')]
-    if mode=='monitor': lines.extend(['','EXPECTED PEAKS'])
-    elif quiet: lines.append('No significant rises expected in available NWS forecasts.')
+    lines=[]
+    changes=river_change_lines(changes)
+    matched=set()
     for gauge,name in RIVERS.items():
         v=operational.get('rivers',{}).get(gauge)
-        if not v:
-            lines.append(name+': unavailable')
-            continue
-        if mode=='monitor' and v.get('observed') and lines[-1]!='CURRENT':
-            lines.extend(['','CURRENT'])
-        lines.append(river_line(name,v))
-    river_changes=[change for change in changes if not change.startswith(('NWS timing','WPC risk'))]
-    reservoirs=operational.get('reservoirs',{})
-    reservoir_concern=any(value.get('percent_full',0)>=90 and value.get('inflow_cfs',0)>value.get('release_cfs',0)
-                          for value in reservoirs.values())
-    if mode=='monitor' and river_changes:
-        lines.extend(['','CHANGES',*river_changes])
-    if reservoirs and (mode=='monitor' or reservoir_concern):
-        latest=max(dt(value['time']) for value in reservoirs.values()).astimezone(ZoneInfo('America/Denver'))
-        lines.extend(['',latest.strftime('RESERVOIRS | USBR %a %-m/%-d')])
-        lines.extend(reservoir_line(reservoirs[key]) for key in ('vallecito','lemon') if key in reservoirs)
-    values=[v for v in operational.get('rivers',{}).values() if not v.get('observed')]
-    if values:
-        issued=max(dt(v['issued']) for v in values).astimezone(ZoneInfo('America/Denver'))
-        lines.append(issued.strftime('NWS issued %a %-m/%-d, %-I:%M %p %Z.'))
-    return '\n'.join(lines)
+        related=[c for c in changes if c.startswith((name+' ',name+':'))]
+        if not v or not (related or river_signal(v)): continue
+        info=river_line(name,v)
+        if not v.get('observed'):
+            info=info.replace(name+': ',name+': NWS forecast ',1)
+            if v.get('baseline_category') in STAGE_ALERTS:
+                info+=f' · observed {v["baseline_category"]} stage as of {stamp(v["baseline_time"])}'
+            elif not related and river_signal(v) and v.get('baseline_cfs') is not None:
+                info+=f' · baseline {v["baseline_cfs"]:,} cfs'
+        lines.append(' · '.join([info,*related]))
+        matched.update(related)
+    for value in operational.get('reservoirs',{}).values():
+        related=[c for c in changes if c.startswith((value['name']+' storage ',value['name']+' release '))]
+        if not (related or reservoir_signal(value)): continue
+        info=(f'{value["name"]}: USBR {value["percent_full"]}% full, '
+              f'in {value["inflow_cfs"]:,} / out {value["release_cfs"]:,} cfs · {stamp(value["time"])}')
+        lines.append(' · '.join([info,*related]))
+        matched.update(related)
+    lines.extend(c for c in changes if c not in matched)
+    return '\n'.join(['LPC RIVERS | '+lines[0],*lines[1:]]) if lines else ''
 
 def main():
     parser=argparse.ArgumentParser()
@@ -496,7 +506,9 @@ def main():
     changes=compare(operational,state.get("operational",{}),now)
     if not 6<=now.hour<21:
         changes=[]
-    if changes:
+    new_river_signal=(river_notable(operational,[],now)
+                      and not river_notable(state.get('operational',{}),[],now))
+    if changes or (6<=now.hour<21 and new_river_signal):
         reason=reason or "River / flood / timing change"
         new_state["last_sent_at"]=now.isoformat()
     texts=[]
@@ -529,6 +541,9 @@ def main():
                 response.raise_for_status()
                 print("GroupMe HTTP",response.status_code,reason)
     else: print("Quiet: no update required.")
+    if output:=os.getenv('GITHUB_OUTPUT'):
+        with Path(output).open('a') as stream:
+            stream.write(f'weather_sent={str(bool(texts)).lower()}\n')
     state_path.parent.mkdir(parents=True,exist_ok=True)
     state_path.write_text(json.dumps(new_state,indent=2)+"\n")
 

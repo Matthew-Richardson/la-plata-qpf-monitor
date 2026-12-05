@@ -19,6 +19,27 @@ def test_cumulative_river_change_and_direction():
     assert "increased 1,000 to 1,210" in compare(forecast(1210),old,NOW)[0]
     assert "decreased 1,000 to 750" in compare(forecast(750),old,NOW)[0]
 
+def test_expired_peak_rolling_forward_is_not_a_river_alert():
+    old=forecast(581); new=forecast(559)
+    old['rivers']['drgc2']['time']=(NOW-timedelta(hours=11)).isoformat()
+    new['rivers']['drgc2']['time']=(NOW+timedelta(hours=1)).isoformat()
+    assert not compare(new,old,NOW)
+    new['rivers']['drgc2']['category']='action'
+    assert 'below action→action' in compare(new,old,NOW)[0]
+
+def test_future_river_peak_timing_change_still_reported():
+    old=forecast(581); new=forecast(559)
+    new['rivers']['drgc2']['time']=(NOW+timedelta(hours=12)).isoformat()
+    assert 'peak timing:' in compare(new,old,NOW)[0]
+
+@pytest.mark.parametrize('change',[
+    'Durango: NWS likely precipitation window removed',
+    'Durango NWS timing: Fri 12/4 6 PM → Sat 12/5 1 AM',
+    'WPC risk in part of LPC: Marginal',
+])
+def test_weather_only_change_cannot_create_river_text(change):
+    assert not groupme_notify.river_notable(quiet_forecast(),[change],NOW)
+
 def test_category_crossing_alerts_even_with_small_flow_change():
     old=forecast();new=forecast(1010)
     new['rivers']['drgc2']['category']='minor'
@@ -89,7 +110,7 @@ def test_lemon_uses_fresh_observation_when_no_forecast(monkeypatch):
 
 def test_river_brief_labels_lemon_as_observed():
     current=forecast()
-    current['rivers']['fric2']={'cfs':1020,'time':NOW.isoformat(),'category':'below action',
+    current['rivers']['fric2']={'cfs':1020,'time':NOW.isoformat(),'category':'action',
         'stage_ft':3.81,'issued':NOW.isoformat(),'at_horizon':False,'observed':True}
     text=groupme_notify.river_brief(current,[],NOW)
     assert 'Florida above Lemon: 1,020 cfs observed' in text
@@ -147,7 +168,8 @@ def test_wet_brief_omits_non_notable_river_text(tmp_path,monkeypatch):
     assert 'WPC county-average precipitation (liquid equivalent):' in posts[0]
     assert 'Big picture:' not in posts[0]
     assert 'NBM' not in posts[0]
-    assert 'Not sent: LPC Snow—no notable WPC signal | LPC Rivers—' in posts[0]
+    assert 'River guidance incomplete.' in posts[0]
+    assert 'Current RRFS map/table unavailable.' in posts[0]
     assert all(len(t)<=1000 for t in posts)
     assert json.loads((tmp_path/'data/notification_state.json').read_text())['operational']['rivers']
 
@@ -156,8 +178,8 @@ def test_quiet_rivers_are_explicitly_suppressed_in_weather_summary():
     current=quiet_forecast()
     text=groupme_notify.weather_brief(report(),current,'No material changes',[],NOW,
                                       'storm tracking',rrfs_ready=True)
-    assert 'Following: RRFS map/table' in text
-    assert 'LPC Rivers—no significant rises expected' in text
+    assert 'Next: RRFS map + table.' in text
+    assert 'No notable snow or river signal.' in text
     assert 'LPC RIVERS |' not in text
 
 
@@ -167,7 +189,11 @@ def test_notable_river_signal_keeps_separate_river_product():
     assert groupme_notify.river_notable(current,[],NOW)
     text=groupme_notify.weather_brief(report(),current,'River / flood / timing change',[],NOW,
                                       'storm tracking',rrfs_ready=True)
-    assert 'Following: LPC Rivers | RRFS map/table' in text
+    assert 'Next: rivers, then RRFS map + table.' in text
+    river=groupme_notify.river_brief(current,[],NOW)
+    assert river.startswith('LPC RIVERS | Animas at Durango: NWS forecast')
+    assert '1,300 cfs' in river and 'baseline 1,000 cfs' in river
+    assert 'Vallecito' not in river and '\n' not in river
 
 
 def test_observed_only_river_at_action_stage_is_not_suppressed():
@@ -188,16 +214,23 @@ def test_snow_probabilities_move_to_separate_lpc_snow_text():
                    'Day 2':[],'Day 3':[]},
         'point_probabilities':{
             'Durango':{'Day 1':rows(40,10),'Day 2':rows(0),'Day 3':rows(0)},
-            'Purgatory':{'Day 1':rows(70,40,10),'Day 2':rows(0),'Day 3':rows(0)}}}
+            'Purgatory':{'Day 1':rows(70,40,10),'Day 2':rows(0),'Day 3':rows(0)}},
+        'elevation_bands':{'Day 1':{'Below 7,000 ft':rows(40,10),
+                                   'Above 9,000 ft':rows(70,40,10)}}}
     weather=groupme_notify.weather_brief(current,quiet_forecast(),'Snow guidance increased',[],NOW,
                                          'storm tracking',rrfs_ready=True)
     snow=groupme_notify.snow_brief(current,'Snow guidance increased',NOW)
-    assert 'Following: LPC Snow | RRFS map/table' in weather
+    assert 'Next: snow, then RRFS map + table.' in weather
     assert 'WPC point odds' not in weather and '70–100%' not in weather
     assert snow.startswith('LPC SNOW |')
-    assert 'WPC probabilities: Increased.' in snow
-    assert '≥4" H Purgatory, M Durango' in snow
-    assert '≥8" M Purgatory, S Durango' in snow
+    assert 'Trend (WPC): Increased.' in snow
+    assert 'Valleys: 40–69% for 4+"' in snow
+    assert 'High country: 70%+ for 4+", 40–69% for 8+"' in snow
+    assert 'Purgatory' not in snow and 'Durango' not in snow
+    bands=current['snow']['elevation_bands']['Day 1']
+    bands['7,000–9,000 ft']=bands['Above 9,000 ft']
+    snow=groupme_notify.snow_brief(current,'Snow guidance increased',NOW)
+    assert 'Foothills / High country:' in snow and snow.count('40–69% for 8+"')==1
 
 def test_stage_labels_are_in_every_river_brief_even_if_unchanged():
     for category,label in [('action','ACTION STAGE'),('minor','MINOR FLOOD STAGE'),
@@ -215,12 +248,8 @@ def quiet_forecast():
     return result
 
 
-def test_quiet_rivers_summarized_with_observation_gap_explicit():
-    text=groupme_notify.river_brief(quiet_forecast(),[],NOW)
-    assert 'No significant rises expected' in text
-    assert 'Animas at Durango:' in text
-    assert 'Florida above Lemon: unavailable' in text
-    assert 'NWS issued' in text
+def test_quiet_rivers_have_no_standalone_text():
+    assert groupme_notify.river_brief(quiet_forecast(),[],NOW)==''
 
 
 def test_event_mode_for_moderate_ero_and_reservoir_details():
@@ -236,9 +265,18 @@ def test_event_mode_for_moderate_ero_and_reservoir_details():
             'time':'2026-10-19T07:00:00Z'}}
     assert groupme_notify.brief_mode(report(),current,'No material changes',[],NOW)=='monitor'
     text=groupme_notify.river_brief(current,[],NOW,'monitor')
-    assert 'EXPECTED PEAKS' in text and 'RESERVOIRS | USBR' in text
-    assert 'Vallecito: 116,000 AF (89%)' in text
-    assert 'Lemon: 36,000 AF (90%)' in text
+    assert text.startswith('LPC RIVERS | Lemon: USBR 90% full')
+    assert '\n' not in text and 'Vallecito' not in text
+
+
+def test_dry_with_notable_rivers_announces_river_text_without_images():
+    current=quiet_forecast()
+    current['rivers']['drgc2'].update(category='action',stage_ft=8.1)
+    dry=report(0.05)
+    dry['periods']['Days 1-7']['max_in']=0.10
+    text=groupme_notify.weather_brief(dry,current,'No material changes',[],NOW)
+    assert text.endswith('Next: rivers.')
+    assert 'RRFS' not in text
 
 
 def test_usbr_reservoir_table(monkeypatch):
@@ -263,8 +301,13 @@ def test_quiet_summary_never_hides_rises_hazards_or_missing_data(field,value):
     current=quiet_forecast()
     current['rivers']['drgc2'][field]=value
     text=groupme_notify.river_brief(current,[],NOW)
-    assert 'No significant rises expected' not in text
-    assert 'Animas at Durango:' in text
+    weather=groupme_notify.weather_brief(report(),current,'No material changes',[],NOW,
+                                         'storm tracking',rrfs_ready=True)
+    assert 'No significant rises expected' not in weather
+    if field in ('cfs','category','baseline_category','forecast_hazard'):
+        assert 'Animas at Durango:' in text and 'Next: rivers' in weather
+    else:
+        assert not text and 'River guidance incomplete.' in weather
 
 
 def test_quiet_summary_requires_all_four_forecast_gauges():

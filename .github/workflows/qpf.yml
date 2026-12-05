@@ -82,13 +82,14 @@ jobs:
             git push
           fi
       - name: Notify GroupMe on rainfall, river, flood or timing changes
+        id: groupme_weather
         if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') }}
         env:
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
         run: >-
           python groupme_notify.py
           ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
-          ${{ steps.rrfs_render.outcome == 'success' && '--rrfs-ready' || '' }}
+          ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
       - name: Persist notification status after successful delivery
         if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') }}
         run: |
@@ -106,7 +107,7 @@ jobs:
         run: python rrfs_image.py send ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Explain withheld RRFS image
         id: rrfs_notice
-        if: ${{ !cancelled() && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'failure' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check')) }}
+        if: ${{ !cancelled() && steps.groupme_weather.outputs.weather_sent == 'false' && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'failure' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check')) }}
         env:
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
         run: python rrfs_image.py notice-current ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}

@@ -232,16 +232,17 @@ def compare(current, previous, now):
         old = previous.get("rivers", {}).get(gauge)
         name = RIVERS[gauge]
         if old is None:
-            if value["cfs"] >= 500 or value["category"] in ("action", "minor", "moderate", "major"):
-                if "River forecasts added to monitoring" not in changes:
-                    changes.append("River forecasts added to monitoring")
+            if value["category"] in ("action", "minor", "moderate", "major"):
+                changes.append(f"{name}: new {value['category']} stage forecast")
             continue
         delta = value["cfs"] - old["cfs"]
-        if abs(delta) >= max(100, old["cfs"] * .20):
-            changes.append(f"{name} {'increased' if delta > 0 else 'decreased'} {old['cfs']:,} to {value['cfs']:,} cfs")
-        elif value["category"] != old["category"] and value["category"] != "undefined":
+        if value["category"] != old["category"] and value["category"] != "undefined":
             changes.append(f"{name}: {old['category']}→{value['category']}")
-        elif (value["cfs"] >= 500 and not value["at_horizon"] and not old["at_horizon"]
+        elif (dt(old["time"]) >= now and dt(value["time"]) >= now
+              and abs(delta) >= max(100, old["cfs"] * .20)):
+            changes.append(f"{name} forecast {'increased' if delta > 0 else 'decreased'} {old['cfs']:,} to {value['cfs']:,} cfs")
+        elif (dt(old["time"]) >= now and dt(value["time"]) >= now
+              and value["cfs"] >= 500 and not value["at_horizon"] and not old["at_horizon"]
               and abs((dt(value["time"]) - dt(old["time"])).total_seconds()) >= 21600):
             changes.append(f"{name} peak timing: {stamp(old['time'])}→{stamp(value['time'])}")
     for key, value in current.get("outlooks", {}).items():
