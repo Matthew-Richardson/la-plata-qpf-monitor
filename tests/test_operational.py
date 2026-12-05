@@ -81,6 +81,48 @@ def test_hourly_probabilities_bridge_brief_gaps_but_ignore_isolated_showers():
     assert w['start']==(NOW+timedelta(hours=8)).isoformat()
     assert w['end']==(NOW+timedelta(hours=15)).isoformat()
 
+def test_nws_phase_only_when_hours_explicitly_identify_it():
+    periods=[{'startTime':(NOW+timedelta(hours=n)).isoformat(),
+              'endTime':(NOW+timedelta(hours=n+1)).isoformat(),
+              'shortForecast':'Rain' if n<3 else 'Snow Showers',
+              'probabilityOfPrecipitation':{'value':70}} for n in range(6)]
+    assert timing_window(periods,NOW)['phase']=='rain or snow'
+    periods[-1]['shortForecast']='Showers'
+    assert 'phase' not in timing_window(periods,NOW)
+
+def test_official_impact_and_timing_lead_before_change_detail():
+    current=timing_data()
+    current['timing']['Durango']['window']['phase']='rain'
+    text=groupme_notify.weather_brief(report(),current,
+         'Material change — forecast increased: County increased 0.30in',[],NOW)
+    assert text.splitlines()[1].startswith('Summary: NWS: Rain likely near Durango Wed 10/21 6 AM')
+    assert 'Change: County increased 0.30"' in text
+    assert text.count('Rain likely')==1
+
+def test_disjoint_timing_windows_do_not_become_a_single_event():
+    current=timing_data(end='2026-10-21T20:00:00Z')
+    current['timing']['Ignacio']=timing_data(start='2026-10-22T20:00:00Z')['timing']['Durango']
+    assert groupme_notify.timing_line(current,NOW)=='NWS: Precipitation likely near Durango Wed 10/21 6 AM–Wed 10/21 2 PM.'
+
+def test_snow_headline_uses_official_terrain_and_validity_not_trend():
+    r=report()
+    r['periods']['Day 1']['valid_period']=['2026-10-19 18:00:00','2026-10-20 18:00:00']
+    r['snow']={'active':True,'elevation_bands':{'Day 1':{'Above 9,000 ft':[
+        {'threshold_in':4,'minimum_probability_pct':70},
+        {'threshold_in':8,'minimum_probability_pct':70},
+        {'threshold_in':12,'minimum_probability_pct':40}]}}}
+    text=groupme_notify.weather_brief(r,{},'Snow guidance mixed',[],NOW)
+    assert 'Summary: WPC: 70%+ chance of 8"+ snow in the high country (Mon 10/19 12 PM–Tue 10/20 12 PM).' in text
+    assert 'mixed' not in text
+
+def test_dry_river_stage_alert_leads_over_dry_label():
+    r=report(.05)
+    r['periods']['Days 1-7']['max_in']=.10
+    current=forecast()
+    current['rivers']['drgc2']['category']='minor'
+    text=groupme_notify.weather_brief(r,current,'No material changes',[],NOW)
+    assert text.splitlines()[1].startswith('Summary: NWS: Animas at Durango forecast at minor flood stage')
+
 def test_groupme_chunks_fit_and_preserve_lines():
     text='\n'.join('Forecast '+str(n)+' '+('x'*150) for n in range(20))
     chunks=message_parts(text)

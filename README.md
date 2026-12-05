@@ -70,7 +70,7 @@ The workflow selects one mode for each verified run so message volume matches th
 
 **Storm-tracking mode** is the default whenever dry-mode criteria are not met and monitor-mode triggers are absent. It preserves the existing concise twice-daily format:
 
-- **Weather:** plain-language **Summary**, NWS likely-precipitation timing when available, dated WPC **Days 1–3**, **Days 4–5**, and **Days 6–7** county-average liquid-equivalent precipitation, applicable excessive-rainfall risk, and one **Next** line.
+- **Weather:** **Summary** leads with the most relevant available official impact and valid time: observed/forecast river stage, WPC excessive-rainfall risk, a notable river or reservoir signal, WPC snow odds, or the NWS likely-precipitation window. If only WPC precipitation is available, label its valid period rather than implying a precise onset or peak. NWS hourly wording supplies phase only if explicit. Dated WPC **Days 1–3**, **Days 4–5**, and **Days 6–7** county-average liquid-equivalent precipitation, material changes, and one **Next** line follow. The reason a message triggered is not the lead.
 - **Snow when active:** WPC trend, one labeled RRFS 84-hour sentence when available, then one WPC line per active period grouped by valley, foothill and high-country elevation bands. These are local odds within each band, not a probability for the entire band. At most one named high-end exception per period; full point-by-point detail stays in [latest.md](data/latest.md).
 - **Rivers when notable:** one line per affected gauge or reservoir, not a routine roll call. Quiet or incomplete river guidance is noted in Weather without its own message.
 - The current RRFS precipitation/rain/snow image is posted.

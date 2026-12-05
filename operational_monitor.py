@@ -138,6 +138,17 @@ def river(gauge, now):
             "issued": forecast["issuedTime"], "at_horizon": peak is rows[-1], "observed": False,
             "forecast_hazard": hazard, **baseline}
 
+def hourly_phase(period):
+    """Use explicit NWS wording only; generic 'showers' do not identify phase."""
+    text=(period.get("shortForecast") or "").lower()
+    if any(word in text for word in ("freezing rain", "freezing drizzle", "sleet", "wintry mix")):
+        return "wintry mix"
+    snow="snow" in text
+    rain=any(word in text for word in ("rain", "drizzle"))
+    if snow and rain:
+        return "rain or snow"
+    return "snow" if snow else "rain" if rain else None
+
 def timing_window(periods, now):
     """Next sustained >=50% hourly precipitation window; bridge gaps <=6h."""
     periods = sorted([p for p in periods if dt(p["endTime"]) > now], key=lambda p: p["startTime"])
@@ -155,8 +166,14 @@ def timing_window(periods, now):
         groups[-1].append(p)
     for group in groups:
         if len(group) >= 6:
-            return {"start": group[0]["startTime"], "end": group[-1]["endTime"],
+            window={"start": group[0]["startTime"], "end": group[-1]["endTime"],
                     "open_end": dt(group[-1]["endTime"]) >= dt(periods[-1]["endTime"])}
+            phases=[hourly_phase(p) for p in group]
+            if all(phases):
+                kinds=set(phases)
+                window["phase"]=("wintry mix possible" if "wintry mix" in kinds else
+                                 phases[0] if len(kinds)==1 else "rain or snow")
+            return window
     return None
 
 def timing(town, now):

@@ -152,16 +152,15 @@ def local_range(period):
     b=end.strftime("%a %b %-d") if start.month!=end.month else end.strftime("%a %-d")
     return f"{a}–{b} ({start.strftime('%-I %p')}–{end.strftime('%-I %p')} local)"
 
+def wpc_time(value):
+    if isinstance(value,(int,float)):
+        return datetime.fromtimestamp(value/(1000 if value>1e11 else 1),timezone.utc)
+    when=datetime.fromisoformat(str(value).replace("Z","+00:00"))
+    return when if when.tzinfo is not None else when.replace(tzinfo=timezone.utc)
+
 def short_range(period,include_time=False):
     """Compact local date range for a phone notification."""
-    def convert(value):
-        if isinstance(value,(int,float)):
-            dt=datetime.fromtimestamp(value/(1000 if value>1e11 else 1),timezone.utc)
-        else:
-            dt=datetime.fromisoformat(str(value).replace("Z","+00:00"))
-            if dt.tzinfo is None: dt=dt.replace(tzinfo=timezone.utc)
-        return dt.astimezone(ZoneInfo("America/Denver"))
-    start,end=(convert(x) for x in period["valid_period"])
+    start,end=(wpc_time(x).astimezone(ZoneInfo("America/Denver")) for x in period["valid_period"])
     if include_time:
         return f"{start.strftime('%a %-m/%-d %-I %p')}–{end.strftime('%a %-m/%-d %-I %p')}"
     return f"{start.strftime('%a %-m/%-d')}–{end.strftime('%a %-m/%-d')}"
@@ -256,12 +255,48 @@ def active_outlook(operational,now):
           if dt(row['end'])>now and row.get('level',0)>0]
     return max(rows,key=lambda row:(row['level'],-dt(row['start']).timestamp())) if rows else None
 
-def timing_line(operational):
-    windows=[value['window'] for value in operational.get('timing',{}).values() if value.get('window')]
+def timing_line(operational,now):
+    windows=sorted(((town,value['window']) for town,value in operational.get('timing',{}).items()
+                    if value.get('window') and dt(value['window']['end'])>now),
+                   key=lambda item:dt(item[1]['start']))
     if not windows: return None
-    start=min(dt(row['start']) for row in windows)
-    end=max(dt(row['end']) for row in windows)
-    return f"NWS likely precipitation: {stamp(start.isoformat())}–{stamp(end.isoformat())}"
+    start=dt(windows[0][1]['start'])
+    end=dt(windows[0][1]['end'])
+    towns=[]; phases=set(); open_end=False
+    for town,row in windows:
+        if dt(row['start'])>end: break
+        end=max(end,dt(row['end']))
+        towns.append(town)
+        phases.add(row.get('phase'))
+        open_end|=row.get('open_end',False)
+    place='near '+' / '.join(towns) if len(towns)<3 else 'at monitored towns'
+    phase=(next(iter(phases)) if len(phases)==1 and None not in phases else
+           'rain or snow' if phases<= {'rain','snow','rain or snow'} else 'precipitation')
+    when=f"{stamp(start.isoformat())}–{stamp(end.isoformat())}"
+    if open_end: when+=' or later'
+    return (f'NWS: {phase.capitalize()} {place} {when}.' if phase=='wintry mix possible'
+            else f'NWS: {phase.capitalize()} likely {place} {when}.')
+
+def official_snow_headline(report,now):
+    """Lead with an official WPC high-end signal and its validity, not a model run."""
+    snow=report.get('snow',{})
+    bands=snow_elevation_summary(snow)
+    for day in ('Day 1','Day 2','Day 3'):
+        period=report['periods'].get(day)
+        if not period or wpc_time(period['valid_period'][-1])<=now:
+            continue
+        for band,name in [('Above 9,000 ft','the high country'),
+                          ('7,000–9,000 ft','the foothills'),('Below 7,000 ft','the valleys')]:
+            odds=[(t,p) for d,b,t,p in bands if d==day and b==band and p>=40]
+            if odds: break
+        else:
+            name='part of LPC'
+            odds=[(t,p) for d,t,p in snow_summary(snow) if d==day and p>=10]
+        if odds:
+            t,p=max(odds,key=lambda row:(row[1]>=40,row[1],row[0]))
+            chance=f'{p}%+' if p>=70 else f'{p}–{39 if p==10 else 69}%'
+            return f'WPC: {chance} chance of {t}"+ snow in {name} ({short_range(period,include_time=True)}).'
+    return None
 
 def snow_trend(reason):
     match=re.fullmatch(r'Snow guidance (increased|decreased|mixed)',reason)
@@ -336,16 +371,6 @@ def brief_mode(report,operational,reason,changes,now):
         return 'monitor'
     return 'storm tracking'
 
-def weather_big_picture(reason):
-    if reason=='No material changes': return 'Wet pattern continues; no material forecast change.'
-    if reason.startswith('Material change — forecast increased:'): return 'Forecast precipitation increased.'
-    if reason.startswith('Material change — forecast decreased:'): return 'Forecast precipitation decreased.'
-    if reason.startswith('Material change — forecast mixed:'): return 'Forecast precipitation changes are mixed by location.'
-    if reason=='Snow guidance mixed': return 'WPC snow probabilities rose in some areas and fell in others.'
-    if reason.startswith('Snow guidance '): return 'WPC '+reason.lower()+'.'
-    if reason=='River / flood / timing change': return 'Operational timing or hydrologic guidance changed.'
-    return reason.rstrip('.')+'.'
-
 def weather_change(change):
     return change.startswith('WPC risk') or bool(re.match(r'^[^:]+(?:: NWS likely precipitation| NWS timing:)',change))
 
@@ -364,6 +389,43 @@ def river_signal(value):
 
 def reservoir_signal(value):
     return value.get('percent_full',0)>=90 and value.get('inflow_cfs',0)>value.get('release_cfs',0)
+
+def official_river_headline(operational):
+    alerts=[]
+    priority={'action':1,'minor':2,'moderate':3,'major':4}
+    for gauge,value in operational.get('rivers',{}).items():
+        name=RIVERS[gauge]
+        category=value.get('category')
+        if category in STAGE_ALERTS:
+            when=stamp(value['time'])
+            state=f'{category} stage' if category=='action' else f'{category} flood stage'
+            text=(f'{name}: {state} observed {when}.' if value.get('observed') else
+                  f'NWS: {name} forecast at {state} {"as late as " if value.get("at_horizon") else ""}{when}.')
+            alerts.append((priority[category],text))
+        category=value.get('baseline_category')
+        if category in STAGE_ALERTS and value.get('baseline_time'):
+            state=f'{category} stage' if category=='action' else f'{category} flood stage'
+            alerts.append((priority[category],f'{name}: {state} observed {stamp(value["baseline_time"])}.'))
+    return max(alerts,default=(0,None))[1]
+
+def operational_headline(operational):
+    for gauge,value in operational.get('rivers',{}).items():
+        if river_signal(value) and not value.get('observed'):
+            if value.get('forecast_hazard'):
+                return f'NWS: {RIVERS[gauge]} forecast reaches action or flood stage.'
+            return (f'NWS: {RIVERS[gauge]} forecast rises to {value["cfs"]:,} cfs '
+                    f'{"by" if value.get("at_horizon") else "around"} {stamp(value["time"])}.')
+    for value in operational.get('reservoirs',{}).values():
+        if reservoir_signal(value):
+            return f'USBR: {value["name"]} {value["percent_full"]}% full, inflow exceeds release ({stamp(value["time"])}).'
+    return None
+
+def precip_headline(report,now):
+    for day in ('Day 1','Day 2','Day 3','Days 4-5','Days 6-7','Days 1-7'):
+        period=report['periods'].get(day)
+        if period and period.get('average_in',0)>=.01 and wpc_time(period['valid_period'][-1])>now:
+            return f'WPC maps precipitation in LPC for {short_range(period,include_time=True)}.'
+    return 'No specific precipitation window confirmed in the available guidance.'
 
 def river_notable(operational,changes,now):
     """Show a separate river text only for an actual rise, hazard, or change."""
@@ -402,24 +464,28 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     outlook=active_outlook(operational,now)
     risk=(f"{LEVELS[outlook['level']]} excessive-rain risk in part of LPC: "
           f"{stamp(outlook['start'])}–{stamp(outlook['end'])}" if outlook else None)
-    timing=timing_line(operational)
+    timing=timing_line(operational,now)
     risk_changes=[change for change in changes if change.startswith('WPC risk')]
     snow_follow=report.get('snow',{}).get('active',False) if snow_follow is None else snow_follow
     river_follow=river_notable(operational,changes,now) if river_follow is None else river_follow
     lines=[header]
-    if mode=='dry':
+    river_headline=official_river_headline(operational)
+    lead=river_headline or (('WPC: '+risk+'.') if risk else operational_headline(operational))
+    if mode=='dry' and not lead:
         end=short_range(period).split('–')[-1]
         lines.append(f'Summary: Essentially dry through {end}. WPC 7-day county-average precipitation: '
                      f'{period["average_in"]:.2f}" liquid equivalent.')
     else:
-        detail=change_line(reason)
-        lines.append('Summary: '+(detail.removeprefix('Change: ')+'.' if detail else weather_big_picture(reason)))
-        if timing: lines.append(timing)
+        snow_lead=official_snow_headline(report,now) if snow_follow else None
+        lines.append('Summary: '+(lead or snow_lead or timing or precip_headline(report,now)))
+        if timing and timing!=lines[-1].removeprefix('Summary: ') and mode!='dry':
+            lines.append(timing)
+        if mode!='dry': lines.append(qpf)
+        if detail:=change_line(reason): lines.append(detail+'.')
         timing_changes=[change for change in changes if weather_change(change) and not change.startswith('WPC risk')]
         if timing_changes: lines.append(timing_changes[0])
-        lines.append(qpf)
     if risk_changes: lines.append(risk_changes[0])
-    elif risk: lines.append(risk)
+    elif risk and lead!='WPC: '+risk+'.': lines.append(risk)
     closing=product_line(snow_follow,river_follow,rrfs_ready,operational,now,dry=mode=='dry')
     if closing: lines.append(closing)
     return '\n'.join(lines)
