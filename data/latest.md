@@ -1,15 +1,15 @@
 # La Plata County WPC QPF
 
-Generated UTC: 2026-12-05T02:04:14.590280+00:00
+Generated UTC: 2026-12-05T13:32:56.653702+00:00
 
 | Period | Avg (in) | Min (in) | Max (in) | Coverage | WPC issue |
 |---|---:|---:|---:|---:|---|
-| Day 1 | 0.31 | 0.10 | 1.00 | 100.0% | 2026-12-04 22:05:51 |
-| Day 2 | 0.00 | 0.00 | 0.00 | 0.0% | 2026-12-04 22:03:32 |
-| Day 3 | 0.00 | 0.00 | 0.00 | 0.0% | 2026-12-04 22:07:07 |
-| Days 4-5 | 0.00 | 0.00 | 0.00 | 0.0% | 2026-12-04 16:16:33 |
-| Days 6-7 | 0.00 | 0.00 | 0.00 | 0.0% | 2026-12-04 03:24:54 |
-| Days 1-7 | 0.36 | 0.10 | 1.00 | 100.0% | 2026-12-04 10:27:40 |
+| Day 1 | 0.00 | 0.00 | 0.01 | 23.5% | 2026-12-05 10:04:13 |
+| Day 2 | 0.00 | 0.00 | 0.00 | 0.0% | 2026-12-05 10:03:57 |
+| Day 3 | 0.00 | 0.00 | 0.01 | 25.0% | 2026-12-05 10:08:17 |
+| Days 4-5 | 0.00 | 0.00 | 0.00 | 0.0% | 2026-12-05 03:51:16 |
+| Days 6-7 | 0.00 | 0.00 | 0.00 | 0.0% | 2026-12-05 03:51:16 |
+| Days 1-7 | 0.00 | 0.00 | 0.01 | 36.4% | 2026-12-05 10:28:59 |
 
 ## Gauge-upstream catchment QPF
 
@@ -17,21 +17,21 @@ USGS NLDI basin delineations upstream of the monitored streamgages.
 
 | Gauge catchment | USGS site | Days 1–7 avg (in) | Min (in) | Max (in) | Coverage |
 |---|---|---:|---:|---:|---:|
-| Vallecito Creek near Bayfield | 09352900 | 0.72 | 0.50 | 1.00 | 100.0% |
-| Los Pinos River above Vallecito Reservoir | 09352800 | 0.68 | 0.50 | 0.75 | 100.0% |
-| Florida River above Lemon Reservoir | 09362750 | 0.76 | 0.75 | 1.00 | 100.0% |
-| Animas River at Durango | 09361500 | 0.47 | 0.25 | 0.75 | 100.0% |
-| La Plata River at Hesperus | 09365500 | 0.58 | 0.25 | 0.75 | 100.0% |
+| Vallecito Creek near Bayfield | 09352900 | 0.01 | 0.01 | 0.01 | 100.0% |
+| Los Pinos River above Vallecito Reservoir | 09352800 | 0.01 | 0.01 | 0.01 | 100.0% |
+| Florida River above Lemon Reservoir | 09362750 | 0.01 | 0.01 | 0.01 | 100.0% |
+| Animas River at Durango | 09361500 | 0.01 | 0.00 | 0.01 | 89.1% |
+| La Plata River at Hesperus | 09365500 | 0.01 | 0.00 | 0.01 | 85.1% |
 
 ### Gauge-catchment breakdown by forecast period
 
 | Gauge catchment | Day 1 | Day 2 | Day 3 | Days 4–5 | Days 6–7 | Days 1–7 |
 |---|---:|---:|---:|---:|---:|---:|
-| Vallecito Creek near Bayfield (09352900) | 0.79 | 0.00 | 0.00 | 0.00 | 0.00 | 0.72 |
-| Los Pinos River above Vallecito Reservoir (09352800) | 0.69 | 0.00 | 0.00 | 0.00 | 0.00 | 0.68 |
-| Florida River above Lemon Reservoir (09362750) | 0.72 | 0.00 | 0.00 | 0.00 | 0.00 | 0.76 |
-| Animas River at Durango (09361500) | 0.41 | 0.00 | 0.00 | 0.00 | 0.00 | 0.47 |
-| La Plata River at Hesperus (09365500) | 0.56 | 0.00 | 0.00 | 0.00 | 0.00 | 0.58 |
+| Vallecito Creek near Bayfield (09352900) | 0.01 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 |
+| Los Pinos River above Vallecito Reservoir (09352800) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| Florida River above Lemon Reservoir (09362750) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| Animas River at Durango (09361500) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| La Plata River at Hesperus (09365500) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
 
 ## Watershed QPF — full HUC8 subbasins
 
@@ -40,21 +40,21 @@ HUC8s are broad subbasins, not individual upstream gauge catchments.
 
 | Watershed | HUC8 | Days 1–7 avg (in) | Min (in) | Max (in) | Coverage |
 |---|---|---:|---:|---:|---:|
-| Animas | 14080104 | 0.38 | 0.10 | 1.00 | 100.0% |
-| Mancos | 14080107 | 0.19 | 0.10 | 0.75 | 100.0% |
-| Middle San Juan | 14080105 | 0.13 | 0.01 | 0.75 | 100.0% |
-| Upper Dolores | 14030002 | 0.33 | 0.10 | 1.00 | 100.0% |
-| Upper San Juan | 14080101 | 0.28 | 0.10 | 1.00 | 100.0% |
+| Animas | 14080104 | 0.01 | 0.00 | 0.01 | 52.5% |
+| Mancos | 14080107 | 0.00 | 0.00 | 0.01 | 8.4% |
+| Middle San Juan | 14080105 | 0.00 | 0.00 | 0.01 | 2.9% |
+| Upper Dolores | 14030002 | 0.01 | 0.00 | 0.01 | 69.4% |
+| Upper San Juan | 14080101 | 0.00 | 0.00 | 0.01 | 40.3% |
 
 ### Forecast-period breakdown by watershed
 
 | Watershed | Day 1 | Day 2 | Day 3 | Days 4–5 | Days 6–7 | Days 1–7 |
 |---|---:|---:|---:|---:|---:|---:|
-| Animas (14080104) | 0.32 | 0.00 | 0.00 | 0.00 | 0.00 | 0.38 |
-| Mancos (14080107) | 0.22 | 0.00 | 0.00 | 0.00 | 0.00 | 0.19 |
-| Middle San Juan (14080105) | 0.15 | 0.00 | 0.00 | 0.00 | 0.00 | 0.13 |
-| Upper Dolores (14030002) | 0.27 | 0.00 | 0.00 | 0.00 | 0.00 | 0.33 |
-| Upper San Juan (14080101) | 0.20 | 0.00 | 0.00 | 0.00 | 0.00 | 0.28 |
+| Animas (14080104) | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| Mancos (14080107) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Middle San Juan (14080105) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Upper Dolores (14030002) | 0.01 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 |
+| Upper San Juan (14080101) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 
 ## Fine watershed QPF — USGS HUC10
 
@@ -62,59 +62,59 @@ Full HUC10 polygons intersecting La Plata County, plus upstream HUC10 units with
 
 | HUC10 watershed | HUC10 | Parent HUC8 | 7-day avg (in) | Min (in) | Max (in) |
 |---|---|---|---:|---:|---:|
-| Headwaters Dolores River | 1403000202 | 14030002 | 0.39 | 0.25 | 0.75 |
-| Beaver Creek | 1408010113 | 14080101 | 0.38 | 0.25 | 0.50 |
-| Lower Los Pinos River | 1408010115 | 14080101 | 0.23 | 0.10 | 0.50 |
-| Middle Los Pinos River | 1408010114 | 14080101 | 0.45 | 0.25 | 0.75 |
-| Navajo Reservoir | 1408010116 | 14080101 | 0.22 | 0.10 | 0.25 |
-| Pump Canyon | 1408010118 | 14080101 | 0.19 | 0.10 | 0.25 |
-| Upper Los Pinos River | 1408010111 | 14080101 | 0.67 | 0.50 | 0.75 |
-| Vallecito Creek | 1408010112 | 14080101 | 0.69 | 0.50 | 1.00 |
-| Animas River Canyon | 1408010403 | 14080104 | 0.51 | 0.25 | 0.75 |
-| Cascade Creek | 1408010402 | 14080104 | 0.56 | 0.50 | 0.75 |
-| City of Farmington-Animas River | 1408010410 | 14080104 | 0.14 | 0.10 | 0.25 |
-| Electra Lake-Animas River | 1408010405 | 14080104 | 0.51 | 0.25 | 0.75 |
-| Headwaters Animas River | 1408010401 | 14080104 | 0.33 | 0.25 | 0.75 |
-| Headwaters Florida River | 1408010407 | 14080104 | 0.65 | 0.50 | 1.00 |
-| Hermosa Creek | 1408010404 | 14080104 | 0.51 | 0.25 | 0.75 |
-| Lightner Creek-Animas River | 1408010406 | 14080104 | 0.38 | 0.25 | 0.75 |
-| Middle Animas Valley | 1408010409 | 14080104 | 0.25 | 0.25 | 0.25 |
-| Outlet Florida River | 1408010408 | 14080104 | 0.27 | 0.25 | 0.50 |
-| Barker Arroyo-La Plata River | 1408010503 | 14080105 | 0.10 | 0.10 | 0.10 |
-| Headwaters La Plata River | 1408010501 | 14080105 | 0.22 | 0.10 | 0.75 |
-| McDermott Arroyo-La Plata River | 1408010502 | 14080105 | 0.14 | 0.10 | 0.25 |
-| Salt Creek Wash | 1408010506 | 14080105 | 0.10 | 0.10 | 0.10 |
-| Middle Mancos River | 1408010702 | 14080107 | 0.18 | 0.10 | 0.25 |
-| Upper Mancos River | 1408010701 | 14080107 | 0.34 | 0.25 | 0.75 |
+| Headwaters Dolores River | 1403000202 | 14030002 | 0.01 | 0.00 | 0.01 |
+| Beaver Creek | 1408010113 | 14080101 | 0.01 | 0.00 | 0.01 |
+| Lower Los Pinos River | 1408010115 | 14080101 | 0.00 | 0.00 | 0.00 |
+| Middle Los Pinos River | 1408010114 | 14080101 | 0.01 | 0.00 | 0.01 |
+| Navajo Reservoir | 1408010116 | 14080101 | 0.00 | 0.00 | 0.00 |
+| Pump Canyon | 1408010118 | 14080101 | 0.00 | 0.00 | 0.00 |
+| Upper Los Pinos River | 1408010111 | 14080101 | 0.01 | 0.01 | 0.01 |
+| Vallecito Creek | 1408010112 | 14080101 | 0.01 | 0.01 | 0.01 |
+| Animas River Canyon | 1408010403 | 14080104 | 0.01 | 0.01 | 0.01 |
+| Cascade Creek | 1408010402 | 14080104 | 0.01 | 0.01 | 0.01 |
+| City of Farmington-Animas River | 1408010410 | 14080104 | 0.00 | 0.00 | 0.00 |
+| Electra Lake-Animas River | 1408010405 | 14080104 | 0.01 | 0.00 | 0.01 |
+| Headwaters Animas River | 1408010401 | 14080104 | 0.01 | 0.01 | 0.01 |
+| Headwaters Florida River | 1408010407 | 14080104 | 0.01 | 0.00 | 0.01 |
+| Hermosa Creek | 1408010404 | 14080104 | 0.01 | 0.00 | 0.01 |
+| Lightner Creek-Animas River | 1408010406 | 14080104 | 0.00 | 0.00 | 0.01 |
+| Middle Animas Valley | 1408010409 | 14080104 | 0.00 | 0.00 | 0.00 |
+| Outlet Florida River | 1408010408 | 14080104 | 0.00 | 0.00 | 0.00 |
+| Barker Arroyo-La Plata River | 1408010503 | 14080105 | 0.00 | 0.00 | 0.00 |
+| Headwaters La Plata River | 1408010501 | 14080105 | 0.00 | 0.00 | 0.01 |
+| McDermott Arroyo-La Plata River | 1408010502 | 14080105 | 0.00 | 0.00 | 0.00 |
+| Salt Creek Wash | 1408010506 | 14080105 | 0.00 | 0.00 | 0.00 |
+| Middle Mancos River | 1408010702 | 14080107 | 0.00 | 0.00 | 0.00 |
+| Upper Mancos River | 1408010701 | 14080107 | 0.00 | 0.00 | 0.01 |
 
 ### HUC10 breakdown by forecast period
 
 | HUC10 watershed | Day 1 | Day 2 | Day 3 | Days 4–5 | Days 6–7 | Days 1–7 |
 |---|---:|---:|---:|---:|---:|---:|
-| Headwaters Dolores River (1403000202) | 0.41 | 0.00 | 0.00 | 0.00 | 0.00 | 0.39 |
-| Beaver Creek (1408010113) | 0.26 | 0.00 | 0.00 | 0.00 | 0.00 | 0.38 |
-| Lower Los Pinos River (1408010115) | 0.17 | 0.00 | 0.00 | 0.00 | 0.00 | 0.23 |
-| Middle Los Pinos River (1408010114) | 0.31 | 0.00 | 0.00 | 0.00 | 0.00 | 0.45 |
-| Navajo Reservoir (1408010116) | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.22 |
-| Pump Canyon (1408010118) | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.19 |
-| Upper Los Pinos River (1408010111) | 0.68 | 0.00 | 0.00 | 0.00 | 0.00 | 0.67 |
-| Vallecito Creek (1408010112) | 0.72 | 0.00 | 0.00 | 0.00 | 0.00 | 0.69 |
-| Animas River Canyon (1408010403) | 0.44 | 0.00 | 0.00 | 0.00 | 0.00 | 0.51 |
-| Cascade Creek (1408010402) | 0.57 | 0.00 | 0.00 | 0.00 | 0.00 | 0.56 |
-| City of Farmington-Animas River (1408010410) | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.14 |
-| Electra Lake-Animas River (1408010405) | 0.35 | 0.00 | 0.00 | 0.00 | 0.00 | 0.51 |
-| Headwaters Animas River (1408010401) | 0.32 | 0.01 | 0.00 | 0.00 | 0.00 | 0.33 |
-| Headwaters Florida River (1408010407) | 0.55 | 0.00 | 0.00 | 0.00 | 0.00 | 0.65 |
-| Hermosa Creek (1408010404) | 0.48 | 0.00 | 0.00 | 0.00 | 0.00 | 0.51 |
-| Lightner Creek-Animas River (1408010406) | 0.30 | 0.00 | 0.00 | 0.00 | 0.00 | 0.38 |
-| Middle Animas Valley (1408010409) | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.25 |
-| Outlet Florida River (1408010408) | 0.22 | 0.00 | 0.00 | 0.00 | 0.00 | 0.27 |
-| Barker Arroyo-La Plata River (1408010503) | 0.13 | 0.00 | 0.00 | 0.00 | 0.00 | 0.10 |
-| Headwaters La Plata River (1408010501) | 0.28 | 0.00 | 0.00 | 0.00 | 0.00 | 0.22 |
-| McDermott Arroyo-La Plata River (1408010502) | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.14 |
-| Salt Creek Wash (1408010506) | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.10 |
-| Middle Mancos River (1408010702) | 0.20 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 |
-| Upper Mancos River (1408010701) | 0.32 | 0.00 | 0.00 | 0.00 | 0.00 | 0.34 |
+| Headwaters Dolores River (1403000202) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| Beaver Creek (1408010113) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 |
+| Lower Los Pinos River (1408010115) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Middle Los Pinos River (1408010114) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 |
+| Navajo Reservoir (1408010116) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Pump Canyon (1408010118) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Upper Los Pinos River (1408010111) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| Vallecito Creek (1408010112) | 0.01 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 |
+| Animas River Canyon (1408010403) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| Cascade Creek (1408010402) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| City of Farmington-Animas River (1408010410) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Electra Lake-Animas River (1408010405) | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| Headwaters Animas River (1408010401) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| Headwaters Florida River (1408010407) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| Hermosa Creek (1408010404) | 0.01 | 0.00 | 0.01 | 0.00 | 0.00 | 0.01 |
+| Lightner Creek-Animas River (1408010406) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Middle Animas Valley (1408010409) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Outlet Florida River (1408010408) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Barker Arroyo-La Plata River (1408010503) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Headwaters La Plata River (1408010501) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| McDermott Arroyo-La Plata River (1408010502) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Salt Creek Wash (1408010506) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Middle Mancos River (1408010702) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Upper Mancos River (1408010701) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 
 QPF averages are forecast liquid-equivalent amounts, not observed rainfall or flood probabilities.
 
@@ -125,20 +125,4 @@ Watershed boundaries: https://hydro.nationalmap.gov/arcgis/rest/services/wbd/Map
 
 ## WPC Day 1–3 snowfall probability by elevation
 
-
-### Named-point probabilities
-
-- Hesperus, Day 1: ≥4 in at ≥40%, ≥8 in at ≥10%, ≥12 in at ≥10%
-- Kennebec Pass, Day 1: ≥4 in at ≥70%, ≥8 in at ≥40%, ≥12 in at ≥10%
-- Purgatory, Day 1: ≥4 in at ≥70%, ≥8 in at ≥40%, ≥12 in at ≥10%
-- Bayfield, Day 1: ≥4 in at ≥10%
-- Durango, Day 1: ≥4 in at ≥40%
-- Chicago Basin, Day 1: ≥4 in at ≥70%, ≥8 in at ≥70%, ≥12 in at ≥40%
-- Vallecito, Day 1: ≥4 in at ≥70%, ≥8 in at ≥40%, ≥12 in at ≥10%
-- Lemon, Day 1: ≥4 in at ≥70%, ≥8 in at ≥10%, ≥12 in at ≥10%
-
-### Elevation-band coverage
-
-- Day 1, Below 7,000 ft: ≥4 in at ≥70%, ≥8 in at ≥10%, ≥12 in at ≥10%
-- Day 1, 7,000–9,000 ft: ≥4 in at ≥70%, ≥8 in at ≥70%, ≥12 in at ≥40%
-- Day 1, Above 9,000 ft: ≥4 in at ≥70%, ≥8 in at ≥70%, ≥12 in at ≥40%
+No WPC ≥10% probability polygon for ≥4 in snowfall intersects the county in Days 1–3. Lighter snow remains possible.
