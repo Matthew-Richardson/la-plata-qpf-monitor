@@ -247,12 +247,20 @@ def local_discussion(now):
     source=base+"/"+latest["id"]
     doc=get(source)
     if doc.get("issuingOffice") not in ("GJT","KGJT"): return None
-    # Use a complete, locally scoped sentence from the forecast discussion;
-    # never promote an office-wide or aviation statement to a county forecast.
+    # Use a complete, locally scoped sentence from the forecast discussion.
+    # GJT discussions cover a large area: reject mixed-geography sentences so
+    # an LPC summary cannot inherit impacts for the Uintas, I-70 or northwest CO.
+    nonlocal_places=(r'\b(?:eastern )?Uintas?\b|\b(?:northwest|northwestern|northern) '
+                     r'Colorado\b|\bI-70 corridor\b|\bGrand Mesa\b|\bVail Pass\b|'
+                     r'\bRabbit Ears\b|\bCraig\b|\bRifle\b')
     for section in re.split(r'\n\s*\.',doc.get("productText","")):
         if not re.match(r'(DISCUSSION|SHORT TERM|LONG TERM|KEY MESSAGES)\b',section,re.I): continue
         for sentence in re.split(r'(?<=[.!?])\s+', ' '.join(section.split())):
             if not (25<=len(sentence)<=200 and sentence.endswith('.')): continue
+            if re.search(nonlocal_places,sentence,re.I): continue
+            # Active alerts are collected separately with their exact local
+            # geography, validity and impact. Do not restate alert boilerplate.
+            if re.search(r'\b(?:advisory|advisories|warning|warnings|watch|watches)\b',sentence,re.I): continue
             if re.search(r'\b(Durango|Bayfield|Ignacio|La Plata County|southern San Juans|southwest San Juan Mountains|Coal Bank Pass|Molas Pass)\b',sentence,re.I) and re.search(r'\b(front|storm|showers|rain|snow|dry|moisture)\b',sentence,re.I):
                 return dict(text=sentence.lstrip('- '),issued=doc["issuanceTime"],source=source)
     return None

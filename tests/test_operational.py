@@ -165,6 +165,32 @@ def test_only_local_fresh_discussion_text(monkeypatch):
     assert local_discussion(NOW)['text'].startswith('Rain will spread into Durango')
     assert local_discussion(NOW+timedelta(days=1)) is None
 
+def test_office_wide_afd_sentence_does_not_enter_lpc_summary(monkeypatch):
+    from operational_monitor import local_discussion
+    issued=NOW.isoformat()
+    doc={'issuingOffice':'GJT','issuanceTime':issued,'productText':
+        '\n.KEY MESSAGES...\nWinter Weather advisories for 4 to 10 inches remain in effect '
+        'for the eastern Uintas and southern San Juans through Sunday.\n'
+        '\n.DISCUSSION...\nSnow in the southern San Juans will taper Saturday morning.\n'}
+    monkeypatch.setattr('operational_monitor.get',lambda url:doc if url.endswith('/abc') else
+                        {'@graph':[{'id':'abc','issuanceTime':issued}]})
+    assert local_discussion(NOW)['text']=='Snow in the southern San Juans will taper Saturday morning.'
+
+def test_alert_summary_does_not_repeat_or_import_nonlocal_afd_geography():
+    current=quiet_forecast()
+    current['nws']={
+        'alerts':[{'event':'Winter Weather Advisory','start':NOW.isoformat(),
+            'end':(NOW+timedelta(hours=12)).isoformat(),
+            'where':'Southwest San Juan Mountains','impact':'Travel could be very difficult.'}],
+        'discussion':{'text':'Winter Weather advisories for 4 to 10 inches remain in effect '
+            'for the eastern Uintas and southern San Juans through Sunday.'}}
+    text=groupme_notify.weather_brief(report(),current,'No material changes',[],NOW,
+                                      'storm tracking',rrfs_ready=True)
+    summary=text.splitlines()[1]
+    assert summary.count('Winter Weather Advisory')==1
+    assert 'eastern Uintas' not in text
+    assert 'Travel could be very difficult.' in summary
+
 def test_groupme_chunks_fit_and_preserve_lines():
     text='\n'.join('Forecast '+str(n)+' '+('x'*150) for n in range(20))
     chunks=message_parts(text)

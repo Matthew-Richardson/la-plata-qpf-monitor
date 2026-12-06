@@ -483,6 +483,16 @@ def product_line(snow_follow,river_follow,rrfs_ready,operational,now,mode,report
     if not dry and not rrfs_ready: parts.append('Current RRFS map/table unavailable.')
     return ' '.join(parts)
 
+def distinct_discussion_context(lead,pattern):
+    """Reject office-wide geography and duplicate alert boilerplate."""
+    if not pattern: return False
+    nonlocal_places=(r'\b(?:eastern )?Uintas?\b|\b(?:northwest|northwestern|northern) '
+                     r'Colorado\b|\bI-70 corridor\b|\bGrand Mesa\b|\bVail Pass\b|'
+                     r'\bRabbit Ears\b|\bCraig\b|\bRifle\b')
+    if re.search(nonlocal_places,pattern,re.I): return False
+    alert=r'\b(?:advisory|advisories|warning|warnings|watch|watches)\b'
+    return not (lead and re.search(alert,lead,re.I) and re.search(alert,pattern,re.I))
+
 def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=False,
                   snow_follow=None,river_follow=None):
     mode=mode or brief_mode(report,operational,reason,changes,now)
@@ -512,7 +522,8 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
                      f'{period["average_in"]:.2f}" liquid equivalent.')
     else:
         summary=lead or pattern or timing or precip_headline(report,now)
-        if lead and pattern and len(lead)+len(pattern)<280: summary+=' '+pattern
+        if lead and distinct_discussion_context(lead,pattern) and len(lead)+len(pattern)<280:
+            summary+=' '+pattern
         lines.append('Summary: '+summary)
         if timing and not lead and timing!=summary and mode!='dry':
             lines.append(timing)
