@@ -1,15 +1,8 @@
 {
-  "status": "wet",
-  "dry_streak": 1,
-  "last_sent_at": "2026-12-05T06:32:59.390751-07:00",
-  "last_alert_totals": {
-    "county": 0.004,
-    "Vallecito": 0.01,
-    "Los Pinos": 0.01,
-    "Lemon": 0.01,
-    "Animas": 0.009,
-    "La Plata": 0.009
-  },
+  "status": "dry",
+  "dry_streak": 2,
+  "last_sent_at": "2026-12-05T18:32:45.846974-07:00",
+  "last_alert_totals": null,
   "unchanged_day": "2026-11-29",
   "snow_signature": [],
   "snow_elevation_signature": [],
@@ -17,67 +10,66 @@
   "operational": {
     "rivers": {
       "drgc2": {
-        "cfs": 552,
-        "time": "2026-12-05T14:00:00Z",
+        "cfs": 589,
+        "time": "2026-12-06T02:00:00Z",
         "category": "below action",
-        "stage_ft": 2.87,
-        "issued": "2026-12-04T17:16:00Z",
+        "stage_ft": 2.92,
+        "issued": "2026-12-05T17:54:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
-        "baseline_cfs": 589,
-        "baseline_time": "2026-12-05T12:30:00Z",
+        "baseline_cfs": 574,
+        "baseline_time": "2026-12-06T00:30:00Z",
         "baseline_category": "below action",
         "baseline_source": "observed"
       },
       "vnbc2": {
         "cfs": 72,
-        "time": "2026-12-05T14:00:00Z",
+        "time": "2026-12-06T02:00:00Z",
         "category": "undefined",
         "stage_ft": 1.32,
-        "issued": "2026-12-04T17:16:00Z",
+        "issued": "2026-12-05T17:54:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
-        "baseline_cfs": 73,
-        "baseline_time": "2026-12-05T07:45:00Z",
-        "baseline_category": "undefined",
-        "baseline_source": "observed"
+        "baseline_cfs": 72.0,
+        "baseline_time": "2026-12-06T02:00:00Z",
+        "baseline_source": "near-term forecast"
       },
       "lpac2": {
-        "cfs": 138,
-        "time": "2026-12-05T14:00:00Z",
+        "cfs": 135,
+        "time": "2026-12-06T02:00:00Z",
         "category": "undefined",
-        "stage_ft": 3.92,
-        "issued": "2026-12-04T17:16:00Z",
+        "stage_ft": 3.91,
+        "issued": "2026-12-05T17:54:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
-        "baseline_cfs": 163,
-        "baseline_time": "2026-12-05T12:45:00Z",
+        "baseline_cfs": 154,
+        "baseline_time": "2026-12-06T00:45:00Z",
         "baseline_category": "undefined",
         "baseline_source": "observed"
       },
       "lphc2": {
-        "cfs": 27,
-        "time": "2026-12-05T14:00:00Z",
+        "cfs": 28,
+        "time": "2026-12-06T02:00:00Z",
         "category": "below action",
-        "stage_ft": 3.62,
-        "issued": "2026-12-04T17:16:00Z",
+        "stage_ft": 3.63,
+        "issued": "2026-12-05T17:54:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
         "baseline_cfs": 29,
-        "baseline_time": "2026-12-05T12:30:00Z",
+        "baseline_time": "2026-12-06T00:30:00Z",
         "baseline_category": "below action",
         "baseline_source": "observed"
       },
       "fric2": {
-        "cfs": 40,
-        "time": "2026-12-05T12:15:00Z",
+        "cfs": 43,
+        "time": "2026-12-06T00:15:00Z",
         "category": "below action",
-        "stage_ft": 1.79,
-        "issued": "2026-12-05T12:15:00Z",
+        "stage_ft": 1.81,
+        "issued": "2026-12-06T00:15:00Z",
         "at_horizon": false,
         "observed": true
       }
@@ -399,15 +391,15 @@
     "timing": {
       "Durango": {
         "window": null,
-        "issued": "2026-12-05T11:16:53+00:00"
+        "issued": "2026-12-05T21:17:10+00:00"
       },
       "Bayfield": {
         "window": null,
-        "issued": "2026-12-05T11:16:53+00:00"
+        "issued": "2026-12-05T21:17:10+00:00"
       },
       "Ignacio": {
         "window": null,
-        "issued": "2026-12-05T11:16:53+00:00"
+        "issued": "2026-12-05T21:17:10+00:00"
       }
     },
     "reservoirs": {
