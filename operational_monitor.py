@@ -15,8 +15,9 @@ from shapely.ops import transform
 
 LOCAL = ZoneInfo("America/Denver")
 RIVERS = {"drgc2": "Animas at Durango", "vnbc2": "Vallecito Creek",
-          "lpac2": "Los Pinos above Vallecito", "lphc2": "La Plata at Hesperus",
-          "fric2": "Florida above Lemon"}
+          "lpac2": "Los Pinos above Vallecito", "lpvc2": "Los Pinos below Vallecito",
+          "lphc2": "La Plata at Hesperus", "fric2": "Florida above Lemon",
+          "frvc2": "Florida below Lemon"}
 OBSERVED_ONLY_RIVERS = {"fric2"}
 TOWNS = {"Durango": (37.2753, -107.8801), "Bayfield": (37.2256, -107.5981),
          "Ignacio": (37.115, -107.633)}

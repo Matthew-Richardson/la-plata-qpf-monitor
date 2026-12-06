@@ -571,6 +571,56 @@ def reservoir_line(value):
     return (f"{value['name']}: {value['storage_af']:,} AF ({value['percent_full']}%); "
             f"{value['headroom_af']:,} AF headroom | in {value['inflow_cfs']:,} / out {value['release_cfs']:,} cfs")
 
+RESERVOIR_GAUGES={
+    'vallecito':{
+        'inflows':(('lpac2','Los Pinos'),('vnbc2','Vallecito Creek')),
+        'outflow':('lpvc2','LPVC2'),
+    },
+    'lemon':{
+        'inflows':(('fric2','Florida River'),),
+        'outflow':('frvc2','FRVC2'),
+    },
+}
+
+def observed_flow(operational,gauge,now):
+    """Return a fresh real-time observation carried by an NWPS gauge row."""
+    value=operational.get('rivers',{}).get(gauge)
+    if not value:
+        return None
+    if value.get('observed'):
+        flow,time=value.get('cfs'),value.get('time')
+    elif value.get('baseline_source')=='observed':
+        flow,time=value.get('baseline_cfs'),value.get('baseline_time')
+    else:
+        return None
+    if flow is None or not time or not 0 <= (now-dt(time)).total_seconds() <= 6*3600:
+        return None
+    return {'cfs':round(flow),'time':time}
+
+def realtime_reservoir_line(key,value,operational,now):
+    """Pair latest storage with observed tributary and downstream gauge flow."""
+    setup=RESERVOIR_GAUGES.get(key)
+    if not setup:
+        return None
+    inflows=[]
+    for gauge,label in setup['inflows']:
+        observation=observed_flow(operational,gauge,now)
+        if not observation:
+            return None
+        inflows.append((label,observation))
+    out_gauge,out_label=setup['outflow']
+    outflow=observed_flow(operational,out_gauge,now)
+    if not outflow:
+        return None
+    total=sum(observation['cfs'] for _,observation in inflows)
+    breakdown=' + '.join(f"{label} {observation['cfs']:,}" for label,observation in inflows)
+    observed_at=max([outflow['time'],*(observation['time'] for _,observation in inflows)],key=dt)
+    observed_stamp=dt(observed_at).astimezone(ZoneInfo('America/Denver')).strftime('%a %-m/%-d %-I:%M %p')
+    inflow_word='inflow' if len(inflows)==1 else 'inflows'
+    return (f'{value["name"]}: USBR {value["percent_full"]}% full · observed {inflow_word} '
+            f'{total:,} cfs ({breakdown}) · downstream flow {outflow["cfs"]:,} cfs at '
+            f'{out_label} · observations through {observed_stamp}')
+
 def river_brief(operational,changes,now,mode='routine'):
     lines=[]
     changes=river_change_lines(changes)
@@ -593,12 +643,20 @@ def river_brief(operational,changes,now,mode='routine'):
                 info+=f' · baseline {v["baseline_cfs"]:,} cfs'
         lines.append(' · '.join([info,*related]))
         matched.update(related)
-    for value in operational.get('reservoirs',{}).values():
+    for key,value in operational.get('reservoirs',{}).items():
         related=[c for c in changes if c.startswith((value['name']+' storage ',value['name']+' release '))]
         if not (related or reservoir_signal(value)): continue
-        info=(f'{value["name"]}: USBR {value["percent_full"]}% full, '
-              f'in {value["inflow_cfs"]:,} / out {value["release_cfs"]:,} cfs · {stamp(value["time"])}')
-        lines.append(' · '.join([info,*related]))
+        info=realtime_reservoir_line(key,value,operational,now)
+        if info:
+            # The current observed system condition is clearer than repeating a
+            # daily USBR release-change calculation beside real-time gauges.
+            lines.append(info)
+        else:
+            # Never substitute USBR's computed inflow for unavailable gauges.
+            info=(f'{value["name"]}: USBR {value["percent_full"]}% full · daily-average '
+                  f'release {value["release_cfs"]:,} cfs · {stamp(value["time"])} · '
+                  'real-time inflow/outflow gauges unavailable')
+            lines.append(' · '.join([info,*related]))
         matched.update(related)
     lines.extend(c for c in changes if c not in matched)
     return '\n'.join(['LPC RIVERS | '+lines[0],*lines[1:]]) if lines else ''

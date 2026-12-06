@@ -354,7 +354,7 @@ def quiet_forecast():
     result=forecast(1050)
     row=result['rivers']['drgc2']
     row.update(baseline_cfs=1000,baseline_time=NOW.isoformat())
-    result['rivers']={g:deepcopy(row) for g in ('drgc2','vnbc2','lpac2','lphc2')}
+    result['rivers']={g:deepcopy(row) for g in ('drgc2','vnbc2','lpac2','lpvc2','lphc2','frvc2')}
     return result
 
 
@@ -377,6 +377,47 @@ def test_event_mode_for_moderate_ero_and_reservoir_details():
     text=groupme_notify.river_brief(current,[],NOW,'monitor')
     assert text.startswith('LPC RIVERS | Lemon: USBR 90% full')
     assert '\n' not in text and 'Vallecito' not in text
+
+
+def test_reservoir_text_uses_realtime_gauges_not_computed_usbr_inflow():
+    current=quiet_forecast()
+    observed=(NOW-timedelta(minutes=15)).isoformat()
+    for gauge,flow in {'lpac2':141,'vnbc2':62,'lpvc2':1410,'frvc2':13}.items():
+        current['rivers'][gauge].update(
+            baseline_cfs=flow,baseline_time=observed,baseline_source='observed')
+    current['rivers']['fric2']={
+        'cfs':33,'time':observed,'category':'below action','issued':observed,
+        'at_horizon':False,'observed':True,'forecast_hazard':False}
+    current['reservoirs']={
+        'vallecito':{'name':'Vallecito','storage_af':101183,'capacity_af':129700,
+            'percent_full':78,'headroom_af':28517,'inflow_cfs':1047,'release_cfs':1160,
+            'time':'2026-10-19T07:00:00Z'},
+        'lemon':{'name':'Lemon','storage_af':32903,'capacity_af':40146,
+            'percent_full':82,'headroom_af':7243,'inflow_cfs':59,'release_cfs':13,
+            'time':'2026-10-19T07:00:00Z'}}
+    text=groupme_notify.river_brief(
+        current,['Vallecito release increased 523 to 1,160 cfs',
+                 'Lemon release increased 5 to 13 cfs'],NOW)
+    assert ('Vallecito: USBR 78% full · observed inflows 203 cfs '
+            '(Los Pinos 141 + Vallecito Creek 62) · downstream flow 1,410 cfs at LPVC2 · '
+            'observations through Mon 10/19 11:45 AM') in text
+    assert ('Lemon: USBR 82% full · observed inflow 33 cfs (Florida River 33) · '
+            'downstream flow 13 cfs at FRVC2') in text
+    assert '1,047' not in text and 'no flooding' not in text
+    assert 'release increased' not in text
+
+
+def test_reservoir_text_never_falls_back_to_computed_inflow():
+    current=quiet_forecast()
+    current['reservoirs']={'vallecito':{
+        'name':'Vallecito','storage_af':101183,'capacity_af':129700,
+        'percent_full':78,'headroom_af':28517,'inflow_cfs':1047,'release_cfs':1160,
+        'time':'2026-10-19T07:00:00Z'}}
+    text=groupme_notify.river_brief(
+        current,['Vallecito release increased 523 to 1,160 cfs'],NOW)
+    assert 'daily-average release 1,160 cfs' in text
+    assert 'real-time inflow/outflow gauges unavailable' in text
+    assert '1,047' not in text
 
 
 def test_dry_with_notable_rivers_announces_river_text_without_images():
