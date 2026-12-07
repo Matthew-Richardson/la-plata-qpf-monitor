@@ -4,7 +4,7 @@ Automated county and watershed precipitation forecasts, using [NOAA WPC QPF](htt
 
 ## Daily schedule — La Plata County local time
 
-GitHub Actions starts the county checks at **6:30 AM** and **6:30 PM Mountain Time year-round** (`America/Denver`). The upstream LPC RRFS workflow refreshes and publishes independently every hour. Before delivering an RRFS image, QPF verifies that the published complete 84-hour cycle matches NOAA’s newest available extended cycle. A failed check withholds the image without blocking the official weather and hydrology checks. The ChatGPT **La Plata Rain Watch** is a separate, read-only interpretation and material-change alert; the bot does not require it to run.
+ChatGPT La Plata Rain Watch triggers the county GitHub Actions workflow at **6:30 AM** and **6:30 PM Mountain Time year-round** by updating only `.chatgpt-trigger` on `main` with commit message `Trigger scheduled QPF check`. GitHub Actions performs the checks and handles GroupMe delivery. The upstream LPC RRFS workflow publishes independently. The county workflow verifies the newest complete NOAA RRFS cycle; a failed verification withholds the map without blocking official weather and river checks. If ChatGPT cannot trigger the workflow, use **Run workflow** with **automatic** enabled and **preview** disabled for the normal posting rules.
 
 Runs are serialized to protect forecast and notification state. GroupMe delivery normally follows several minutes after the trigger because the forecast query, geometry analysis, and tests must finish first.
 
@@ -140,14 +140,14 @@ Go to [Actions → La Plata WPC QPF](../../actions/workflows/qpf.yml), select **
 - Gauge catchments come from USGS National Linked Data Index basin delineations. They are more relevant to a specific gauge than HUC10 boundaries, but they do not reproduce NWS river-model routing, antecedent soil conditions, reservoir storage or controlled releases.
 - Fresh NWPS gauge observations remain usable when the forecast for the same gauge is missing, stale or has no future values. The run records the forecast gap separately and keeps the last delivered forecast as its comparison baseline.
 - Reservoir percent full is storage divided by published total capacity. Headroom to total capacity is not the same as an operator-defined flood-control allocation, target pool or assurance that forecast inflow can be stored. Reclamation values are provisional and may lag real-time operations.
-- GitHub scheduled starts are approximate; failures leave the previous valid result intact.
+- Scheduled starts are approximate; failures leave the previous valid result intact.
 - For a no-post test, run the workflow manually with **preview** enabled. Preview runs do not write forecast or delivery state back to the repository.
 
 
 
 ## Twice-daily RRFS image
 
-The 6:30 AM and 6:30 PM Mountain Time GitHub workflow runs can send two ordered RRFS image posts to the same GroupMe bot in storm-tracking and monitor modes: the three-panel RRFS map first, followed by a daily-period totals table. Dry mode suppresses rendering and delivery of both images. Both products use the newest complete 84-hour run published by [LPC RRFS](https://matthew-richardson.github.io/LPC_rrfs/) and display model start and forecast-through times. The map's total-precipitation and estimated-rain panels retain the eight upstream watershed averages and Durango/Bayfield/Ignacio town-center values. Its snowfall panel shows accumulated model snowfall at Hesperus, Kennebec Pass, Purgatory, Bayfield, Durango, Ignacio, Bondad, Chicago Basin, Vallecito and Lemon. Point values sample the model grid cell at each named location, not municipal or drainage averages.
+The 6:30 AM and 6:30 PM Mountain Time triggered workflow runs can send two ordered RRFS image posts to the same GroupMe bot in storm-tracking and monitor modes: the three-panel RRFS map first, followed by a daily-period totals table. Dry mode suppresses rendering and delivery of both images. Both products use the newest complete 84-hour run published by [LPC RRFS](https://matthew-richardson.github.io/LPC_rrfs/) and display model start and forecast-through times. The map's total-precipitation and estimated-rain panels retain the eight upstream watershed averages and Durango/Bayfield/Ignacio town-center values. Its snowfall panel shows accumulated model snowfall at Hesperus, Kennebec Pass, Purgatory, Bayfield, Durango, Ignacio, Bondad, Chicago Basin, Vallecito and Lemon. Point values sample the model grid cell at each named location, not municipal or drainage averages.
 
 **One-time setup:** Add the GroupMe developer access token as the repository Actions secret `GROUPME_ACCESS_TOKEN` in [Settings → Secrets and variables → Actions](../../settings/secrets/actions). This is separate from the existing `GROUPME_BOT_ID`. Get the token from your signed-in [GroupMe developer account](https://dev.groupme.com/). Do not put it in source files. GroupMe requires this token to upload PNGs to its image service before the existing bot can attach them.
 
