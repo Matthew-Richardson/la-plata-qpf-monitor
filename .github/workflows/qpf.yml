@@ -1,6 +1,14 @@
 name: La Plata WPC QPF
 on:
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Preview products without posting or updating delivery state
+        type: boolean
+        default: false
+  schedule:
+    - cron: '30 6,18 * * *'
+      timezone: America/Denver
   push:
     branches: [main]
     paths:
@@ -17,7 +25,6 @@ on:
       - 'requirements.txt'
       - 'tests/**'
       - '.github/workflows/qpf.yml'
-      - '.chatgpt-trigger'
 permissions:
   contents: write
 concurrency:
@@ -69,7 +76,7 @@ jobs:
           PYCODE
       - name: Verify newest published NOAA RRFS cycle
         id: rrfs_cycle
-        if: ${{ github.event_name == 'schedule' || (github.event_name == 'push' && github.event.head_commit.message == 'Preview autonomous QPF schedule') }}
+        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         continue-on-error: true
         run: |
           python - <<'PYCODE'
@@ -114,10 +121,10 @@ jobs:
         continue-on-error: true
         run: python rrfs_image.py render
       - name: Preview notification without posting
-        if: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Preview autonomous QPF schedule' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
         run: python groupme_notify.py --preview ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
       - name: Save validated output
-        if: ${{ !(github.event_name == 'push' && github.event.head_commit.message == 'Preview autonomous QPF schedule') }}
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.preview) }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -128,7 +135,7 @@ jobs:
           fi
       - name: Notify GroupMe on rainfall, river, flood or timing changes
         id: groupme_weather
-        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') }}
+        if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         env:
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
         run: >-
@@ -136,7 +143,7 @@ jobs:
           ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
           ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
       - name: Persist notification status after successful delivery
-        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') }}
+        if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         run: |
           git add data/notification_state.json data/operational_latest.json
           if ! git diff --staged --quiet; then
@@ -145,14 +152,14 @@ jobs:
           fi
       - name: Send RRFS map and daily table to the QPF GroupMe
         id: rrfs_send
-        if: ${{ !cancelled() && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'success' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check')) }}
+        if: ${{ !cancelled() && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'success' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         env:
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
           GROUPME_ACCESS_TOKEN: ${{ secrets.GROUPME_ACCESS_TOKEN }}
         run: python rrfs_image.py send ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Explain withheld RRFS image
         id: rrfs_notice
-        if: ${{ !cancelled() && steps.groupme_weather.outputs.weather_sent == 'false' && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'failure' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check')) }}
+        if: ${{ !cancelled() && steps.groupme_weather.outputs.weather_sent == 'false' && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'failure' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         env:
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
         run: python rrfs_image.py notice-current ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
