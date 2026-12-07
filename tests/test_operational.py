@@ -208,6 +208,31 @@ def test_river_units_freshness_and_stage_category(monkeypatch):
     series['forecast']['issuedTime']=(NOW-timedelta(days=2)).isoformat()
     with pytest.raises(ValueError,match='stale'):river('drgc2',NOW)
 
+@pytest.mark.parametrize(('forecast_data','reason'),[
+    ({},'no river forecast'),
+    ({'issuedTime':'0001-01-01T00:00:00Z'},'no river forecast'),
+    ({'issuedTime':(NOW-timedelta(hours=44)).isoformat()},'stale river forecast'),
+    ({'issuedTime':NOW.isoformat(),'secondaryUnits':'cfs','data':[]},'no future river forecast'),
+])
+def test_fresh_observation_survives_unavailable_forecast(monkeypatch,forecast_data,reason):
+    meta={'flood':{'categories':{'action':{'stage':4.0}}}}
+    series={'forecast':forecast_data,'observed':{
+        'secondaryUnits':'kcfs','primaryUnits':'ft','data':[
+            {'validTime':(NOW-timedelta(minutes=45)).isoformat(),'secondary':.146,'primary':3.95}]}}
+    monkeypatch.setattr('operational_monitor.get',lambda u:series if u.endswith('stageflow') else meta)
+    result=river('lpac2',NOW)
+    assert result['observed'] and result['cfs']==146
+    assert result['forecast_unavailable']==reason
+    assert result['category']=='below action'
+    series['observed']['data'][0]['validTime']=(NOW-timedelta(hours=7)).isoformat()
+    with pytest.raises(ValueError,match='stale river observation'):
+        river('lpac2',NOW)
+
+def test_observation_fallback_does_not_overwrite_delivered_forecast():
+    old={'rivers':{'lpac2':{'cfs':1200,'observed':False}}}
+    current={'rivers':{'lpac2':{'cfs':146,'observed':True,'forecast_unavailable':'stale river forecast'}}}
+    assert delivered_baseline(current,old)['rivers']['lpac2']==old['rivers']['lpac2']
+
 def test_lemon_uses_fresh_observation_when_no_forecast(monkeypatch):
     meta={'flood':{'categories':{'action':{'stage':3.9}}}}
     series={

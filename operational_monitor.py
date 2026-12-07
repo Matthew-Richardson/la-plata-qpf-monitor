@@ -108,17 +108,29 @@ def river(gauge, now):
     url = "https://api.water.noaa.gov/nwps/v1/gauges/" + gauge
     metadata, series = get(url), get(url + "/stageflow")
     forecast = series.get("forecast") or {}
-    if gauge in OBSERVED_ONLY_RIVERS and (not forecast.get("issuedTime") or forecast["issuedTime"].startswith("0001-")):
-        return observed_river(metadata, series, now)
-    if now - dt(forecast["issuedTime"]) > timedelta(hours=36):
-        raise ValueError("stale river forecast")
+
+    def observation_without_forecast(reason):
+        try:
+            observation = observed_river(metadata, series, now)
+        except ValueError as exc:
+            raise ValueError(f"{reason}; {exc}") from exc
+        observation["forecast_unavailable"] = reason
+        return observation
+
+    issued = forecast.get("issuedTime")
+    if not issued or issued.startswith("0001-"):
+        if gauge in OBSERVED_ONLY_RIVERS:
+            return observed_river(metadata, series, now)
+        return observation_without_forecast("no river forecast")
+    if now - dt(issued) > timedelta(hours=36):
+        return observation_without_forecast("stale river forecast")
     unit = forecast.get("secondaryUnits")
     if unit not in ("kcfs", "cfs"):
-        raise ValueError("unknown river flow units")
+        return observation_without_forecast("unknown forecast river flow units")
     rows = [r for r in forecast.get("data", []) if now <= dt(r["validTime"]) <= now + timedelta(days=7)
             and r.get("secondary") is not None and r["secondary"] >= 0]
     if not rows:
-        raise ValueError("no future river forecast")
+        return observation_without_forecast("no future river forecast")
     peak = max(rows, key=lambda r: r["secondary"])
     flow = peak["secondary"] * (1000 if unit == "kcfs" else 1)
     stage = peak.get("primary") if forecast.get("primaryUnits") == "ft" else None
@@ -292,6 +304,8 @@ def collect(now=None):
                 if source == "outlooks":
                     key = dt(value["end"]).isoformat()
                 result[source][key] = value
+                if source == "rivers" and value.get("forecast_unavailable"):
+                    result["errors"].append(f"rivers/{key}: {value['forecast_unavailable']}; fresh observation retained")
             except Exception as exc:
                 result["errors"].append(f"{source}/{key}: {exc}")
     return result
@@ -364,8 +378,15 @@ def compare(current, previous, now):
     return changes
 
 def delivered_baseline(current, previous):
-    return {source: {**previous.get(source, {}), **current.get(source, {})}
-            for source in ("rivers", "outlooks", "timing", "reservoirs")}
+    baseline = {source: {**previous.get(source, {}), **current.get(source, {})}
+                for source in ("rivers", "outlooks", "timing", "reservoirs")}
+    # An observation is useful now but must not replace a forecast comparison
+    # baseline merely because the forecast feed dropped out.
+    for gauge, old in previous.get("rivers", {}).items():
+        current_river = current.get("rivers", {}).get(gauge, {})
+        if current_river.get("forecast_unavailable") and not old.get("observed"):
+            baseline["rivers"][gauge] = old
+    return baseline
 
 def message_lines(current, changes):
     lines = ["LPC weather | River / flood / timing update", *changes]

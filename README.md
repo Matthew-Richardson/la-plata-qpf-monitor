@@ -138,6 +138,7 @@ Go to [Actions → La Plata WPC QPF](../../actions/workflows/qpf.yml), select **
 - Seven-day precipitation amounts alone do not determine flash flood risk, short-duration rainfall intensity, or river crests.
 - NOAA issue periods can differ across products; interpret sums of independently rounded periods cautiously.
 - Gauge catchments come from USGS National Linked Data Index basin delineations. They are more relevant to a specific gauge than HUC10 boundaries, but they do not reproduce NWS river-model routing, antecedent soil conditions, reservoir storage or controlled releases.
+- Fresh NWPS gauge observations remain usable when the forecast for the same gauge is missing, stale or has no future values. The run records the forecast gap separately and keeps the last delivered forecast as its comparison baseline.
 - Reservoir percent full is storage divided by published total capacity. Headroom to total capacity is not the same as an operator-defined flood-control allocation, target pool or assurance that forecast inflow can be stored. Reclamation values are provisional and may lag real-time operations.
 - GitHub scheduled starts are approximate; failures leave the previous valid result intact.
 - For a no-post test, run the workflow manually with **preview** enabled. Preview runs do not write forecast or delivery state back to the repository.
