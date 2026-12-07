@@ -2,6 +2,10 @@ name: La Plata WPC QPF
 on:
   workflow_dispatch:
     inputs:
+      automatic:
+        description: Use normal scheduled posting rules instead of forcing a status post
+        type: boolean
+        default: false
       preview:
         description: Preview products without posting or updating delivery state
         type: boolean
@@ -140,7 +144,7 @@ jobs:
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
         run: >-
           python groupme_notify.py
-          ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+          ${{ github.event_name == 'workflow_dispatch' && !inputs.automatic && '--force' || '' }}
           ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
       - name: Persist notification status after successful delivery
         if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
@@ -156,13 +160,13 @@ jobs:
         env:
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
           GROUPME_ACCESS_TOKEN: ${{ secrets.GROUPME_ACCESS_TOKEN }}
-        run: python rrfs_image.py send ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+        run: python rrfs_image.py send ${{ github.event_name == 'workflow_dispatch' && !inputs.automatic && '--force' || '' }}
       - name: Explain withheld RRFS image
         id: rrfs_notice
         if: ${{ !cancelled() && steps.groupme_weather.outputs.weather_sent == 'false' && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'failure' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         env:
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
-        run: python rrfs_image.py notice-current ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+        run: python rrfs_image.py notice-current ${{ github.event_name == 'workflow_dispatch' && !inputs.automatic && '--force' || '' }}
       - name: Persist RRFS delivery status
         if: ${{ !cancelled() && (steps.rrfs_send.outcome == 'success' || steps.rrfs_notice.outcome == 'success') }}
         run: |
