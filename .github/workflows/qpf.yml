@@ -67,12 +67,57 @@ jobs:
               report=json.load(source)
           print("essentially_dry="+("true" if essentially_no_moisture(report) else "false"))
           PYCODE
+      - name: Verify newest published NOAA RRFS cycle
+        id: rrfs_cycle
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'push' && github.event.head_commit.message == 'Preview autonomous QPF schedule') }}
+        continue-on-error: true
+        run: |
+          python - <<'PYCODE'
+          from datetime import datetime, timedelta, timezone
+          import time
+          import requests
+          from rrfs_image import fetch_latest_manifest, validate_manifest
+
+          def newest_complete(now):
+              first = now.replace(hour=now.hour - now.hour % 6, minute=0, second=0, microsecond=0)
+              for lag in range(0, 49, 6):
+                  cycle = first - timedelta(hours=lag)
+                  url = (f'https://noaa-rrfs-ops-pds.s3.amazonaws.com/rrfs.{cycle:%Y%m%d}/{cycle:%H}/'
+                         f'rrfs.t{cycle:%H}z.2dfld.3km.f084.conus.grib2.idx')
+                  response = requests.get(url, timeout=10)
+                  if response.status_code == 404:
+                      continue
+                  response.raise_for_status()
+                  return cycle
+              raise RuntimeError('NOAA has no extended RRFS f084 index in the last 48 hours')
+
+          now = datetime.now(timezone.utc)
+          expected = newest_complete(now)
+          for attempt in range(4):
+              try:
+                  manifest = fetch_latest_manifest()
+                  published, _ = validate_manifest(manifest, datetime.now(timezone.utc))
+                  if published == expected:
+                      print(f'Verified complete published RRFS cycle {published:%Y%m%d%H}')
+                      break
+                  error = f'Published RRFS {published:%Y%m%d%H} does not match newest NOAA cycle {expected:%Y%m%d%H}'
+              except (ValueError, KeyError, requests.RequestException) as exc:
+                  error = str(exc)
+              if attempt < 3:
+                  time.sleep(15)
+          else:
+              raise RuntimeError(f'{error}; RRFS image withheld; official checks continue')
+          PYCODE
       - name: Render latest RRFS map and daily table
         id: rrfs_render
-        if: ${{ steps.moisture.outputs.essentially_dry != 'true' }}
+        if: ${{ steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_cycle.outcome != 'failure' }}
         continue-on-error: true
         run: python rrfs_image.py render
+      - name: Preview notification without posting
+        if: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Preview autonomous QPF schedule' }}
+        run: python groupme_notify.py --preview ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
       - name: Save validated output
+        if: ${{ !(github.event_name == 'push' && github.event.head_commit.message == 'Preview autonomous QPF schedule') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
