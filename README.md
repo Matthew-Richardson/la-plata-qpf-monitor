@@ -63,7 +63,7 @@ The workflow selects one mode for each verified run so message volume matches th
 
 **Dry mode** requires all of the following: WPC county seven-day average below **0.10 inch**, county maximum below **0.25 inch**, every monitored gauge-catchment average below **0.25 inch**, and no WPC Day 1–3 mapped ≥10% probability of ≥4 inches of snow in the county.
 
-- Quiet morning checks send one GroupMe line per local day: “La Plata OEM check complete - no material weather or river change.” If official weather or river guidance is incomplete, the line says so instead. Quiet evening runs remain silent. Morning check-ins do not replace a material alert or advance the alert comparison baseline.
+- Quiet morning checks send one GroupMe line per local day: “La Plata OEM check complete - no material weather or river change. No evening post unless an update is warranted.” If official weather or river guidance is incomplete, the line says so instead. Quiet evening runs remain silent. Morning check-ins do not replace a material alert or advance the alert comparison baseline.
 - When a dry-transition, manual-status or other required weather update is sent, it is one compact text with the end date and WPC county seven-day average.
 - Only a notable river or reservoir signal warrants a separate river text. An NWS precipitation-timing change belongs in Weather, not Rivers.
 - The RRFS image is neither rendered nor posted.

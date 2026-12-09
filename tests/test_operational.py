@@ -364,7 +364,7 @@ def test_quiet_morning_posts_once_without_advancing_alert_baseline(tmp_path,monk
     monkeypatch.setattr(groupme_notify.requests,'post',send)
     for _ in range(2):
         groupme_notify.main()
-    assert posts==['La Plata OEM check complete - no material weather or river change.']
+    assert posts==['La Plata OEM check complete - no material weather or river change. No evening post unless an update is warranted.']
     state=json.loads((tmp_path/'data/notification_state.json').read_text())
     assert state['operational']==baseline and 'last_sent_at' not in state
     now=Clock.now(groupme_notify.ZoneInfo("America/Denver"))

@@ -681,7 +681,7 @@ def quiet_morning_line(now,state,operational):
             return None
     if operational.get("errors"):
         return "La Plata OEM check complete - some official weather or river guidance was unavailable."
-    return "La Plata OEM check complete - no material weather or river change."
+    return "La Plata OEM check complete - no material weather or river change. No evening post unless an update is warranted."
 
 def main():
     parser=argparse.ArgumentParser()
