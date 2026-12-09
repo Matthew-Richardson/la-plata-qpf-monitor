@@ -143,6 +143,7 @@ jobs:
         run: >-
           python groupme_notify.py
           ${{ github.event_name == 'workflow_dispatch' && !inputs.automatic && '--force' || '' }}
+          ${{ (github.event_name == 'push' || inputs.automatic) && '--morning-check-in' || '' }}
           ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
       - name: Persist notification status after successful delivery
         if: ${{ ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}

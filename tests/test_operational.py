@@ -138,7 +138,7 @@ def test_monitor_follows_lead_hazard_without_adding_posts():
     assert order('monitor',True,True,current,NOW)==['snow','rivers']
     assert 'Winter Storm Warning' in groupme_notify.hazard_lead(current,NOW)[1]
     current['rivers']['drgc2']['category']='minor'
-    assert groupme_notify.product_line(True,True,True,current,NOW,'monitor')=='Next: rivers, then snow, then RRFS map + table.'
+    assert groupme_notify.product_line(True,True,True,current,NOW,'monitor')==''
 
 def test_nws_advisory_only_for_current_local_area(monkeypatch):
     from operational_monitor import local_alerts
@@ -339,11 +339,44 @@ def test_wet_brief_omits_non_notable_river_text(tmp_path,monkeypatch):
     assert json.loads((tmp_path/'data/notification_state.json').read_text())['operational']['rivers']
 
 
+def test_quiet_morning_posts_once_without_advancing_alert_baseline(tmp_path,monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path/'data').mkdir()
+    (tmp_path/'data/latest.json').write_text(json.dumps(report(0.0)))
+    baseline={'rivers':{'fric2':{'cfs':38}}}
+    (tmp_path/'data/notification_state.json').write_text(json.dumps({'operational':baseline}))
+    monkeypatch.setattr(groupme_notify,'collect',lambda now:{'errors':[]})
+    monkeypatch.setattr(groupme_notify,'compare',lambda *a:[])
+    monkeypatch.setattr('sys.argv',['groupme_notify.py','--morning-check-in'])
+    monkeypatch.setenv('GROUPME_BOT_ID','test-only')
+    class Clock(datetime):
+        @classmethod
+        def now(cls,tz):
+            return datetime(2026,12,9,6,30,tzinfo=tz)
+    monkeypatch.setattr(groupme_notify,'datetime',Clock)
+    posts=[]
+    class Response:
+        status_code=202
+        def raise_for_status(self):pass
+    def send(*a,**k):
+        posts.append(k['json']['text'])
+        return Response()
+    monkeypatch.setattr(groupme_notify.requests,'post',send)
+    for _ in range(2):
+        groupme_notify.main()
+    assert posts==['La Plata OEM check complete - no material weather or river change.']
+    state=json.loads((tmp_path/'data/notification_state.json').read_text())
+    assert state['operational']==baseline and 'last_sent_at' not in state
+    now=Clock.now(groupme_notify.ZoneInfo("America/Denver"))
+    assert groupme_notify.quiet_morning_line(now.replace(hour=18),{}, {}) is None
+    assert groupme_notify.quiet_morning_line(now,{'last_sent_at':now.isoformat()}, {}) is None
+    assert 'guidance was unavailable' in groupme_notify.quiet_morning_line(now,{}, {'errors':['timeout']})
+
 def test_quiet_rivers_are_explicitly_suppressed_in_weather_summary():
     current=quiet_forecast()
     text=groupme_notify.weather_brief(report(),current,'No material changes',[],NOW,
                                       'storm tracking',rrfs_ready=True)
-    assert 'Next: RRFS map + table.' in text
+    assert 'Next:' not in text
     assert 'No notable snow or river signal.' in text
     assert 'LPC RIVERS |' not in text
 
@@ -354,7 +387,7 @@ def test_notable_river_signal_keeps_separate_river_product():
     assert groupme_notify.river_notable(current,[],NOW)
     text=groupme_notify.weather_brief(report(),current,'River / flood / timing change',[],NOW,
                                       'storm tracking',rrfs_ready=True)
-    assert 'Next: rivers, then RRFS map + table.' in text
+    assert 'Next:' not in text
     river=groupme_notify.river_brief(current,[],NOW)
     assert river.startswith('LPC RIVERS | Animas at Durango: NWS forecast')
     assert '1,300 cfs' in river and 'baseline 1,000 cfs' in river
@@ -385,7 +418,7 @@ def test_snow_probabilities_move_to_separate_lpc_snow_text():
     weather=groupme_notify.weather_brief(current,quiet_forecast(),'Snow guidance increased',[],NOW,
                                          'storm tracking',rrfs_ready=True)
     snow=groupme_notify.snow_brief(current,'Snow guidance increased',NOW)
-    assert 'Next: snow, then RRFS map + table.' in weather
+    assert 'Next:' not in weather
     assert 'WPC point odds' not in weather and '70–100%' not in weather
     assert snow.startswith('LPC SNOW |')
     assert 'Trend (WPC): Increased.' in snow
@@ -481,7 +514,7 @@ def test_dry_with_notable_rivers_announces_river_text_without_images():
     dry=report(0.05)
     dry['periods']['Days 1-7']['max_in']=0.10
     text=groupme_notify.weather_brief(dry,current,'No material changes',[],NOW)
-    assert text.endswith('Next: rivers.')
+    assert 'Next:' not in text
     assert 'RRFS' not in text
 
 
@@ -511,7 +544,7 @@ def test_quiet_summary_never_hides_rises_hazards_or_missing_data(field,value):
                                          'storm tracking',rrfs_ready=True)
     assert 'No significant rises expected' not in weather
     if field in ('cfs','category','baseline_category','forecast_hazard'):
-        assert 'Animas at Durango:' in text and 'Next: rivers' in weather
+        assert 'Animas at Durango:' in text and 'Next:' not in weather
     else:
         assert not text and 'River guidance incomplete.' in weather
 
