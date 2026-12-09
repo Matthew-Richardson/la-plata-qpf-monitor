@@ -379,10 +379,15 @@ def river_change_lines(changes):
 
 STAGE_ALERTS={'action','minor','moderate','major'}
 
+def river_stage_signal(value):
+    return (value.get('category') in STAGE_ALERTS or value.get('forecast_hazard')
+            or value.get('baseline_category') in STAGE_ALERTS)
+
 def river_signal(value):
-    if (value.get('category') in STAGE_ALERTS or value.get('forecast_hazard')
-            or value.get('baseline_category') in STAGE_ALERTS):
+    if river_stage_signal(value):
         return True
+    if value.get('post_forecast_drop'):
+        return False
     baseline=value.get('baseline_cfs')
     return (not value.get('observed') and baseline is not None
             and value.get('cfs',0)-baseline >= max(100,baseline*.20))
@@ -415,6 +420,9 @@ def operational_headline(operational):
                 return f'NWS: {RIVERS[gauge]} forecast reaches action or flood stage.'
             return (f'NWS: {RIVERS[gauge]} forecast rises to {value["cfs"]:,} cfs '
                     f'{"by" if value.get("at_horizon") else "around"} {stamp(value["time"])}.')
+    for gauge,value in operational.get('rivers',{}).items():
+        if drop:=value.get('post_forecast_drop'):
+            return f'{RIVERS[gauge]}: observed flow fell to {drop["to_cfs"]:,} cfs.'
     for value in operational.get('reservoirs',{}).values():
         if reservoir_signal(value):
             return f'USBR: {value["name"]} {value["percent_full"]}% full, inflow exceeds release ({stamp(value["time"])}).'
@@ -542,7 +550,7 @@ def no_significant_rises(operational, now):
     rivers=operational.get('rivers',{})
     for gauge in RIVERS.keys() - OBSERVED_ONLY_RIVERS:
         v=rivers.get(gauge)
-        if not v or v.get('observed') or v.get('baseline_cfs') is None:
+        if not v or v.get('observed') or v.get('baseline_cfs') is None or v.get('post_forecast_drop'):
             return False
         if not -21600 <= (dt(v['baseline_time'])-now).total_seconds() <= 21600:
             return False
@@ -634,6 +642,12 @@ def river_brief(operational,changes,now,mode='routine'):
         v=operational.get('rivers',{}).get(gauge)
         related=[c for c in changes if c.startswith((name+' ',name+':'))]
         if not v or not (related or river_signal(v)): continue
+        if (drop:=v.get('post_forecast_drop')) and not river_stage_signal(v):
+            lines.append(f'{name}: observed flow fell from {drop["from_cfs"]:,} to '
+                         f'{drop["to_cfs"]:,} cfs as of {stamp(drop["time"])} · '
+                         f'NWS forecast issued {stamp(v["issued"])} predates the drop.')
+            matched.update(related)
+            continue
         info=river_line(name,v)
         if not v.get('observed'):
             info=info.replace(name+': ',name+': NWS forecast ',1)

@@ -233,6 +233,36 @@ def test_observation_fallback_does_not_overwrite_delivered_forecast():
     current={'rivers':{'lpac2':{'cfs':146,'observed':True,'forecast_unavailable':'stale river forecast'}}}
     assert delivered_baseline(current,old)['rivers']['lpac2']==old['rivers']['lpac2']
 
+def test_unchanged_forecast_and_sustained_observed_drop_are_not_a_forecast_rise(monkeypatch):
+    issued=NOW-timedelta(hours=10)
+    meta={'flood':{'categories':{'action':{'stage':4.95}}}}
+    series={
+        'forecast':{'issuedTime':issued.isoformat(),'secondaryUnits':'kcfs','primaryUnits':'ft',
+                    'data':[{'validTime':(NOW+timedelta(hours=1)).isoformat(),'secondary':.4,'primary':4.93}]},
+        'observed':{'secondaryUnits':'kcfs','primaryUnits':'ft','data':[
+            {'validTime':(NOW-timedelta(hours=age)).isoformat(),'secondary':flow,'primary':stage}
+            for age,flow,stage in [(11,.377,4.88),(6,.377,4.88),(4,.036,3.55),(3,.036,3.55),
+                                   (2,.036,3.55),(1,.036,3.55),(.5,.036,3.55)]]}}
+    monkeypatch.setattr('operational_monitor.get',lambda u:series if u.endswith('stageflow') else meta)
+    value=river('lpvc2',NOW)
+    assert value['baseline_cfs']==36 and value['cfs']==400
+    assert value['post_forecast_drop']['from_cfs']==377
+    assert not groupme_notify.river_signal(value)
+    current={'rivers':{'lpvc2':value}}
+    previous={'rivers':{'lpvc2':{k:v for k,v in value.items() if k!='post_forecast_drop'}}}
+    changes=compare(current,previous,NOW)
+    assert len(changes)==1 and 'observed flow fell from 377 to 36 cfs' in changes[0]
+    brief=groupme_notify.river_brief(current,changes,NOW)
+    assert 'predates the drop' in brief and '400 cfs' not in brief
+    assert 'observed flow fell' in groupme_notify.operational_headline(current)
+    assert not compare(current,delivered_baseline(current,previous),NOW)
+    assert groupme_notify.river_signal({**value,'forecast_hazard':True})
+    assert groupme_notify.river_signal({**value,'baseline_category':'action'})
+
+    series['forecast']['issuedTime']=(NOW-timedelta(hours=1)).isoformat()
+    refreshed=river('lpvc2',NOW)
+    assert 'post_forecast_drop' not in refreshed and groupme_notify.river_signal(refreshed)
+
 def test_lemon_uses_fresh_observation_when_no_forecast(monkeypatch):
     meta={'flood':{'categories':{'action':{'stage':3.9}}}}
     series={

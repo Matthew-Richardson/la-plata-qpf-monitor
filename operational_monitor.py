@@ -104,6 +104,38 @@ def observed_river(metadata, series, now):
             "issued": observed.get("issuedTime") or latest["validTime"],
             "at_horizon": False, "observed": True}
 
+def post_forecast_drop(series, issued, now):
+    """Identify a sustained observed drop after forecast issuance, not a forecast rise."""
+    observed = series.get("observed") or {}
+    unit = observed.get("secondaryUnits")
+    if unit not in ("kcfs", "cfs"):
+        return None
+    issue = dt(issued)
+    scale = 1000 if unit == "kcfs" else 1
+    rows = sorted((dt(row["validTime"]), round(row["secondary"] * scale))
+                  for row in observed.get("data", [])
+                  if row.get("secondary") is not None and row["secondary"] >= 0
+                  and issue - timedelta(hours=6) <= dt(row["validTime"]) <= now)
+    before = [row for row in rows if row[0] <= issue]
+    after = [row for row in rows if row[0] > issue]
+    if not before or not after:
+        return None
+    reference = before[-1][1]
+    cutoff = reference - max(100, reference * .20)
+    latest, flow = after[-1]
+    if flow > cutoff or now - latest > timedelta(hours=6):
+        return None
+    start = latest
+    for when, value in reversed(after):
+        if value > cutoff or start - when > timedelta(hours=1):
+            break
+        start = when
+    if latest - start < timedelta(minutes=30):
+        return None
+    return {"from_cfs": reference, "to_cfs": flow, "start": start.isoformat(),
+            "time": latest.isoformat()}
+
+
 def river(gauge, now):
     url = "https://api.water.noaa.gov/nwps/v1/gauges/" + gauge
     metadata, series = get(url), get(url + "/stageflow")
@@ -140,6 +172,9 @@ def river(gauge, now):
         observation = observed_river(metadata, series, now)
         baseline = {"baseline_cfs": observation["cfs"], "baseline_time": observation["time"],
                     "baseline_category": observation["category"], "baseline_source": "observed"}
+        drop = post_forecast_drop(series, issued, now)
+        if drop:
+            baseline["post_forecast_drop"] = drop
     except ValueError:
         first = min(rows, key=lambda r: dt(r["validTime"]))
         if dt(first["validTime"]) - now <= timedelta(hours=6):
@@ -318,6 +353,11 @@ def compare(current, previous, now):
             continue
         old = previous.get("rivers", {}).get(gauge)
         name = RIVERS[gauge]
+        drop = value.get("post_forecast_drop")
+        old_drop = (old or {}).get("post_forecast_drop")
+        if drop and (not old_drop or old_drop["start"] != drop["start"]):
+            changes.append(f"{name}: observed flow fell from {drop['from_cfs']:,} to "
+                           f"{drop['to_cfs']:,} cfs by {stamp(drop['time'])}.")
         if old is None:
             if value["category"] in ("action", "minor", "moderate", "major"):
                 changes.append(f"{name}: new {value['category']} stage forecast")
