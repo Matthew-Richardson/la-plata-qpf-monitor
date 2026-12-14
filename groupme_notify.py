@@ -724,6 +724,8 @@ def main():
                 texts[0]+="\n"+DRY_NOTICE.split(" | ",1)[1]
             else:
                 texts=[DRY_NOTICE]
+                # A dry-only notice does not establish a new river alert baseline.
+                new_state['operational']=state.get('operational',{})
             new_state['dry_notice_sent']=True
         elif not reason and essentially_no_moisture(report):
             texts=[DRY_NOTICE]
