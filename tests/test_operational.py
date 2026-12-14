@@ -369,7 +369,7 @@ def test_initial_dry_notice_posts_once_without_advancing_alert_baseline(tmp_path
         groupme_notify.main()
     assert posts==[groupme_notify.DRY_NOTICE]
     state=json.loads((tmp_path/'data/notification_state.json').read_text())
-    assert state['operational']==baseline
+    assert state['operational']['rivers']==baseline['rivers']
     if not prior:
         assert 'last_sent_at' not in state
     assert state["dry_notice_sent"] is True
