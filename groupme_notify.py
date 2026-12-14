@@ -118,9 +118,7 @@ def decide(report,state,force=False,now=None):
                 f"{'increased' if delta>0 else 'decreased'} {abs(delta):.2f}in"
                 for name,delta in changes)
             reason=f"Material change — forecast {overall}: {details}"
-        elif state.get("wet_update_slot")!=wet_slot(now):
-            reason="No material changes"
-    elif previous=="wet": reason="Returned to dry pattern; routine alerts paused"
+    elif previous=="wet": reason=DRY_TRANSITION
     if force and not reason:
         reason="Manual status: "+("No material changes" if status=="wet" else "Dry pattern; monitoring continues")
     next_state={**state,"status":status,"dry_streak":streak,
@@ -672,16 +670,9 @@ def river_brief(operational,changes,now,mode='routine'):
     lines.extend(c for c in changes if c not in matched)
     return '\n'.join(['LPC RIVERS | '+lines[0],*lines[1:]]) if lines else ''
 
-def quiet_morning_line(now,state,operational):
-    if not 6<=now.hour<12 or state.get("quiet_morning_date")==now.date().isoformat():
-        return None
-    if sent:=state.get("last_sent_at"):
-        previous=dt(sent).astimezone(ZoneInfo("America/Denver"))
-        if previous.date()==now.date() and previous.hour<12:
-            return None
-    if operational.get("errors"):
-        return "La Plata OEM check complete - some official weather or river guidance was unavailable."
-    return "La Plata OEM check complete - no material weather or river change. No evening post unless an update is warranted."
+DRY_TRANSITION = "Returned to dry pattern; routine alerts paused"
+DRY_NOTICE = ("LPC WEATHER | Dry outlook. Morning and evening checks continue, "
+              "but GroupMe stays quiet unless weather, rivers, or flood risk materially change.")
 
 def main():
     parser=argparse.ArgumentParser()
@@ -689,7 +680,6 @@ def main():
     parser.add_argument("--current",default="data/latest.json")
     parser.add_argument("--state",default="data/notification_state.json")
     parser.add_argument("--preview",action="store_true",help="Fetch and evaluate without sending or saving delivery state")
-    parser.add_argument("--morning-check-in",action="store_true",help="Post one quiet morning check-in per local day")
     parser.add_argument("--rrfs-ready",action="store_true",help="Current RRFS map/table rendered successfully")
     parser.add_argument("--rrfs-directory",type=Path,default=Path("data/rrfs-map"))
     parser.add_argument("--rrfs-state",type=Path,default=Path("data/rrfs_image_state.json"))
@@ -711,6 +701,8 @@ def main():
         reason=reason or "River / flood / timing change"
         new_state["last_sent_at"]=now.isoformat()
     texts=[]
+    if new_state.get('status')=='wet':
+        new_state.pop('dry_notice_sent', None)
     if reason:
         mode=brief_mode(report,operational,reason,changes,now)
         snow_follow=bool(report.get('snow',{}).get('active'))
@@ -725,10 +717,17 @@ def main():
         if new_state.get('status')=='wet':
             new_state['wet_update_slot']=wet_slot(now)
             new_state['last_alert_totals']=totals(report)
-    heartbeat=None if reason or not args.morning_check_in else quiet_morning_line(now,state,operational)
-    if heartbeat:
-        texts=[heartbeat]
-        new_state["quiet_morning_date"]=now.date().isoformat()
+    if (6<=now.hour<21 and new_state.get('status')=='dry'
+            and not state.get('dry_notice_sent') and not operational.get('errors')):
+        if reason==DRY_TRANSITION:
+            if changes or river_notable(operational,changes,now):
+                texts[0]+="\n"+DRY_NOTICE.split(" | ",1)[1]
+            else:
+                texts=[DRY_NOTICE]
+            new_state['dry_notice_sent']=True
+        elif not reason and essentially_no_moisture(report):
+            texts=[DRY_NOTICE]
+            new_state['dry_notice_sent']=True
     if args.preview:
         print('\n\n--- Separate GroupMe text ---\n\n'.join(texts) or "Quiet: no update required.")
         return
@@ -741,11 +740,11 @@ def main():
                 response=requests.post("https://api.groupme.com/v3/bots/post",
                                        json={"bot_id":bot,"text":part},timeout=30)
                 response.raise_for_status()
-                print("GroupMe HTTP",response.status_code,reason or "Quiet morning check-in")
+                print("GroupMe HTTP",response.status_code,reason or "Initial dry notice")
     else: print("Quiet: no update required.")
     if output:=os.getenv('GITHUB_OUTPUT'):
         with Path(output).open('a') as stream:
-            stream.write(f'weather_sent={str(bool(reason and texts)).lower()}\n')
+            stream.write(f'weather_sent={str(bool(texts)).lower()}\n')
     state_path.parent.mkdir(parents=True,exist_ok=True)
     state_path.write_text(json.dumps(new_state,indent=2)+"\n")
 

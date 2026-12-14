@@ -63,7 +63,7 @@ The workflow selects one mode for each verified run so message volume matches th
 
 **Dry mode** requires all of the following: WPC county seven-day average below **0.10 inch**, county maximum below **0.25 inch**, every monitored gauge-catchment average below **0.25 inch**, and no WPC Day 1–3 mapped ≥10% probability of ≥4 inches of snow in the county.
 
-- Quiet morning checks send one GroupMe line per local day: “La Plata OEM check complete - no material weather or river change. No evening post unless an update is warranted.” If official weather or river guidance is incomplete, the line says so instead. Quiet evening runs remain silent. Morning check-ins do not replace a material alert or advance the alert comparison baseline.
+- The first verified dry check (or the return to dry after a wet pattern) sends one notice explaining that checks continue morning and evening, but unchanged conditions will not generate GroupMe texts. The initial dry notice does not advance the material-alert comparison baseline.
 - When a dry-transition, manual-status or other required weather update is sent, it is one compact text with the end date and WPC county seven-day average.
 - Only a notable river or reservoir signal warrants a separate river text. An NWS precipitation-timing change belongs in Weather, not Rivers.
 - The RRFS image is neither rendered nor posted.
@@ -99,10 +99,10 @@ After a **successful** scheduled forecast calculation **outside quiet hours**:
 | New wet pattern (liquid QPF or mapped ≥10% probability of ≥4 inches of snow somewhere in county in Days 1–3) | Send an initial briefing |
 | Snow probability area appears or the category/threshold changes | Send updated snow guidance, labeled **increased**, **decreased**, or **mixed**, even if liquid QPF is unchanged |
 | During wet pattern, county or gauge-catchment seven-day average changes by **0.25 in or more** versus last sent values | Send an updated briefing (morning or evening) that explicitly says **increased**, **decreased**, or **mixed**, with the direction for every changed area |
-| Wet pattern continues without material changes | Send a weather outlook **at both the morning and evening Rain Watch checks**, followed by a **separate LPC river forecast text**; explicitly label unchanged guidance |
+| Wet pattern continues without material changes | No routine weather or river text |
 | First dry forecast while previously wet | Continue checking; do not announce the end yet |
-| **Two consecutive dry forecasts** | Send one final message: “Returned to dry pattern; routine alerts paused” |
-| Dry pattern persists | **Send nothing** until a new wet pattern is detected |
+| **Two consecutive dry forecasts** | Send one dry notice explaining that checks continue silently unless conditions materially change |
+| Dry pattern persists | No routine text after the initial dry notice; material weather or river changes can still trigger an alert |
 | Manual **Run workflow** | Send a current status message even without a change, after analysis succeeds and outside quiet hours |
 | Any run completing during 9 PM–6 AM quiet hours | Save verified forecast; suppress GroupMe and retain the last delivered baseline for the next daytime check |
 | GIS query, test or processing failure | **Send nothing**; do not distribute potentially stale/unverified rainfall |

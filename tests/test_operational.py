@@ -339,15 +339,18 @@ def test_wet_brief_omits_non_notable_river_text(tmp_path,monkeypatch):
     assert json.loads((tmp_path/'data/notification_state.json').read_text())['operational']['rivers']
 
 
-def test_quiet_morning_posts_once_without_advancing_alert_baseline(tmp_path,monkeypatch):
+@pytest.mark.parametrize("prior", [{}, {"status":"wet","dry_streak":1}])
+def test_initial_dry_notice_posts_once_without_advancing_alert_baseline(tmp_path,monkeypatch,prior):
     monkeypatch.chdir(tmp_path)
     (tmp_path/'data').mkdir()
-    (tmp_path/'data/latest.json').write_text(json.dumps(report(0.0)))
+    dry=report(0.0)
+    dry['periods']['Days 1-7']['max_in']=0.0
+    (tmp_path/'data/latest.json').write_text(json.dumps(dry))
     baseline={'rivers':{'fric2':{'cfs':38}}}
-    (tmp_path/'data/notification_state.json').write_text(json.dumps({'operational':baseline}))
+    (tmp_path/'data/notification_state.json').write_text(json.dumps({**prior,'operational':baseline}))
     monkeypatch.setattr(groupme_notify,'collect',lambda now:{'errors':[]})
     monkeypatch.setattr(groupme_notify,'compare',lambda *a:[])
-    monkeypatch.setattr('sys.argv',['groupme_notify.py','--morning-check-in'])
+    monkeypatch.setattr('sys.argv',['groupme_notify.py'])
     monkeypatch.setenv('GROUPME_BOT_ID','test-only')
     class Clock(datetime):
         @classmethod
@@ -364,13 +367,13 @@ def test_quiet_morning_posts_once_without_advancing_alert_baseline(tmp_path,monk
     monkeypatch.setattr(groupme_notify.requests,'post',send)
     for _ in range(2):
         groupme_notify.main()
-    assert posts==['La Plata OEM check complete - no material weather or river change. No evening post unless an update is warranted.']
+    assert posts==[groupme_notify.DRY_NOTICE]
     state=json.loads((tmp_path/'data/notification_state.json').read_text())
-    assert state['operational']==baseline and 'last_sent_at' not in state
-    now=Clock.now(groupme_notify.ZoneInfo("America/Denver"))
-    assert groupme_notify.quiet_morning_line(now.replace(hour=18),{}, {}) is None
-    assert groupme_notify.quiet_morning_line(now,{'last_sent_at':now.isoformat()}, {}) is None
-    assert 'guidance was unavailable' in groupme_notify.quiet_morning_line(now,{}, {'errors':['timeout']})
+    assert state['operational']==baseline
+    if not prior:
+        assert 'last_sent_at' not in state
+    assert state["dry_notice_sent"] is True
+
 
 def test_quiet_rivers_are_explicitly_suppressed_in_weather_summary():
     current=quiet_forecast()
