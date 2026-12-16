@@ -1,95 +1,95 @@
 {
   "rivers": {
     "drgc2": {
-      "cfs": 441,
-      "time": "2026-12-15T14:00:00Z",
+      "cfs": 461,
+      "time": "2026-12-16T02:00:00Z",
       "category": "below action",
-      "stage_ft": 2.71,
-      "issued": "2026-12-14T16:37:00Z",
+      "stage_ft": 2.74,
+      "issued": "2026-12-15T15:45:00Z",
       "at_horizon": false,
       "observed": false,
       "forecast_hazard": false,
-      "baseline_cfs": 468,
-      "baseline_time": "2026-12-15T12:30:00Z",
+      "baseline_cfs": 441,
+      "baseline_time": "2026-12-16T00:30:00Z",
       "baseline_category": "below action",
       "baseline_source": "observed"
     },
     "vnbc2": {
-      "cfs": 58,
-      "time": "2026-12-15T14:00:00Z",
+      "cfs": 57,
+      "time": "2026-12-16T02:00:00Z",
       "category": "undefined",
-      "stage_ft": 1.2,
-      "issued": "2026-12-14T16:37:00Z",
+      "stage_ft": 1.19,
+      "issued": "2026-12-15T15:45:00Z",
       "at_horizon": false,
       "observed": false,
       "forecast_hazard": false,
-      "baseline_cfs": 40,
-      "baseline_time": "2026-12-15T12:45:00Z",
+      "baseline_cfs": 75,
+      "baseline_time": "2026-12-16T00:45:00Z",
       "baseline_category": "undefined",
       "baseline_source": "observed"
     },
     "lpac2": {
       "cfs": 106,
-      "time": "2026-12-15T14:00:00Z",
+      "time": "2026-12-16T02:00:00Z",
       "category": "undefined",
       "stage_ft": 3.79,
-      "issued": "2026-12-14T16:37:00Z",
+      "issued": "2026-12-15T15:45:00Z",
       "at_horizon": false,
       "observed": false,
       "forecast_hazard": false,
-      "baseline_cfs": 120,
-      "baseline_time": "2026-12-15T12:45:00Z",
+      "baseline_cfs": 143,
+      "baseline_time": "2026-12-16T00:45:00Z",
       "baseline_category": "undefined",
       "baseline_source": "observed"
     },
     "lpvc2": {
       "cfs": 400,
-      "time": "2026-12-15T14:00:00Z",
+      "time": "2026-12-16T02:00:00Z",
       "category": "below action",
       "stage_ft": 3.8,
-      "issued": "2026-12-14T16:37:00Z",
+      "issued": "2026-12-15T15:45:00Z",
       "at_horizon": false,
       "observed": false,
       "forecast_hazard": false,
-      "baseline_cfs": 405,
-      "baseline_time": "2026-12-15T12:45:00Z",
+      "baseline_cfs": 410,
+      "baseline_time": "2026-12-16T00:45:00Z",
       "baseline_category": "below action",
       "baseline_source": "observed"
     },
     "lphc2": {
       "cfs": 20,
-      "time": "2026-12-21T06:00:00Z",
+      "time": "2026-12-21T05:00:00Z",
       "category": "below action",
       "stage_ft": 3.54,
-      "issued": "2026-12-14T16:37:00Z",
+      "issued": "2026-12-15T15:45:00Z",
       "at_horizon": false,
       "observed": false,
       "forecast_hazard": false,
       "baseline_cfs": 19,
-      "baseline_time": "2026-12-15T12:30:00Z",
+      "baseline_time": "2026-12-16T00:30:00Z",
       "baseline_category": "below action",
       "baseline_source": "observed"
     },
     "fric2": {
-      "cfs": 27,
-      "time": "2026-12-15T12:30:00Z",
+      "cfs": 35,
+      "time": "2026-12-16T00:30:00Z",
       "category": "below action",
-      "stage_ft": 1.68,
-      "issued": "2026-12-15T12:30:00Z",
+      "stage_ft": 1.75,
+      "issued": "2026-12-16T00:30:00Z",
       "at_horizon": false,
       "observed": true
     },
     "frvc2": {
       "cfs": 60,
-      "time": "2026-12-15T14:00:00Z",
+      "time": "2026-12-16T02:00:00Z",
       "category": "below action",
       "stage_ft": 2.39,
-      "issued": "2026-12-14T16:37:00Z",
+      "issued": "2026-12-15T15:45:00Z",
       "at_horizon": false,
       "observed": false,
       "forecast_hazard": false,
       "baseline_cfs": 60,
-      "baseline_time": "2026-12-15T12:30:00Z",
+      "baseline_time": "2026-12-16T00:30:00Z",
       "baseline_category": "below action",
       "baseline_source": "observed"
     }
@@ -129,15 +129,15 @@
   "timing": {
     "Durango": {
       "window": null,
-      "issued": "2026-12-15T12:16:59+00:00"
+      "issued": "2026-12-15T21:11:48+00:00"
     },
     "Bayfield": {
       "window": null,
-      "issued": "2026-12-15T12:16:59+00:00"
+      "issued": "2026-12-15T21:11:48+00:00"
     },
     "Ignacio": {
       "window": null,
-      "issued": "2026-12-15T12:16:59+00:00"
+      "issued": "2026-12-15T21:11:48+00:00"
     }
   },
   "reservoirs": {
@@ -169,5 +169,5 @@
     "alerts": []
   },
   "errors": [],
-  "checked": "2026-12-15T13:33:38.684834+00:00"
+  "checked": "2026-12-16T01:31:56.745000+00:00"
 }
