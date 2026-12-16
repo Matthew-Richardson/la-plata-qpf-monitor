@@ -37,6 +37,10 @@ def audit_send(kind, text, send):
         return send()
     try:
         record = json.loads(path.read_text(encoding="utf-8"))
+        if (record.get("commit") != os.environ.get("GITHUB_SHA")
+                or record.get("run_attempt") != int(os.environ.get("GITHUB_RUN_ATTEMPT", "1"))
+                or not record.get("run_url", "").endswith("/runs/" + os.environ["GITHUB_RUN_ID"])):
+            raise ValueError("audit belongs to another run")
         entry = {"kind": kind, "text": text, "status": "outcome_unknown"}
         record["messages"].append(entry)
         write_audit(path, record)
