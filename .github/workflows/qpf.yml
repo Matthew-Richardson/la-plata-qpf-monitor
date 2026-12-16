@@ -37,8 +37,6 @@ jobs:
   calculate:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      GROUPME_TEXT_AUDIT: data/latest-groupme-text.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -160,11 +158,14 @@ jobs:
       - name: Initialize GroupMe text audit
         id: groupme_audit
         if: ${{ ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
+        env:
+          GROUPME_TEXT_AUDIT: data/latest-groupme-text.json
         run: python groupme_text_audit.py
       - name: Notify GroupMe on rainfall, river, flood or timing changes
         id: groupme_weather
         if: ${{ ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         env:
+          GROUPME_TEXT_AUDIT: data/latest-groupme-text.json
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
           RRFS_FORECAST_END: ${{ steps.rrfs_cycle.outputs.forecast_end }}
         run: >-
@@ -183,6 +184,7 @@ jobs:
         id: rrfs_send
         if: ${{ !cancelled() && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'success' && ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         env:
+          GROUPME_TEXT_AUDIT: data/latest-groupme-text.json
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
           GROUPME_ACCESS_TOKEN: ${{ secrets.GROUPME_ACCESS_TOKEN }}
         run: python rrfs_image.py send ${{ github.event_name == 'workflow_dispatch' && !inputs.automatic && '--force' || '' }}
@@ -190,6 +192,7 @@ jobs:
         id: rrfs_notice
         if: ${{ !cancelled() && steps.groupme_weather.outputs.weather_sent == 'false' && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'failure' && ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         env:
+          GROUPME_TEXT_AUDIT: data/latest-groupme-text.json
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
         run: python rrfs_image.py notice-current ${{ github.event_name == 'workflow_dispatch' && !inputs.automatic && '--force' || '' }}
       - name: Persist RRFS delivery status
