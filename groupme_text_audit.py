@@ -1,0 +1,52 @@
+"""Public audit of forecast-bot text only; never record credentials or attachments."""
+import json
+import os
+from pathlib import Path
+
+
+def audit_path():
+    value = os.getenv("GROUPME_TEXT_AUDIT")
+    return Path(value) if value else None
+
+
+def write_audit(path, record):
+    pending = path.with_suffix(".tmp")
+    pending.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    pending.replace(path)
+
+
+def initialize():
+    path = audit_path()
+    if path is None:
+        return
+    server = os.environ["GITHUB_SERVER_URL"]
+    repo = os.environ["GITHUB_REPOSITORY"]
+    run_id = os.environ["GITHUB_RUN_ID"]
+    write_audit(path, {
+        "run_url": f"{server}/{repo}/actions/runs/{run_id}",
+        "run_attempt": int(os.environ.get("GITHUB_RUN_ATTEMPT", "1")),
+        "commit": os.environ["GITHUB_SHA"],
+        "messages": [],
+    })
+
+
+def audit_send(kind, text, send):
+    """Record each attempted post in order; HTTP acceptance is not visibility."""
+    path = audit_path()
+    if path is None:
+        return send()
+    record = json.loads(path.read_text(encoding="utf-8"))
+    entry = {"kind": kind, "text": text, "status": "outcome_unknown"}
+    record["messages"].append(entry)
+    write_audit(path, record)
+    # If the request errors, its outcome may be ambiguous. Never record an
+    # exception body, which could include credentials or a private URL.
+    response = send()
+    entry["http_status"] = response.status_code
+    entry["status"] = "accepted" if 200 <= response.status_code < 300 else "not_accepted"
+    write_audit(path, record)
+    return response
+
+
+if __name__ == "__main__":
+    initialize()
