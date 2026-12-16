@@ -260,3 +260,25 @@ def test_localized_or_snow_moisture_prevents_dry_mode():
     snow["periods"]["Days 1-7"]["max_in"]=0.10
     snow["snow"]={"periods":{"Day 1":[{"threshold_in":4,"minimum_probability_pct":10}]}}
     assert not essentially_no_moisture(snow)
+
+def test_late_wpc_signal_after_verified_rrfs_horizon():
+    from groupme_notify import late_precipitation_signal, late_signal_changed, late_signal_line
+    current=report(.114)
+    current['periods']['Days 6-7'].update(average_in=.114,max_in=.25,
+        valid_period=['2026-12-21 00:00:00','2026-12-23 00:00:00'])
+    for period in ('Day 1','Day 2','Day 3','Days 4-5'):
+        current['periods'][period].update(average_in=0,max_in=0)
+    horizon='2026-12-19T06:00:00+00:00'
+    signal=late_precipitation_signal(current,horizon)
+    assert signal['average']==.114 and signal['maximum']==.25
+    assert '0.11 in countywide' in late_signal_line(signal,horizon)
+    assert late_signal_changed(signal,None)
+    assert not late_signal_changed({**signal,'average':.13},signal)
+    assert late_signal_changed({**signal,'maximum':.40},signal)
+    assert late_precipitation_signal(current,None) is None
+    assert late_precipitation_signal(current,'2026-12-21T12:00:00+00:00') is None
+    current['periods']['Day 2']['max_in']=.10
+    assert late_precipitation_signal(current,horizon) is None
+    current['periods']['Day 2']['max_in']=0
+    current['periods']['Days 6-7'].update(average_in=.05,max_in=.10)
+    assert late_precipitation_signal(current,horizon) is None

@@ -83,6 +83,7 @@ jobs:
         run: |
           python - <<'PYCODE'
           from datetime import datetime, timedelta, timezone
+          import os
           import time
           import requests
           from rrfs_image import fetch_latest_manifest, validate_manifest
@@ -105,8 +106,10 @@ jobs:
           for attempt in range(4):
               try:
                   manifest = fetch_latest_manifest()
-                  published, _ = validate_manifest(manifest, datetime.now(timezone.utc))
+                  published, end = validate_manifest(manifest, datetime.now(timezone.utc))
                   if published == expected:
+                      with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                          print(f'forecast_end={end.isoformat()}', file=output)
                       print(f'Verified complete published RRFS cycle {published:%Y%m%d%H}')
                       break
                   error = f'Published RRFS {published:%Y%m%d%H} does not match newest NOAA cycle {expected:%Y%m%d%H}'
@@ -117,13 +120,29 @@ jobs:
           else:
               raise RuntimeError(f'{error}; RRFS image withheld; official checks continue')
           PYCODE
+      - name: Check whether precipitation is beyond the RRFS window
+        id: rrfs_window
+        if: ${{ steps.rrfs_cycle.outcome == 'success' }}
+        env:
+          RRFS_FORECAST_END: ${{ steps.rrfs_cycle.outputs.forecast_end }}
+        run: |
+          python - <<'PYCODE' >> "$GITHUB_OUTPUT"
+          import json, os
+          from groupme_notify import late_precipitation_signal
+          with open("data/latest.json") as source:
+              report = json.load(source)
+          late = late_precipitation_signal(report, os.environ.get("RRFS_FORECAST_END"))
+          print("late_only=" + str(bool(late)).lower())
+          PYCODE
       - name: Render latest RRFS map and daily table
         id: rrfs_render
-        if: ${{ steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_cycle.outcome != 'failure' }}
+        if: ${{ steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_cycle.outcome != 'failure' && steps.rrfs_window.outputs.late_only != 'true' }}
         continue-on-error: true
         run: python rrfs_image.py render
       - name: Preview notification without posting
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
+        env:
+          RRFS_FORECAST_END: ${{ steps.rrfs_cycle.outputs.forecast_end }}
         run: python groupme_notify.py --preview ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
       - name: Save validated output
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.preview) }}
@@ -140,6 +159,7 @@ jobs:
         if: ${{ ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         env:
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
+          RRFS_FORECAST_END: ${{ steps.rrfs_cycle.outputs.forecast_end }}
         run: >-
           python groupme_notify.py
           ${{ github.event_name == 'workflow_dispatch' && !inputs.automatic && '--force' || '' }}

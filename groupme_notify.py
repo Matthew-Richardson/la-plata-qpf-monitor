@@ -674,6 +674,43 @@ DRY_TRANSITION = "Returned to dry pattern; routine alerts paused"
 DRY_NOTICE = ("LPC WEATHER | Dry outlook. Morning and evening checks continue, "
               "but GroupMe stays quiet unless weather, rivers, or flood risk materially change.")
 
+def late_precipitation_signal(report, rrfs_end):
+    """Flag a meaningful WPC day 6–7 signal after a verified RRFS horizon."""
+    if not rrfs_end or snow_summary(report.get('snow',{})):
+        return None
+    try:
+        periods=report['periods']
+        late=periods['Days 6-7']
+        bounds=[datetime.fromisoformat(str(value).replace('Z','+00:00')) for value in late['valid_period']]
+        start,end=(value.replace(tzinfo=timezone.utc) if value.tzinfo is None
+                   else value.astimezone(timezone.utc) for value in bounds)
+        if not (dt(rrfs_end)<=start<end):
+            return None
+        early=[periods[key] for key in ('Day 1','Day 2','Day 3','Days 4-5')]
+        if sum(float(p['average_in']) for p in early)>=0.05 or any(float(p['max_in'])>=0.10 for p in early):
+            return None
+        average,maximum=(float(late[key]) for key in ('average_in','max_in'))
+        if average<0.10 and maximum<0.25:
+            return None
+        return dict(start=start.isoformat(),end=end.isoformat(),average=average,maximum=maximum)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+def late_signal_changed(signal, baseline):
+    if not baseline:
+        return True
+    # The WPC day 6–7 window rolls; do not re-alert just because it moved.
+    return (abs(signal['average']-baseline['average'])>=0.10-1e-9
+            or abs(signal['maximum']-baseline['maximum'])>=0.15-1e-9
+            or signal['start']>=baseline['end'] or signal['end']<=baseline['start'])
+
+def late_signal_line(signal, rrfs_end):
+    return (f"7-day heads-up: WPC shows {signal['average']:.2f} in countywide on average "
+            f"and up to {signal['maximum']:.2f} in liquid equivalent "
+            f"({stamp(signal['start'])} to {stamp(signal['end'])} Mountain Time). "
+            f"This window is after RRFS ends ({stamp(rrfs_end)}); no map/table for this check. "
+            "Rain vs. snow and exact timing are not yet specified.")
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--force",action="store_true")
@@ -700,6 +737,12 @@ def main():
     if changes or (6<=now.hour<21 and new_river_signal):
         reason=reason or "River / flood / timing change"
         new_state["last_sent_at"]=now.isoformat()
+    rrfs_end=os.getenv('RRFS_FORECAST_END')
+    late=late_precipitation_signal(report,rrfs_end)
+    late_alert=bool(late and 6<=now.hour<21 and
+                    late_signal_changed(late,state.get('late_precipitation_alert')))
+    if rrfs_end and not late:
+        new_state.pop('late_precipitation_alert',None)
     texts=[]
     if new_state.get('status')=='wet':
         new_state.pop('dry_notice_sent', None)
@@ -708,7 +751,7 @@ def main():
         snow_follow=bool(report.get('snow',{}).get('active'))
         river_follow=river_notable(operational,changes,now)
         rrfs_ready=args.rrfs_ready and mode!='dry'
-        texts=[weather_brief(report,operational,reason,changes,now,mode,rrfs_ready,
+        texts=[weather_brief(report,operational,reason,changes,now,mode,rrfs_ready or bool(late_alert),
                             snow_follow,river_follow)]
         for product in detail_order(mode,snow_follow,river_follow,operational,now,report):
             texts.append(river_brief(operational,changes,now,mode) if product=='rivers' else
@@ -730,6 +773,13 @@ def main():
         elif not reason and essentially_no_moisture(report):
             texts=[DRY_NOTICE]
             new_state['dry_notice_sent']=True
+    if late_alert:
+        line=late_signal_line(late,rrfs_end)
+        if texts:
+            texts[0]+="\n"+line
+        else:
+            texts=["LPC WEATHER | "+line]
+        new_state['late_precipitation_alert']=late
     if args.preview:
         print('\n\n--- Separate GroupMe text ---\n\n'.join(texts) or "Quiet: no update required.")
         return
@@ -742,7 +792,7 @@ def main():
                 response=requests.post("https://api.groupme.com/v3/bots/post",
                                        json={"bot_id":bot,"text":part},timeout=30)
                 response.raise_for_status()
-                print("GroupMe HTTP",response.status_code,reason or "Initial dry notice")
+                print("GroupMe HTTP",response.status_code,reason or ("7-day precipitation heads-up" if late_alert else "Initial dry notice"))
     else: print("Quiet: no update required.")
     if output:=os.getenv('GITHUB_OUTPUT'):
         with Path(output).open('a') as stream:
