@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 import requests
+from groupme_text_audit import audit_send
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
@@ -237,11 +238,11 @@ def post_text(text):
     bot = os.environ.get('GROUPME_BOT_ID')
     if not bot:
         raise RuntimeError('RRFS status message requires GitHub Actions secret GROUPME_BOT_ID')
-    response = requests.post(
+    response = audit_send('rrfs_notice', text, lambda: requests.post(
         'https://api.groupme.com/v3/bots/post',
         json={'bot_id': bot, 'text': text},
         timeout=30,
-    )
+    ))
     if not response.ok:
         raise RuntimeError(f'GroupMe RRFS status post failed (HTTP {response.status_code})')
 
@@ -264,11 +265,11 @@ def upload_image(path, token):
 
 
 def post_image(bot, text, url, label):
-    response = requests.post(
+    response = audit_send('rrfs_caption', text, lambda: requests.post(
         'https://api.groupme.com/v3/bots/post',
         json={'bot_id': bot, 'text': text, 'attachments': [{'type': 'image', 'url': url}]},
         timeout=30,
-    )
+    ))
     if not response.ok:
         raise RuntimeError(f'GroupMe {label} post failed (HTTP {response.status_code})')
 
