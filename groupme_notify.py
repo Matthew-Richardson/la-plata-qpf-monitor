@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import requests
+from groupme_text_audit import audit_send
 from operational_monitor import collect, compare, delivered_baseline, OBSERVED_ONLY_RIVERS, RIVERS, LEVELS, stamp, dt
 
 WATCHED={"Vallecito":"09352900","Los Pinos":"09352800","Lemon":"09362750","Animas":"09361500","La Plata":"09365500"}
@@ -830,8 +831,9 @@ def main():
         # GroupMe bot messages have a 1,000-character limit. Preserve whole lines.
         for text in texts:
             for part in message_parts(text):
-                response=requests.post("https://api.groupme.com/v3/bots/post",
-                                       json={"bot_id":bot,"text":part},timeout=30)
+                response=audit_send("weather_text",part,lambda: requests.post(
+                    "https://api.groupme.com/v3/bots/post",
+                    json={"bot_id":bot,"text":part},timeout=30))
                 response.raise_for_status()
                 print("GroupMe HTTP",response.status_code,reason or ("7-day precipitation heads-up" if late_alert else "Initial dry notice"))
     else: print("Quiet: no update required.")
