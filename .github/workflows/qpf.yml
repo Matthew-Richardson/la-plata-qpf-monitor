@@ -157,6 +157,7 @@ jobs:
           fi
       - name: Initialize GroupMe text audit
         id: groupme_audit
+        continue-on-error: true
         if: ${{ ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         env:
           GROUPME_TEXT_AUDIT: data/latest-groupme-text.json
