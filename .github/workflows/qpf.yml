@@ -17,6 +17,7 @@ on:
       - 'qpf_monitor.py'
       - 'nbm_monitor.py'
       - 'groupme_notify.py'
+      - 'groupme_text_audit.py'
       - 'rrfs_image.py'
       - 'scripts/render_rrfs_comparison.py'
       - 'scripts/render_rrfs_daily_table.py'
@@ -36,6 +37,8 @@ jobs:
   calculate:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      GROUPME_TEXT_AUDIT: data/latest-groupme-text.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -154,6 +157,10 @@ jobs:
             git commit -m "Refresh verified WPC county forecast"
             git push
           fi
+      - name: Initialize GroupMe text audit
+        id: groupme_audit
+        if: ${{ ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
+        run: python groupme_text_audit.py
       - name: Notify GroupMe on rainfall, river, flood or timing changes
         id: groupme_weather
         if: ${{ ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
@@ -197,6 +204,14 @@ jobs:
               git commit -m "Save RRFS image delivery state"
               git push
             fi
+          fi
+      - name: Publish exact GroupMe text audit
+        if: ${{ !cancelled() && steps.groupme_audit.outcome == 'success' }}
+        run: |
+          git add data/latest-groupme-text.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Publish GroupMe text audit"
+            git push
           fi
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
