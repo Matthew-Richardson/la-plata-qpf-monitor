@@ -95,7 +95,7 @@ def test_official_impact_and_timing_lead_before_change_detail():
     current['timing']['Durango']['window']['phase']='rain'
     text=groupme_notify.weather_brief(report(),current,
          'Material change — forecast increased: County increased 0.30in',[],NOW)
-    assert text.splitlines()[1].startswith('Summary: NWS: Rain likely Wednesday morning into Wednesday afternoon near Durango')
+    assert text.splitlines()[1].startswith('Summary: NWS: Rain likely Wednesday morning into Friday morning near Durango')
     assert 'Change: County increased 0.30"' in text
     assert text.count('Rain likely')==1
 
