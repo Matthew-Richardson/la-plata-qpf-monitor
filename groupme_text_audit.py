@@ -35,16 +35,23 @@ def audit_send(kind, text, send):
     path = audit_path()
     if path is None:
         return send()
-    record = json.loads(path.read_text(encoding="utf-8"))
-    entry = {"kind": kind, "text": text, "status": "outcome_unknown"}
-    record["messages"].append(entry)
-    write_audit(path, record)
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        entry = {"kind": kind, "text": text, "status": "outcome_unknown"}
+        record["messages"].append(entry)
+        write_audit(path, record)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        print("::warning::GroupMe audit unavailable; continuing without a receipt.")
+        return send()
     # If the request errors, its outcome may be ambiguous. Never record an
     # exception body, which could include credentials or a private URL.
     response = send()
     entry["http_status"] = response.status_code
     entry["status"] = "accepted" if 200 <= response.status_code < 300 else "not_accepted"
-    write_audit(path, record)
+    try:
+        write_audit(path, record)
+    except OSError:
+        print("::warning::GroupMe audit could not record the HTTP result.")
     return response
 
 
