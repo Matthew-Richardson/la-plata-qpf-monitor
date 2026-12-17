@@ -282,7 +282,8 @@ def test_river_brief_labels_lemon_as_observed():
     current['rivers']['fric2']={'cfs':1020,'time':NOW.isoformat(),'category':'action',
         'stage_ft':3.81,'issued':NOW.isoformat(),'at_horizon':False,'observed':True}
     text=groupme_notify.river_brief(current,[],NOW)
-    assert 'Florida above Lemon: 1,020 cfs observed' in text
+    assert 'Florida above Lemon: ACTION STAGE observed' in text
+    assert '1,020 cfs' in text
     assert 'no current NWS forecast' in text
 
 def test_failed_send_preserves_delivery_baseline(tmp_path,monkeypatch):
