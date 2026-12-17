@@ -577,3 +577,41 @@ def test_no_rise_baseline_when_first_forecast_too_far_away(monkeypatch):
         {'validTime':(NOW+timedelta(days=1)).isoformat(),'secondary':1000}]}}
     monkeypatch.setattr('operational_monitor.get',lambda u:series if u.endswith('stageflow') else {})
     assert 'baseline_cfs' not in river('drgc2',NOW)
+
+
+def test_new_warning_triggers_without_qpf_or_river_changes_and_reissue_is_quiet():
+    warning = dict(event="Flood Warning", where="Animas River near Durango",
+                   start=NOW.isoformat(), end=(NOW+timedelta(hours=4)).isoformat(),
+                   tracking=["KGJT.FL.W.0012"], zones=["COC067"], severity="Severe",
+                   source="original", impact="Flooding is possible.")
+    current={"nws":{"alerts":[warning]}}
+    changes=compare(current,{},NOW)
+    assert len(changes)==1 and changes[0].startswith("NWS warning: NWS Flood Warning")
+    assert not groupme_notify.river_notable(current,changes,NOW)
+    text=groupme_notify.weather_brief(report(),current,"River / flood / timing change",
+                                      changes,NOW,mode='dry')
+    assert text.count("NWS Flood Warning")==1
+    baseline=delivered_baseline(current,{})
+    assert delivered_baseline({"nws":{}},baseline)["nws"]==baseline["nws"]
+    reissued={"nws":{"alerts":[{**warning,"source":"fresh-id","impact":"Updated wording."}]}}
+    assert compare(reissued,baseline,NOW)==[]
+    extended={"nws":{"alerts":[{**warning,"end":(NOW+timedelta(hours=6)).isoformat()}]}}
+    assert len(compare(extended,baseline,NOW))==1
+    assert compare(current,baseline,NOW+timedelta(hours=5))==[]
+
+
+def test_river_led_summary_contains_full_detail_once():
+    current=quiet_forecast()
+    current['rivers']['drgc2']['cfs']=1300
+    change='Animas at Durango forecast increased 1,000 to 1,300 cfs'
+    river=groupme_notify.river_brief(current,[change],NOW)
+    inline=groupme_notify.river_for_weather_lead(current,[change],NOW,report(),river)
+    assert inline and inline.startswith("Animas at Durango: NWS forecast")
+    text=groupme_notify.weather_brief(report(),current,'River / flood / timing change',
+                                     [change],NOW,rrfs_ready=True,inline_river=inline)
+    assert 'Summary: '+inline in text and 'LPC RIVERS |' not in text
+    assert 'forecast rises to' not in text
+    current['nws']={'alerts':[dict(event='Flood Warning',where='Durango',
+                            start=NOW.isoformat(),end=(NOW+timedelta(hours=1)).isoformat(),
+                            impact='Avoid inundated roads.')]}
+    assert groupme_notify.river_for_weather_lead(current,[change],NOW,report(),river) is None
