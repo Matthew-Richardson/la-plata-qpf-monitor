@@ -163,6 +163,36 @@ def render(destination, state_path, now):
     return manifest
 
 
+def all_display_totals_zero(profile, cycle):
+    """Use the same cumulative named values and precision as the products."""
+    if profile["cycle"] != cycle:
+        raise ValueError("RRFS display profile does not match the rendered cycle")
+    end = profile["hours"]["84"]
+    for section, fields, precision in (
+        ("basins", ("qpf", "rain"), 2),
+        ("towns", ("qpf", "rain"), 2),
+        ("snow", ("snow",), 1),
+    ):
+        rows = end[section]
+        if not rows:
+            raise ValueError(f"RRFS display profile has no {section} totals")
+        for values in rows.values():
+            for field in fields:
+                value = values[field]
+                if not math.isfinite(value) or value < 0:
+                    raise ValueError("Invalid RRFS display total")
+    return all(
+        float(f"{row[field]:.{digits}f}") == 0
+        for section, fields, digits in (
+            ("basins", ("qpf", "rain"), 2),
+            ("towns", ("qpf", "rain"), 2),
+            ("snow", ("snow",), 1),
+        )
+        for row in end[section].values()
+        for field in fields
+    )
+
+
 def delivery_slot(now):
     local = now.astimezone(LOCAL)
     minutes = local.hour*60 + local.minute
@@ -351,7 +381,14 @@ def main():
     args = parser.parse_args()
     now = datetime.now(timezone.utc)
     if args.command == 'render':
-        render(args.directory, args.state, now)
+        manifest = render(args.directory, args.state, now)
+        if output := os.getenv("GITHUB_OUTPUT"):
+            profile = json.loads((args.directory/"current-profile.json").read_text())
+            zero = all_display_totals_zero(profile, manifest["directory"])
+            with Path(output).open("a") as stream:
+                stream.write(f"zero_totals={str(zero).lower()}\n")
+            if zero:
+                print("RRFS delivery skipped: all displayed basin/town precipitation and named snowfall totals round to zero.")
     elif args.command == 'notice-current':
         send_current_notice(args.state, now, force=args.force)
     else:
