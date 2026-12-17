@@ -1,0 +1,19 @@
+{
+  "run_url": "https://github.com/Matthew-Richardson/la-plata-qpf-monitor/actions/runs/49951280138",
+  "run_attempt": 1,
+  "commit": "7c0f35828fb0aab5e36d97917615e056d55a8b98",
+  "messages": [
+    {
+      "kind": "weather_text",
+      "text": "LPC WEATHER | Wed 12/16, 6:32 PM MST\nSummary: Los Pinos below Vallecito: observed flow fell to 239 cfs.\nWPC county-average precipitation (liquid equivalent): Days 1–3 (Wed 12/16–Sat 12/19): 0.00\" | Days 4–5 (Sat 12/19–Mon 12/21): 0.00\" | Days 6–7 (Mon 12/21–Wed 12/23): 0.15\"\nDurango NWS timing: Mon 12/21 11 PM–Tue 12/22 5 PM → Mon 12/21 5 PM–Tue 12/22 5 AM\nCurrent RRFS map/table unavailable.",
+      "status": "accepted",
+      "http_status": 202
+    },
+    {
+      "kind": "weather_text",
+      "text": "LPC RIVERS | Los Pinos below Vallecito: observed flow fell from 405 to 239 cfs as of Wed 12/16 5 PM · NWS forecast issued Wed 12/16 8 AM predates the drop.",
+      "status": "accepted",
+      "http_status": 202
+    }
+  ]
+}
