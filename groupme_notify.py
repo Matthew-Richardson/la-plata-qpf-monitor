@@ -802,9 +802,11 @@ def main():
         snow_follow=bool(report.get('snow',{}).get('active'))
         river_follow=river_notable(operational,changes,now)
         rrfs_ready=args.rrfs_ready and mode!='dry'
+        rrfs_skip=late_rrfs_skip_line(rrfs_end) if late and not late_alert else None
+        if not late and os.getenv("RRFS_ZERO_TOTALS")=="true":
+            rrfs_skip="No RRFS map or table: displayed precipitation and snowfall totals round to zero."
         texts=[weather_brief(report,operational,reason,changes,now,mode,rrfs_ready or bool(late_alert),
-                            snow_follow,river_follow,late if late_alert else None,
-                            late_rrfs_skip_line(rrfs_end) if late and not late_alert else None)]
+                            snow_follow,river_follow,late if late_alert else None,rrfs_skip)]
         for product in detail_order(mode,snow_follow,river_follow,operational,now,report):
             texts.append(river_brief(operational,changes,now,mode) if product=='rivers' else
                          snow_brief(report,reason,now,rrfs_ready,args.rrfs_directory,args.rrfs_state))
