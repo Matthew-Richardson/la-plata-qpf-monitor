@@ -47,8 +47,10 @@ def case(w,snow,t,r,alert,map_state,seed=None):
  skip={'zero':'No RRFS map or table: displayed precipitation and snowfall totals round to zero.','beyond':'No RRFS map or table: forecast window is beyond RRFS.'}.get(map_state)
  reason='Synthetic comparison'
  mode=g.brief_mode(report,ops,reason,changes,now)
- out=g.weather_brief(report,ops,reason,changes,now,mode,rrfs_ready=rrfs,rrfs_skip=skip)
  rv=g.river_brief(ops,changes,now,mode) if g.river_notable(ops,changes,now) else ''
+ inline=g.river_for_weather_lead(ops,changes,now,report,rv)
+ out=g.weather_brief(report,ops,reason,changes,now,mode,rrfs_ready=rrfs,rrfs_skip=skip,inline_river=inline)
+ if inline: rv=''
  data=g.decide(report,{},now=now)[1]
  future=g.decide(report,data,now=now)[0]
  new_signal=g.river_notable(ops,[],now) and not g.river_notable(old,[],now)
