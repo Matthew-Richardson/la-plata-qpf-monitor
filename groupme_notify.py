@@ -748,9 +748,11 @@ def river_brief(operational,changes,now,mode='routine'):
         related=[c for c in changes if c.startswith((name+' ',name+':'))]
         if not v or not (related or river_signal(v)): continue
         if (drop:=v.get('post_forecast_drop')) and not river_stage_signal(v):
-            lines.append(f'{name}: observed flow fell from {drop["from_cfs"]:,} to '
-                         f'{drop["to_cfs"]:,} cfs as of {stamp(drop["time"])} · '
-                         f'NWS forecast issued {stamp(v["issued"])} predates the drop.')
+            line=(f'{name}: observed flow fell from {drop["from_cfs"]:,} to '
+                  f'{drop["to_cfs"]:,} cfs as of {stamp(drop["time"])}')
+            if gauge not in {'lpvc2','frvc2'}:
+                line+=f' · NWS forecast issued {stamp(v["issued"])} predates the drop'
+            lines.append(line+'.')
             matched.update(related)
             continue
         info=river_line(name,v,related)
