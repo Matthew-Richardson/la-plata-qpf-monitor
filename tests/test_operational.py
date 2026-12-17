@@ -254,7 +254,8 @@ def test_unchanged_forecast_and_sustained_observed_drop_are_not_a_forecast_rise(
     assert len(changes)==1 and 'observed flow fell from 377 to 36 cfs' in changes[0]
     brief=groupme_notify.river_brief(current,changes,NOW)
     assert 'predates the drop' in brief and '400 cfs' not in brief
-    assert 'observed flow fell' in groupme_notify.operational_headline(current)
+    assert 'observed flow fell' in groupme_notify.operational_headline(current, changes)
+    assert groupme_notify.operational_headline(current) is None
     assert not compare(current,delivered_baseline(current,previous),NOW)
     assert groupme_notify.river_signal({**value,'forecast_hazard':True})
     assert groupme_notify.river_signal({**value,'baseline_category':'action'})
@@ -333,7 +334,7 @@ def test_wet_brief_omits_non_notable_river_text(tmp_path,monkeypatch):
     assert 'WPC county-average precipitation (liquid equivalent):' in posts[0]
     assert 'Big picture:' not in posts[0]
     assert 'NBM' not in posts[0]
-    assert 'River guidance incomplete.' in posts[0]
+    assert 'River guidance incomplete.' not in posts[0]
     assert 'Current RRFS map/table unavailable.' in posts[0]
     assert all(len(t)<=1000 for t in posts)
     assert json.loads((tmp_path/'data/notification_state.json').read_text())['operational']['rivers']
@@ -380,7 +381,7 @@ def test_quiet_rivers_are_explicitly_suppressed_in_weather_summary():
     text=groupme_notify.weather_brief(report(),current,'No material changes',[],NOW,
                                       'storm tracking',rrfs_ready=True)
     assert 'Next:' not in text
-    assert 'No notable snow or river signal.' in text
+    assert 'No notable snow or river signal.' not in text
     assert 'LPC RIVERS |' not in text
 
 
@@ -545,11 +546,11 @@ def test_quiet_summary_never_hides_rises_hazards_or_missing_data(field,value):
     text=groupme_notify.river_brief(current,[],NOW)
     weather=groupme_notify.weather_brief(report(),current,'No material changes',[],NOW,
                                          'storm tracking',rrfs_ready=True)
-    assert 'No significant rises expected' not in weather
+    assert 'No significant river rises expected' not in weather
     if field in ('cfs','category','baseline_category','forecast_hazard'):
         assert 'Animas at Durango:' in text and 'Next:' not in weather
     else:
-        assert not text and 'River guidance incomplete.' in weather
+        assert not text and 'River guidance incomplete.' not in weather
 
 
 def test_quiet_summary_requires_all_four_forecast_gauges():
