@@ -648,3 +648,59 @@ def test_weather_omits_odds_when_snow_detail_follows():
 def test_pre_dawn_window_uses_one_morning_label():
     current=timing_data(start='2026-10-21T09:00:00Z',end='2026-10-21T17:00:00Z')
     assert 'before dawn through Wednesday morning' in groupme_notify.timing_line(current,NOW)
+
+
+@pytest.mark.parametrize("gauge", ("drgc2", "lpvc2", "frvc2", "lphc2", "lpac2"))
+@pytest.mark.parametrize("scenario", (
+    "steady", "forecast rise", "forecast drop", "new flood", "observed flood",
+    "new observed drop", "previous observed drop", "stale", "missing", "peak shift",
+))
+def test_river_text_reports_changed_flow_stage_and_timing_once(gauge, scenario):
+    from operational_monitor import RIVERS
+
+    def at(hours):
+        return (NOW + timedelta(hours=hours)).isoformat()
+
+    name = RIVERS[gauge]
+    prior = dict(cfs=405, time=at(3), category="below action", stage_ft=3.8,
+                 issued=at(-10), at_horizon=False, observed=False, forecast_hazard=False,
+                 baseline_cfs=405, baseline_time=at(-1), baseline_category="below action")
+    row = dict(prior)
+    if scenario == "forecast rise":
+        row["cfs"] = 530
+    if scenario == "forecast drop":
+        row["cfs"] = 280
+    if scenario in ("new flood", "observed flood"):
+        row.update(cfs=1200, category="minor", stage_ft=6.2)
+        if scenario == "observed flood":
+            row.update(observed=True, time=at(-1))
+    if scenario in ("new observed drop", "previous observed drop"):
+        row.update(baseline_cfs=236, post_forecast_drop=dict(
+            from_cfs=405, to_cfs=236, start=at(-20), time=at(-1)))
+        if scenario == "previous observed drop":
+            prior["post_forecast_drop"] = row["post_forecast_drop"]
+    if scenario == "stale":
+        row["issued"] = at(-40)
+    if scenario == "peak shift":
+        prior["cfs"] = row["cfs"] = 650
+        prior["baseline_cfs"] = row["baseline_cfs"] = 630
+        row["time"] = at(12)
+
+    current = {"rivers": {} if scenario == "missing" else {gauge: row}}
+    changes = compare(current, {"rivers": {gauge: prior}}, NOW)
+    text = groupme_notify.river_brief(current, changes, NOW)
+    if scenario in ("steady", "previous observed drop", "stale", "missing"):
+        assert not text
+        return
+    assert text.count(name) == 1
+    if scenario in ("forecast rise", "forecast drop"):
+        assert f"405 → {row['cfs']} cfs" in text and "NWS forecast" in text
+        assert text.count(f"{row['cfs']} cfs") == 1
+    if scenario in ("new flood", "observed flood"):
+        assert text.count("MINOR FLOOD STAGE") == 1 and "1,200 cfs" in text
+    if scenario == "observed flood":
+        assert "observed" in text and "no current NWS forecast" in text
+    if scenario == "new observed drop":
+        assert "observed flow fell" in text and "predates the drop" in text
+    if scenario == "peak shift":
+        assert "peak previously" in text
