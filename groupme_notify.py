@@ -254,13 +254,13 @@ def active_outlook(operational,now):
           if dt(row['end'])>now and row.get('level',0)>0]
     return max(rows,key=lambda row:(row['level'],-dt(row['start']).timestamp())) if rows else None
 
-def local_daypart(value):
+def local_daypart(value, onset=False):
     value=value.astimezone(ZoneInfo("America/Denver"))
     day=value.strftime("%A")
     hour=value.hour
     if hour<6: return f"early {day} morning"
     if hour<12: return f"{day} morning"
-    if hour<18: return f"{day} afternoon"
+    if hour<(17 if onset else 18): return f"{day} afternoon"
     if hour<21: return f"{day} evening"
     return f"late {day} night"
 
@@ -290,7 +290,7 @@ def timing_line(operational,now,changes=(),changed_only=False):
         phase=row.get('phase')
         if phase not in ('snow','rain','rain or snow','wintry mix possible'):
             phase='precipitation'
-        start_label=local_daypart(dt(row['start']))
+        start_label=local_daypart(dt(row['start']),onset=True)
         end_label=local_daypart(dt(row['end']))
         groups.setdefault((phase,start_label),{}).setdefault((end_label,row.get('open_end',False)),[]).append(town)
         included.append(town)
