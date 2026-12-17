@@ -281,7 +281,13 @@ def local_alerts(boundary,now):
             return ' '.join(match.group(1).split()) if match else ''
         where=section("WHERE").rstrip(".")
         impact=re.split(r'(?<=[.!?])\s+',section("IMPACTS?"))[0]
+        tracking = []
+        for value in (p.get("parameters") or {}).get("VTEC", []):
+            match = re.search(r"/[A-Z]\.[A-Z]{3}\.([A-Z]{4}\.[A-Z]{2}\.[A-Z]\.[0-9]{4})\.", value)
+            if match: tracking.append(match.group(1))
         result.append(dict(event=event,where=where if 0<len(where)<=90 else "parts of La Plata County",
+                           tracking=sorted(set(tracking)), zones=sorted(codes.get("UGC", [])),
+                           severity=p.get("severity"),
                            impact=impact if len(impact)<=125 else "",start=p.get("onset") or p["effective"],
                            end=end,issued=p["sent"],source=item.get("id")))
     return result
@@ -345,9 +351,44 @@ def collect(now=None):
                 result["errors"].append(f"{source}/{key}: {exc}")
     return result
 
+def warning_changes(current, previous, now):
+    """Detect new warnings and meaningful updates, not routine NWS reissuances."""
+    prior = previous.get("nws", {}).get("alerts", [])
+    def norm(text):
+        return " ".join(re.findall(r"\w+", (text or "").lower()))
+    changes = []
+    for alert in current.get("nws", {}).get("alerts", []):
+        if not alert["event"].lower().endswith("warning") or dt(alert["end"]) <= now:
+            continue
+        tracking = set(alert.get("tracking", []))
+        same_event = [
+            old for old in prior if old["event"] == alert["event"]
+            and dt(old["start"]) < dt(alert["end"]) and dt(alert["start"]) < dt(old["end"])
+        ]
+        tracked = [old for old in same_event if tracking.intersection(old.get("tracking", []))]
+        matching = tracked or [old for old in same_event
+                               if not tracking or not old.get("tracking")]
+        def same_footprint(old):
+            return (norm(alert["where"]) == norm(old["where"])
+                    and set(alert.get("zones", [])) == set(old.get("zones", [])))
+        unchanged = any(
+            same_footprint(old)
+            and old.get("severity") == alert.get("severity")
+            and abs((dt(old["end"])-dt(alert["end"])).total_seconds()) < 3600
+            and (max(dt(old["start"]),dt(alert["start"])) <= now
+                 or abs((dt(old["start"])-dt(alert["start"])).total_seconds()) < 3600)
+            for old in matching
+        )
+        if not unchanged:
+            when = (f'from {stamp(alert["start"])} ' if dt(alert["start"]) > now else "")
+            changes.append(f'NWS warning: NWS {alert["event"]} for {alert["where"]} '
+                           f'{when}through {stamp(alert["end"])}.')
+    return list(dict.fromkeys(changes))
+
+
 def compare(current, previous, now):
     """Material changes relative to last delivered values, never last poll."""
-    changes = []
+    changes = warning_changes(current, previous, now)
     for gauge, value in current.get("rivers", {}).items():
         if value.get("observed"):
             continue
@@ -420,6 +461,10 @@ def compare(current, previous, now):
 def delivered_baseline(current, previous):
     baseline = {source: {**previous.get(source, {}), **current.get(source, {})}
                 for source in ("rivers", "outlooks", "timing", "reservoirs")}
+    # Keep the last delivered warnings when the alert request fails.
+    baseline["nws"] = {**previous.get("nws", {})}
+    if "alerts" in current.get("nws", {}):
+        baseline["nws"]["alerts"] = current["nws"]["alerts"]
     # An observation is useful now but must not replace a forecast comparison
     # baseline merely because the forecast feed dropped out.
     for gauge, old in previous.get("rivers", {}).items():
