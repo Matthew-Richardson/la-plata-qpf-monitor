@@ -144,7 +144,8 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
         env:
           RRFS_FORECAST_END: ${{ steps.rrfs_cycle.outputs.forecast_end }}
-        run: python groupme_notify.py --preview ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
+          RRFS_ZERO_TOTALS: ${{ steps.rrfs_render.outputs.zero_totals }}
+        run: python groupme_notify.py --preview ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_render.outputs.zero_totals == 'false' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
       - name: Save validated output
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.preview) }}
         run: |
@@ -169,10 +170,11 @@ jobs:
           GROUPME_TEXT_AUDIT: data/latest-groupme-text.json
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
           RRFS_FORECAST_END: ${{ steps.rrfs_cycle.outputs.forecast_end }}
+          RRFS_ZERO_TOTALS: ${{ steps.rrfs_render.outputs.zero_totals }}
         run: >-
           python groupme_notify.py
           ${{ github.event_name == 'workflow_dispatch' && !inputs.automatic && '--force' || '' }}
-          ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
+          ${{ steps.rrfs_render.outcome == 'success' && steps.rrfs_render.outputs.zero_totals == 'false' && steps.rrfs_auth.outcome == 'success' && '--rrfs-ready' || '' }}
       - name: Persist notification status after successful delivery
         if: ${{ ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         run: |
@@ -183,7 +185,7 @@ jobs:
           fi
       - name: Send RRFS map and daily table to the QPF GroupMe
         id: rrfs_send
-        if: ${{ !cancelled() && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'success' && ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
+        if: ${{ !cancelled() && steps.moisture.outputs.essentially_dry != 'true' && steps.rrfs_render.outcome == 'success' && steps.rrfs_render.outputs.zero_totals == 'false' && ((github.event_name == 'push' && github.event.head_commit.message == 'Trigger scheduled QPF check') || (github.event_name == 'workflow_dispatch' && !inputs.preview)) }}
         env:
           GROUPME_TEXT_AUDIT: data/latest-groupme-text.json
           GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
