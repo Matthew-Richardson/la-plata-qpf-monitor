@@ -556,7 +556,7 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     lines=[header]
     topic,lead=hazard_lead(operational,now,report)
     pattern=(operational.get('nws',{}).get('discussion') or {}).get('text')
-    if mode=='dry' and not lead:
+    if mode=='dry' and not lead and not changed_timing:
         end=short_range(period).split('–')[-1]
         lines.append(f'Summary: Essentially dry through {end}. WPC 7-day county-average precipitation: '
                      f'{period["average_in"]:.2f}" liquid equivalent.')
@@ -569,7 +569,7 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
             if timing: summary+=' '+timing
         lines.append('Summary: '+summary)
         timing_shown=bool(timing and timing in summary)
-        if timing and (not lead or changed_timing) and not timing_shown and mode!='dry':
+        if timing and (not lead or changed_timing) and not timing_shown and (mode!='dry' or changed_timing):
             lines.append(timing)
             timing_shown=True
         if mode!='dry' and not late: lines.append(qpf)
