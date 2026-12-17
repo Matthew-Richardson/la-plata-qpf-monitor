@@ -1,6 +1,7 @@
 from datetime import datetime
 
-from groupme_notify import late_signal_line, timing_line
+import groupme_notify
+from groupme_notify import late_rrfs_skip_line, late_signal_line, timing_line
 
 
 def test_snow_windows_group_towns_by_end_without_first_town_change_note():
@@ -29,3 +30,33 @@ def test_extended_outlook_distinguishes_wpc_period_and_rrfs_horizon():
     assert "0.50 in liquid equivalent" in text
     assert "WPC outlook period" in text
     assert "model run ends Saturday morning" in text
+
+
+def test_river_led_post_groups_shifted_towns_and_explains_verified_skip(monkeypatch):
+    now = datetime.fromisoformat("2026-12-16T18:32:42-07:00")
+    timing = {
+        town: {"window": dict(start="2026-12-21T17:00:00-07:00",
+                              end=f"2026-12-22T{hour:02d}:00:00-07:00",
+                              phase="snow", open_end=False)}
+        for town, hour in {"Durango": 5, "Bayfield": 11, "Ignacio": 5}.items()
+    }
+    changes = [f"{town} NWS timing: prior window → current window" for town in timing]
+    periods = {
+        label: dict(average_in=0.148 if label == "Days 6-7" else 0,
+                    valid_period=["2026-12-16T12:00:00Z", "2026-12-23T12:00:00Z"])
+        for label in ("Day 1", "Day 2", "Day 3", "Days 4-5", "Days 6-7", "Days 1-7")
+    }
+    monkeypatch.setattr(groupme_notify, "hazard_lead", lambda *args: (
+        "rivers", "Los Pinos below Vallecito: observed flow fell to 239 cfs."
+    ))
+    text = groupme_notify.weather_brief(
+        {"periods": periods}, {"timing": timing},
+        "River / flood / timing change", changes, now, mode="storm tracking",
+        river_follow=True, rrfs_skip=late_rrfs_skip_line("2026-12-20T06:00:00Z"),
+    )
+    assert "Summary: Los Pinos below Vallecito" in text
+    assert ("NWS now shows: Snow likely Monday evening, with the higher-chance window into "
+            "early Tuesday morning near Durango and Ignacio and Tuesday morning near Bayfield.") in text
+    assert "NWS timing:" not in text
+    assert "Current RRFS map/table unavailable" not in text
+    assert "verified model run ends late Saturday night, before the WPC outlook period" in text
