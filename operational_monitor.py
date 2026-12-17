@@ -381,8 +381,13 @@ def warning_changes(current, previous, now):
         )
         if not unchanged:
             when = (f'from {stamp(alert["start"])} ' if dt(alert["start"]) > now else "")
+            note=""
+            if matching:
+                old=max(matching,key=lambda item:dt(item["end"]))
+                if dt(alert["end"])-dt(old["end"]) >= timedelta(hours=1):
+                    note=f' (extended from {stamp(old["end"])})'
             changes.append(f'NWS warning: NWS {alert["event"]} for {alert["where"]} '
-                           f'{when}through {stamp(alert["end"])}.')
+                           f'{when}through {stamp(alert["end"])}{note}.')
     return list(dict.fromkeys(changes))
 
 
