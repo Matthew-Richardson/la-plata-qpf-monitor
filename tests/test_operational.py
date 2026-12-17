@@ -112,8 +112,11 @@ def test_snow_headline_uses_official_terrain_and_validity_not_trend():
         {'threshold_in':8,'minimum_probability_pct':70},
         {'threshold_in':12,'minimum_probability_pct':40}]}}}
     text=groupme_notify.weather_brief(r,{},'Snow guidance mixed',[],NOW)
-    assert 'Summary: WPC: 70%+ chance of 8"+ snow in the high country (Mon 10/19 12 PM–Tue 10/20 12 PM).' in text
+    assert 'Summary: WPC: Accumulating snow possible in the high country (Mon 10/19 12 PM–Tue 10/20 12 PM).' in text
+    assert '70%' not in text and '8"+ snow' not in text
     assert 'mixed' not in text
+    detail=groupme_notify.snow_brief(r,'Snow guidance mixed',NOW)
+    assert 'High country:' in detail and '70' in detail and '8+' in detail
 
 def test_dry_river_stage_alert_leads_over_dry_label():
     r=report(.05)
