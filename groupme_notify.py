@@ -300,7 +300,10 @@ def timing_line(operational,now,changes=(),changed_only=False):
         headline='Wintry mix possible' if phase=='wintry mix possible' else f'{phase.capitalize()} likely'
         if len(ends)==1:
             (until,open_end),towns=next(iter(ends.items()))
-            when=starts if starts==until and not open_end else f'{starts} into {until}'
+            if starts.startswith('early ') and starts.removeprefix('early ')==until:
+                when=f'before dawn through {until}'
+            else:
+                when=starts if starts==until and not open_end else f'{starts} into {until}'
             lines.append(f"{headline} {when}{' or later' if open_end else ''} near {place_list(towns)}.")
         else:
             details=" and ".join(f"{until}{' or later' if open_end else ''} near {place_list(towns)}"
@@ -551,6 +554,33 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     lines=[header]
     topic,lead=hazard_lead(operational,now,report,changes)
     pattern=(operational.get('nws',{}).get('discussion') or {}).get('text')
+    warning_notes=[c.removeprefix('NWS warning: ') for c in changes if c.startswith('NWS warning: ')]
+    used_warning=None
+    for warning in warning_notes:
+        base=warning.split(' (extended from ',1)[0].rstrip('.')+'.'
+        if lead and lead.startswith(base):
+            lead=warning+lead[len(base):]
+            used_warning=warning
+            break
+    snow_odds_lead=bool(snow_follow and lead and re.match(r'^WPC: .*? chance of .*? snow in ',lead))
+    if snow_odds_lead:
+        lead=re.sub(r'^WPC: .*? chance of .*? snow in ', 'WPC: Accumulating snow possible in ',lead,count=1)
+    risk_lines=[]
+    for change in risk_changes:
+        label,sep,window=change.removeprefix('WPC risk in part of LPC: ').partition(' | ')
+        revised=re.fullmatch(r'(increased|decreased) (.+) to (.+)',label)
+        if revised and sep:
+            action='raised' if revised[1]=='increased' else 'lowered'
+            line=f'WPC {action} excessive-rain risk from {revised[2]} to {revised[3]} in part of LPC ({window}).'
+        elif sep and label.endswith(' (new monitored period)'):
+            level=label.removesuffix(' (new monitored period)')
+            line=f'WPC: {level} excessive-rain risk in part of LPC: {window}.'
+        else:
+            line=change
+        if risk and sep and risk.endswith(': '+window) and lead=='WPC: '+risk+'.':
+            lead=line
+        else:
+            risk_lines.append(line)
     if mode=='dry' and not lead and not changed_timing:
         end=short_range(period).split('–')[-1]
         lines.append(f'Summary: Essentially dry through {end}. WPC 7-day county-average precipitation: '
@@ -564,7 +594,7 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
             if timing: summary+=' '+timing
         lines.append('Summary: '+summary)
         timing_shown=bool(timing and timing in summary)
-        if timing and (not lead or changed_timing) and not timing_shown and (mode!='dry' or changed_timing):
+        if timing and (not lead or changed_timing or snow_odds_lead) and not timing_shown and (mode!='dry' or changed_timing):
             lines.append(timing)
             timing_shown=True
         if mode!='dry' and not late: lines.append(qpf)
@@ -574,13 +604,11 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
         if timing_shown and changed_timing:
             timing_changes=[change for change in timing_changes if change.endswith('window removed')]
         if timing_changes: lines.append(timing_changes[0])
-    for change in changes:
-        if change.startswith('NWS warning:'):
-            warning=change.removeprefix('NWS warning: ')
-            if warning not in (lead or ''):
-                lines.append(warning)
-    if risk_changes: lines.append(risk_changes[0])
-    elif risk and lead!='WPC: '+risk+'.': lines.append(risk)
+    for warning in warning_notes:
+        if warning!=used_warning and warning not in (lead or ''):
+            lines.append(warning)
+    if risk_lines: lines.extend(risk_lines)
+    elif not risk_changes and risk and lead!='WPC: '+risk+'.': lines.append(risk)
     closing=product_line(snow_follow,river_follow,rrfs_ready or bool(rrfs_skip),operational,now,mode,report)
     if closing: lines.append(closing)
     if rrfs_skip: lines.append(rrfs_skip)
