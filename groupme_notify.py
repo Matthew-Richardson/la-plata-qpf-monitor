@@ -649,17 +649,36 @@ def no_significant_rises(operational, now):
                    or v.get('baseline_category') in ('action','minor','moderate','major')
                    or v.get('forecast_hazard',False) for v in rivers.values())
 
-def river_line(name,v):
+def river_line(name,v,changes=()):
+    """Write one line with one location, one current flow, and one valid time."""
     labels={'action':'ACTION STAGE','minor':'MINOR FLOOD STAGE','moderate':'MODERATE FLOOD STAGE',
             'major':'MAJOR FLOOD STAGE','below action':'below action stage'}
     category=v['category']
-    stage=f" / {v['stage_ft']:.2f} ft" if v.get('stage_ft') is not None else ''
-    suffix=' — '+labels[category] if category in labels else ''
-    time=dt(v['time']).astimezone(ZoneInfo('America/Denver')).strftime('%a %-m/%-d, %-I:%M %p')
+    label=labels.get(category)
+    flow=f'{v["cfs"]:,} cfs'
+    stage=f'{v["stage_ft"]:.2f} ft' if v.get('stage_ft') is not None else ''
+    clock=dt(v['time']).astimezone(ZoneInfo('America/Denver')).strftime('%a %-m/%-d, %-I:%M %p')
+    timing=('max through ' if v.get('at_horizon') else 'around ')+clock
+    readings=' / '.join(x for x in (stage,flow) if x)
+    transition=next((re.fullmatch(r'([^→]+)→([^→]+)',c.removeprefix(name+': '))
+                     for c in changes if c.startswith(name+': ') and '→' in c),None)
+    delta=next((m for c in changes if (m:=re.fullmatch(
+        re.escape(name)+r' forecast (increased|decreased) ([0-9,]+) to ([0-9,]+) cfs',c))
+        and m[3]==f'{v["cfs"]:,}'),None)
     if v.get('observed'):
-        return f"{name}: {v['cfs']:,} cfs observed {time}{stage}{suffix}; no current NWS forecast"
-    label='max through ' if v['at_horizon'] else ''
-    return f"{name}: {v['cfs']:,} cfs{stage} {label}{time}{suffix}"
+        if category in STAGE_ALERTS:
+            return f'{name}: {label} observed {clock} ({readings}); no current NWS forecast'
+        return f'{name}: {flow} observed {clock}'+(f' / {stage}' if stage else '')+(f' — {label}' if label else '')+'; no current NWS forecast'
+    if category in STAGE_ALERTS:
+        prior=(f' · previously {labels.get(transition[1],transition[1]).lower()}'
+               if transition and transition[1] in STAGE_ALERTS else '')
+        return f'{name}: NWS forecast'+(' now reaches ' if transition else ': ')+f'{label} {timing} ({readings})'+prior
+    suffix=f' — {label}' if label else ''
+    if transition and transition[1] in STAGE_ALERTS:
+        suffix+=f' · previously {labels[transition[1]].lower()}'
+    if delta:
+        return f'{name}: NWS forecast {delta[1]} {delta[2]} → {delta[3]} cfs ({timing})'+suffix
+    return f'{name}: NWS forecast {flow}'+(f' / {stage}' if stage else '')+f' {timing}'+suffix
 
 def reservoir_line(value):
     return (f"{value['name']}: {value['storage_af']:,} AF ({value['percent_full']}%); "
@@ -734,14 +753,22 @@ def river_brief(operational,changes,now,mode='routine'):
                          f'NWS forecast issued {stamp(v["issued"])} predates the drop.')
             matched.update(related)
             continue
-        info=river_line(name,v)
+        info=river_line(name,v,related)
         if not v.get('observed'):
-            info=info.replace(name+': ',name+': NWS forecast ',1)
             if v.get('baseline_category') in STAGE_ALERTS:
-                info+=f' · observed {v["baseline_category"]} stage as of {stamp(v["baseline_time"])}'
+                observed_label={'action':'action stage','minor':'minor flood stage',
+                                'moderate':'moderate flood stage','major':'major flood stage'}
+                info+=f' · observed {observed_label[v["baseline_category"]]} as of {stamp(v["baseline_time"])}'
             elif not related and river_signal(v) and v.get('baseline_cfs') is not None:
                 info+=f' · baseline {v["baseline_cfs"]:,} cfs'
-        lines.append(' · '.join([info,*related]))
+        # Keep timing changes, but the line already communicates the current
+        # stage or flow change. Don't repeat the gauge name or current peak.
+        for change in related:
+            prefix=name+' peak timing: '
+            if change.startswith(prefix):
+                previous=change.removeprefix(prefix).split('→',1)[0]
+                info+=f' · peak previously {previous}'
+        lines.append(info)
         matched.update(related)
     for key,value in operational.get('reservoirs',{}).items():
         related=[c for c in changes if c.startswith((value['name']+' storage ',value['name']+' release '))]
