@@ -269,16 +269,23 @@ def place_list(names):
     return names[0] if len(names)==1 else ", ".join(names[:-1])+" and "+names[-1]
 
 
-def timing_line(operational,now,changes=()):
+def has_current_timing_change(town,changes):
+    return any(change.startswith(f"{town} NWS timing:") or
+               (change.startswith(f"{town}: NWS likely precipitation ")
+                and not change.endswith("window removed")) for change in changes)
+
+
+def timing_line(operational,now,changes=(),changed_only=False):
     windows=sorted(((town,value['window']) for town,value in operational.get('timing',{}).items()
-                    if value.get('window') and dt(value['window']['end'])>now),
+                    if value.get('window') and dt(value['window']['end'])>now
+                    and (not changed_only or has_current_timing_change(town,changes))),
                    key=lambda item:dt(item[1]['start']))
     if not windows: return None
     end=dt(windows[0][1]['end'])
     groups={}
     included=[]
     for town,row in windows:
-        if dt(row['start'])>end: break
+        if not changed_only and dt(row['start'])>end: break
         end=max(end,dt(row['end']))
         phase=row.get('phase')
         if phase not in ('snow','rain','rain or snow','wintry mix possible'):
@@ -287,10 +294,7 @@ def timing_line(operational,now,changes=()):
         end_label=local_daypart(dt(row['end']))
         groups.setdefault((phase,start_label),{}).setdefault((end_label,row.get('open_end',False)),[]).append(town)
         included.append(town)
-    added={town for town in included if any(
-        change==f"{town}: NWS likely precipitation window added" or
-        change.startswith(f"{town}: NWS likely precipitation ") and not change.endswith("window removed")
-        for change in changes)}
+    updated={town for town in included if has_current_timing_change(town,changes)}
     lines=[]
     for (phase,starts),ends in groups.items():
         headline='Wintry mix possible' if phase=='wintry mix possible' else f'{phase.capitalize()} likely'
@@ -303,7 +307,7 @@ def timing_line(operational,now,changes=()):
                                  for (until,open_end),towns in sorted(ends.items(),key=lambda pair:
                                      min(dt(row['end']) for town,row in windows if town in pair[1])))
             lines.append(f"{headline} {starts}, with the higher-chance window into {details}.")
-    lead="NWS now shows: " if added and added==set(included) else "NWS: "
+    lead="NWS now shows: " if updated and updated==set(included) else "NWS: "
     return lead+" ".join(lines)
 
 
@@ -529,7 +533,7 @@ def distinct_discussion_context(lead,pattern):
     return not (lead and re.search(alert,lead,re.I) and re.search(alert,pattern,re.I))
 
 def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=False,
-                  snow_follow=None,river_follow=None,late=None):
+                  snow_follow=None,river_follow=None,late=None,rrfs_skip=None):
     mode=mode or brief_mode(report,operational,reason,changes,now)
     periods=report['periods']
     period=periods['Days 1-7']
@@ -544,7 +548,8 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     outlook=active_outlook(operational,now)
     risk=(f"{LEVELS[outlook['level']]} excessive-rain risk in part of LPC: "
           f"{stamp(outlook['start'])}–{stamp(outlook['end'])}" if outlook else None)
-    timing=timing_line(operational,now,changes)
+    changed_timing=timing_line(operational,now,changes,changed_only=True)
+    timing=changed_timing or timing_line(operational,now,changes)
     risk_changes=[change for change in changes if change.startswith('WPC risk')]
     snow_follow=report.get('snow',{}).get('active',False) if snow_follow is None else snow_follow
     river_follow=river_notable(operational,changes,now) if river_follow is None else river_follow
@@ -564,22 +569,22 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
             if timing: summary+=' '+timing
         lines.append('Summary: '+summary)
         timing_shown=bool(timing and timing in summary)
-        if timing and not lead and not timing_shown and mode!='dry':
+        if timing and (not lead or changed_timing) and not timing_shown and mode!='dry':
             lines.append(timing)
             timing_shown=True
         if mode!='dry' and not late: lines.append(qpf)
         if detail:=change_line(reason): lines.append(detail+'.')
         timing_changes=[change for change in changes if weather_change(change) and not change.startswith('WPC risk')]
-        if timing_shown:
-            timing_changes=[change for change in timing_changes
-                            if ': NWS likely precipitation ' not in change or change.endswith('window removed')]
+        if timing_shown and changed_timing:
+            timing_changes=[change for change in timing_changes if change.endswith('window removed')]
         if timing_changes: lines.append(timing_changes[0])
     if risk_changes: lines.append(risk_changes[0])
     elif risk and lead!='WPC: '+risk+'.': lines.append(risk)
-    closing=product_line(snow_follow,river_follow,rrfs_ready,operational,now,mode,report)
+    closing=product_line(snow_follow,river_follow,rrfs_ready or bool(rrfs_skip),operational,now,mode,report)
     if late and not snow_follow and not river_follow and closing=='No notable snow or river signal.':
         closing='No notable river changes.'
     if closing: lines.append(closing)
+    if rrfs_skip: lines.append(rrfs_skip)
     return '\n'.join(lines)
 
 def no_significant_rises(operational, now):
@@ -746,12 +751,16 @@ def late_signal_changed(signal, baseline):
             or abs(signal['maximum']-baseline['maximum'])>=0.15-1e-9
             or signal['start']>=baseline['end'] or signal['end']<=baseline['start'])
 
+def late_rrfs_skip_line(rrfs_end):
+    return (f"No RRFS map or table: the verified model run ends {local_daypart(dt(rrfs_end))}, "
+            "before the WPC outlook period.")
+
+
 def late_signal_line(signal, rrfs_end):
     return (f"7-day heads-up: WPC shows {signal['average']:.2f} in countywide on average "
             f"and up to {signal['maximum']:.2f} in liquid equivalent "
             f"({short_range({'valid_period': [signal['start'], signal['end']]})}, WPC outlook period). "
-            f"No RRFS map or table: the model run ends {local_daypart(dt(rrfs_end))}, "
-            "before this outlook period.")
+            f"{late_rrfs_skip_line(rrfs_end)}")
 
 def main():
     parser=argparse.ArgumentParser()
@@ -794,7 +803,8 @@ def main():
         river_follow=river_notable(operational,changes,now)
         rrfs_ready=args.rrfs_ready and mode!='dry'
         texts=[weather_brief(report,operational,reason,changes,now,mode,rrfs_ready or bool(late_alert),
-                            snow_follow,river_follow,late if late_alert else None)]
+                            snow_follow,river_follow,late if late_alert else None,
+                            late_rrfs_skip_line(rrfs_end) if late and not late_alert else None)]
         for product in detail_order(mode,snow_follow,river_follow,operational,now,report):
             texts.append(river_brief(operational,changes,now,mode) if product=='rivers' else
                          snow_brief(report,reason,now,rrfs_ready,args.rrfs_directory,args.rrfs_state))
