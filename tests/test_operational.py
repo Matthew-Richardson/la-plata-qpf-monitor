@@ -596,7 +596,11 @@ def test_new_warning_triggers_without_qpf_or_river_changes_and_reissue_is_quiet(
     reissued={"nws":{"alerts":[{**warning,"source":"fresh-id","impact":"Updated wording."}]}}
     assert compare(reissued,baseline,NOW)==[]
     extended={"nws":{"alerts":[{**warning,"end":(NOW+timedelta(hours=6)).isoformat()}]}}
-    assert len(compare(extended,baseline,NOW))==1
+    extension=compare(extended,baseline,NOW)
+    assert len(extension)==1 and "extended from" in extension[0]
+    text=groupme_notify.weather_brief(report(),extended,"River / flood / timing change",
+                                      extension,NOW,mode='dry')
+    assert text.count("NWS Flood Warning")==1 and "extended from" in text
     assert compare(current,baseline,NOW+timedelta(hours=5))==[]
 
 
@@ -615,3 +619,29 @@ def test_river_led_summary_contains_full_detail_once():
                             start=NOW.isoformat(),end=(NOW+timedelta(hours=1)).isoformat(),
                             impact='Avoid inundated roads.')]}
     assert groupme_notify.river_for_weather_lead(current,[change],NOW,report(),river) is None
+
+
+def test_risk_upgrade_is_in_summary_once():
+    end=(NOW+timedelta(hours=24)).isoformat()
+    old={"outlooks":{end:dict(level=1,start=NOW.isoformat(),end=end)}}
+    current={"outlooks":{end:{**old["outlooks"][end],"level":2}}}
+    change=compare(current,old,NOW)
+    text=groupme_notify.weather_brief(report(),current,"River / flood / timing change",
+                                     change,NOW,mode='storm tracking',rrfs_ready=True)
+    assert text.count("excessive-rain risk")==1
+    assert "raised excessive-rain risk from Marginal to Slight" in text
+
+
+def test_weather_omits_odds_when_snow_detail_follows():
+    current=report()
+    current["periods"]["Day 1"]["valid_period"]=[NOW.isoformat(),(NOW+timedelta(days=1)).isoformat()]
+    current["snow"]={"active":True,"periods":{"Day 1":[{"threshold_in":4,"minimum_probability_pct":40}]}}
+    text=groupme_notify.weather_brief(current,{},"Snow guidance increased",[],NOW,
+                                     mode='storm tracking',rrfs_ready=True,snow_follow=True)
+    assert 'Accumulating snow possible' in text and '40–69%' not in text
+    assert '40–69%' in groupme_notify.snow_brief(current,"Snow guidance increased",NOW)
+
+
+def test_pre_dawn_window_uses_one_morning_label():
+    current=timing_data(start='2026-10-21T09:00:00Z',end='2026-10-21T17:00:00Z')
+    assert 'before dawn through Wednesday morning' in groupme_notify.timing_line(current,NOW)
