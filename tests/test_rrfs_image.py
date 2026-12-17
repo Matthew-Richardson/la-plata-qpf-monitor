@@ -158,3 +158,20 @@ def test_fetch_uses_manifest_cycle_and_retries_publish_rollover(prepared,monkeyp
     result=rrfs.fetch_forecast(tmp_path/'download',NOW,tmp_path/'state.json')
     assert result['directory']=='2026111306'
     assert len(urls)==4 and urls[-1].endswith('/2026111306/grid-084.json')
+
+
+def test_rrfs_zero_display_totals_do_not_hide_reportable_rain_or_snow():
+    rows = {
+        'basins': {'one': {'qpf': 0.004, 'rain': 0.001}},
+        'towns': {'Durango': {'qpf': 0, 'rain': 0}},
+        'snow': {'Purgatory': {'snow': 0.04}},
+    }
+    profile = {'cycle': 'cycle', 'hours': {'84': rows}}
+    assert rrfs.all_display_totals_zero(profile, 'cycle')
+    rows['towns']['Durango']['rain'] = 0.009
+    assert not rrfs.all_display_totals_zero(profile, 'cycle')
+    rows['towns']['Durango']['rain'] = 0
+    rows['snow']['Purgatory']['snow'] = 0.09
+    assert not rrfs.all_display_totals_zero(profile, 'cycle')
+    with pytest.raises(ValueError, match='does not match'):
+        rrfs.all_display_totals_zero(profile, 'another-cycle')
