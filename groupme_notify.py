@@ -447,7 +447,7 @@ def official_river_headline(operational):
             alerts.append((priority[category],f'{name}: {state} observed {stamp(value["baseline_time"])}.'))
     return max(alerts,default=(0,None))[1]
 
-def operational_headline(operational):
+def operational_headline(operational, changes=()):
     for gauge,value in operational.get('rivers',{}).items():
         if river_signal(value) and not value.get('observed'):
             if value.get('forecast_hazard'):
@@ -455,7 +455,9 @@ def operational_headline(operational):
             return (f'NWS: {RIVERS[gauge]} forecast rises to {value["cfs"]:,} cfs '
                     f'{"by" if value.get("at_horizon") else "around"} {stamp(value["time"])}.')
     for gauge,value in operational.get('rivers',{}).items():
-        if drop:=value.get('post_forecast_drop'):
+        if (drop:=value.get('post_forecast_drop')) and any(
+            change.startswith(f"{RIVERS[gauge]}: observed flow fell from ") for change in changes
+        ):
             return f'{RIVERS[gauge]}: observed flow fell to {drop["to_cfs"]:,} cfs.'
     for value in operational.get('reservoirs',{}).values():
         if reservoir_signal(value):
@@ -475,7 +477,7 @@ def river_notable(operational,changes,now):
     return (any(map(river_signal,operational.get('rivers',{}).values()))
             or any(map(reservoir_signal,operational.get('reservoirs',{}).values())))
 
-def hazard_lead(operational,now,report=None):
+def hazard_lead(operational,now,report=None,changes=()):
     """Return the same (topic, headline) for the opening and both routing paths."""
     candidates=[]
     rivers=operational.get('rivers',{})
@@ -483,7 +485,7 @@ def hazard_lead(operational,now,report=None):
     if river:
         flooding=any({v.get('category'),v.get('baseline_category')} & {'minor','moderate','major'} for v in rivers.values())
         candidates.append((95 if flooding else 62,'rivers',river))
-    other=operational_headline(operational)
+    other=operational_headline(operational,changes)
     if other: candidates.append((35,'rivers',other))
     outlook=active_outlook(operational,now)
     if outlook:
@@ -512,13 +514,6 @@ def detail_order(mode,snow_follow,river_follow,operational,now,report=None):
 def product_line(snow_follow,river_follow,rrfs_ready,operational,now,mode,report=None):
     dry=mode=='dry'
     parts=[]
-    if not dry and not river_follow:
-        if not no_significant_rises(operational,now):
-            parts.append('River guidance incomplete.')
-        elif snow_follow:
-            parts.append('No significant river rises expected.')
-        else:
-            parts.append('No notable snow or river signal.')
     if not dry and not rrfs_ready: parts.append('Current RRFS map/table unavailable.')
     return ' '.join(parts)
 
@@ -554,7 +549,7 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     snow_follow=report.get('snow',{}).get('active',False) if snow_follow is None else snow_follow
     river_follow=river_notable(operational,changes,now) if river_follow is None else river_follow
     lines=[header]
-    topic,lead=hazard_lead(operational,now,report)
+    topic,lead=hazard_lead(operational,now,report,changes)
     pattern=(operational.get('nws',{}).get('discussion') or {}).get('text')
     if mode=='dry' and not lead and not changed_timing:
         end=short_range(period).split('–')[-1]
@@ -581,8 +576,6 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     if risk_changes: lines.append(risk_changes[0])
     elif risk and lead!='WPC: '+risk+'.': lines.append(risk)
     closing=product_line(snow_follow,river_follow,rrfs_ready or bool(rrfs_skip),operational,now,mode,report)
-    if late and not snow_follow and not river_follow and closing=='No notable snow or river signal.':
-        closing='No notable river changes.'
     if closing: lines.append(closing)
     if rrfs_skip: lines.append(rrfs_skip)
     return '\n'.join(lines)
