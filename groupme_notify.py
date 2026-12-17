@@ -833,7 +833,8 @@ def main():
             new_state['wet_update_slot']=wet_slot(now)
             new_state['last_alert_totals']=totals(report)
     if (6<=now.hour<21 and new_state.get('status')=='dry'
-            and not state.get('dry_notice_sent') and not operational.get('errors')):
+            and not state.get('dry_notice_sent') and not operational.get('errors')
+            and not any(change.startswith('NWS warning:') for change in changes)):
         if reason==DRY_TRANSITION:
             if changes or river_notable(operational,changes,now):
                 texts[0]+="\n"+DRY_NOTICE.split(" | ",1)[1]
