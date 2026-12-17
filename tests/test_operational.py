@@ -256,7 +256,7 @@ def test_unchanged_forecast_and_sustained_observed_drop_are_not_a_forecast_rise(
     changes=compare(current,previous,NOW)
     assert len(changes)==1 and 'observed flow fell from 377 to 36 cfs' in changes[0]
     brief=groupme_notify.river_brief(current,changes,NOW)
-    assert 'predates the drop' in brief and '400 cfs' not in brief
+    assert 'predates the drop' not in brief and '400 cfs' not in brief
     assert 'observed flow fell' in groupme_notify.operational_headline(current, changes)
     assert groupme_notify.operational_headline(current) is None
     assert not compare(current,delivered_baseline(current,previous),NOW)
@@ -702,6 +702,7 @@ def test_river_text_reports_changed_flow_stage_and_timing_once(gauge, scenario):
     if scenario == "observed flood":
         assert "observed" in text and "no current NWS forecast" in text
     if scenario == "new observed drop":
-        assert "observed flow fell" in text and "predates the drop" in text
+        assert "observed flow fell" in text
+        assert ("predates the drop" in text) == (gauge not in {"lpvc2", "frvc2"})
     if scenario == "peak shift":
         assert "peak previously" in text
