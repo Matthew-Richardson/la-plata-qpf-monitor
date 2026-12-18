@@ -81,3 +81,20 @@ def test_changed_event_still_describes_unchanged_town():
     timing["Durango"]["window"].update(start="2026-12-20T17:00:00-07:00",
                                       end="2026-12-21T05:00:00-07:00")
     assert "Durango" not in timing_line({"timing": timing}, now, changes, changed_only=True)
+
+
+def test_zero_rrfs_skip_explains_coverage_before_the_snow_window():
+    now = datetime.fromisoformat("2026-12-17T18:28:00-07:00")
+    snow = {"timing": {"Durango": {"window": {
+        "start": "2026-12-21T17:00:00-07:00",
+        "end": "2026-12-22T05:00:00-07:00", "phase": "snow",
+    }}}}
+    line = groupme_notify.zero_rrfs_skip_line("2026-12-21T06:00:00Z", snow, now)
+    assert line == (
+        "No RRFS map or table: the verified run ends Sun 12/20 at 11:00 PM MST, "
+        "before the NWS snow window."
+    )
+    overlap = groupme_notify.zero_rrfs_skip_line("2026-12-22T06:00:00Z", snow, now)
+    assert "through Mon 12/21 at 11:00 PM MST" in overlap
+    assert "before the NWS" not in overlap and "full WPC or NWS outlook" in overlap
+    assert "verified run ends" not in groupme_notify.zero_rrfs_skip_line(None, snow, now)
