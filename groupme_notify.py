@@ -843,6 +843,23 @@ def late_rrfs_skip_line(rrfs_end):
             "before the WPC outlook period.")
 
 
+def zero_rrfs_skip_line(rrfs_end, operational, now):
+    """Explain the model horizon, not the snowfall forecast for a later event."""
+    if not rrfs_end:
+        return ("No RRFS map or table: this model run shows no measurable totals at monitored locations. "
+                "That does not describe the full WPC or NWS outlook.")
+    end=dt(rrfs_end)
+    through=end.astimezone(ZoneInfo("America/Denver")).strftime("%a %-m/%-d at %-I:%M %p %Z")
+    windows=[value["window"] for value in operational.get("timing",{}).values()
+             if value.get("window") and dt(value["window"]["end"])>now]
+    if windows and all(dt(window["start"])>=end for window in windows):
+        snow=all(window.get("phase")=="snow" for window in windows)
+        return (f"No RRFS map or table: the verified run ends {through}, "
+                f"before the NWS {'snow' if snow else 'precipitation'} window.")
+    return ("No RRFS map or table: RRFS shows no measurable totals at monitored locations "
+            f"through {through}. This does not describe the full WPC or NWS outlook.")
+
+
 def late_signal_line(signal, rrfs_end):
     return (f"7-day heads-up: WPC shows {signal['average']:.2f} in countywide on average "
             f"and up to {signal['maximum']:.2f} in liquid equivalent "
@@ -891,7 +908,7 @@ def main():
         rrfs_ready=args.rrfs_ready and mode!='dry'
         rrfs_skip=late_rrfs_skip_line(rrfs_end) if late and not late_alert else None
         if not late and os.getenv("RRFS_ZERO_TOTALS")=="true":
-            rrfs_skip="No RRFS map or table: displayed precipitation and snowfall totals round to zero."
+            rrfs_skip=zero_rrfs_skip_line(rrfs_end,operational,now)
         river_text=river_brief(operational,changes,now,mode) if river_follow else ''
         inline_river=river_for_weather_lead(operational,changes,now,report,river_text)
         texts=[weather_brief(report,operational,reason,changes,now,mode,rrfs_ready or bool(late_alert),
