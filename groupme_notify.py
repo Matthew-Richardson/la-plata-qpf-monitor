@@ -790,10 +790,25 @@ def river_brief(operational,changes,now,mode='routine'):
     for key,value in operational.get('reservoirs',{}).items():
         related=[c for c in changes if c.startswith((value['name']+' storage ',value['name']+' release '))]
         if not (related or reservoir_signal(value)): continue
+        if related:
+            notes=[]
+            for change in related:
+                detail=change.removeprefix(value['name']+' ')
+                if detail.startswith('release '):
+                    notes.append('USBR daily-average '+detail.replace(' to ',' → ',1))
+                else:
+                    notes.append('USBR '+detail.replace(' to ',' → ',1))
+            date=dt(value['time']).astimezone(ZoneInfo('America/Denver')).strftime('%a %-m/%-d')
+            line=f"{value['name']}: {' · '.join(notes)} ({date})"
+            setup=RESERVOIR_GAUGES.get(key)
+            outflow=observed_flow(operational,setup['outflow'][0],now) if setup else None
+            if outflow:
+                line+=f' · downstream gauge {outflow["cfs"]:,} cfs observed {stamp(outflow["time"])}'
+            lines.append(line)
+            matched.update(related)
+            continue
         info=realtime_reservoir_line(key,value,operational,now)
         if info:
-            # The current observed system condition is clearer than repeating a
-            # daily USBR release-change calculation beside real-time gauges.
             lines.append(info)
         else:
             # Never substitute USBR's computed inflow for unavailable gauges.
