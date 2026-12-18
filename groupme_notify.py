@@ -5,7 +5,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 import requests
 from groupme_text_audit import audit_send
-from operational_monitor import collect, compare, delivered_baseline, OBSERVED_ONLY_RIVERS, RIVERS, LEVELS, stamp, dt
+from operational_monitor import collect, compare, delivered_baseline, OBSERVED_ONLY_RIVERS, RIVERS, LEVELS, stamp, dt, DOWNSTREAM_DAM_GAUGES, HIGH_STORAGE_PCT
 
 WATCHED={"Vallecito":"09352900","Los Pinos":"09352800","Lemon":"09362750","Animas":"09361500","La Plata":"09365500"}
 EASTERN=("Vallecito","Los Pinos","Lemon","Animas")
@@ -413,8 +413,7 @@ def brief_mode(report,operational,reason,changes,now):
         ('increased' in change and (' cfs' in change or 'WPC risk' in change))
         or '→action' in change or '→minor' in change or '→moderate' in change or '→major' in change
         for change in changes)
-    reservoir_concern=any(value.get('percent_full',0)>=90 and value.get('inflow_cfs',0)>value.get('release_cfs',0)
-                          for value in operational.get('reservoirs',{}).values())
+    reservoir_concern=any(map(reservoir_signal,operational.get('reservoirs',{}).values()))
     day123=sum(report['periods'][name]['average_in'] for name in ('Day 1','Day 2','Day 3'))
     material_increase=reason.startswith('Material change — forecast increased:')
     if ((outlook and outlook['level']>=3) or river_hazard or significant_change
@@ -428,45 +427,45 @@ def weather_change(change):
 def river_change_lines(changes):
     return [change for change in changes if not weather_change(change)]
 
-STAGE_ALERTS={'action','minor','moderate','major'}
+STAGE_ALERTS={'near action','action','minor','moderate','major'}
 
 def river_stage_signal(value):
     return (value.get('category') in STAGE_ALERTS or value.get('forecast_hazard')
             or value.get('baseline_category') in STAGE_ALERTS)
 
-def river_signal(value):
+def river_signal(value,gauge=None):
     if river_stage_signal(value):
         return True
-    if value.get('post_forecast_drop'):
+    if gauge in DOWNSTREAM_DAM_GAUGES or value.get('post_forecast_drop'):
         return False
     baseline=value.get('baseline_cfs')
     return (not value.get('observed') and baseline is not None
             and value.get('cfs',0)-baseline >= max(100,baseline*.20))
 
 def reservoir_signal(value):
-    return value.get('percent_full',0)>=90 and value.get('inflow_cfs',0)>value.get('release_cfs',0)
+    return value.get('percent_full',0)>=HIGH_STORAGE_PCT
 
 def official_river_headline(operational):
     alerts=[]
-    priority={'action':1,'minor':2,'moderate':3,'major':4}
+    priority={'near action':0.5,'action':1,'minor':2,'moderate':3,'major':4}
     for gauge,value in operational.get('rivers',{}).items():
         name=RIVERS[gauge]
         category=value.get('category')
         if category in STAGE_ALERTS:
             when=stamp(value['time'])
-            state=f'{category} stage' if category=='action' else f'{category} flood stage'
+            state=f'{category} stage' if category in {'near action','action'} else f'{category} flood stage'
             text=(f'{name}: {state} observed {when}.' if value.get('observed') else
                   f'NWS: {name} forecast at {state} {"as late as " if value.get("at_horizon") else ""}{when}.')
             alerts.append((priority[category],text))
         category=value.get('baseline_category')
         if category in STAGE_ALERTS and value.get('baseline_time'):
-            state=f'{category} stage' if category=='action' else f'{category} flood stage'
+            state=f'{category} stage' if category in {'near action','action'} else f'{category} flood stage'
             alerts.append((priority[category],f'{name}: {state} observed {stamp(value["baseline_time"])}.'))
     return max(alerts,default=(0,None))[1]
 
 def operational_headline(operational, changes=()):
     for gauge,value in operational.get('rivers',{}).items():
-        if river_signal(value) and not value.get('observed'):
+        if river_signal(value,gauge) and not value.get('observed'):
             if value.get('forecast_hazard'):
                 return f'NWS: {RIVERS[gauge]} forecast reaches action or flood stage.'
             return (f'NWS: {RIVERS[gauge]} forecast rises to {value["cfs"]:,} cfs '
@@ -478,7 +477,7 @@ def operational_headline(operational, changes=()):
             return f'{RIVERS[gauge]}: observed flow fell to {drop["to_cfs"]:,} cfs.'
     for value in operational.get('reservoirs',{}).values():
         if reservoir_signal(value):
-            return f'USBR: {value["name"]} {value["percent_full"]}% full, inflow exceeds release ({stamp(value["time"])}).'
+            return f'USBR: {value["name"]} {value["percent_full"]}% full ({stamp(value["time"])}).'
     return None
 
 def precip_headline(report,now):
@@ -491,7 +490,7 @@ def precip_headline(report,now):
 def river_notable(operational,changes,now):
     """Show a separate river text only for an actual rise, hazard, or change."""
     if river_change_lines(changes): return True
-    return (any(map(river_signal,operational.get('rivers',{}).values()))
+    return (any(river_signal(value,gauge) for gauge,value in operational.get('rivers',{}).items())
             or any(map(reservoir_signal,operational.get('reservoirs',{}).values())))
 
 def hazard_lead(operational,now,report=None,changes=()):
@@ -666,7 +665,7 @@ def no_significant_rises(operational, now):
 
 def river_line(name,v,changes=()):
     """Write one line with one location, one current flow, and one valid time."""
-    labels={'action':'ACTION STAGE','minor':'MINOR FLOOD STAGE','moderate':'MODERATE FLOOD STAGE',
+    labels={'near action':'near action stage','action':'ACTION STAGE','minor':'MINOR FLOOD STAGE','moderate':'MODERATE FLOOD STAGE',
             'major':'MAJOR FLOOD STAGE','below action':'below action stage'}
     category=v['category']
     label=labels.get(category)
@@ -687,7 +686,7 @@ def river_line(name,v,changes=()):
     if category in STAGE_ALERTS:
         prior=(f' · previously {labels.get(transition[1],transition[1]).lower()}'
                if transition and transition[1] in STAGE_ALERTS else '')
-        return f'{name}: NWS forecast'+(' now reaches ' if transition else ': ')+f'{label} {timing} ({readings})'+prior
+        return f'{name}: NWS forecast'+(' now reaches ' if transition and category!='near action' else ': ')+f'{label} {timing} ({readings})'+prior
     suffix=f' — {label}' if label else ''
     if transition and transition[1] in STAGE_ALERTS:
         suffix+=f' · previously {labels[transition[1]].lower()}'
@@ -755,14 +754,14 @@ def river_brief(operational,changes,now,mode='routine'):
     matched=set()
     def urgency(item):
         v=operational.get('rivers',{}).get(item[0],{})
-        levels={'major':4,'moderate':3,'minor':2,'action':1}
+        levels={'major':4,'moderate':3,'minor':2,'action':1,'near action':0.5}
         return (-max(levels.get(v.get(k),0) for k in ('category','baseline_category')),
                 dt(v['time']).timestamp() if v.get('time') else float('inf'))
     for gauge,name in sorted(RIVERS.items(),key=urgency):
         v=operational.get('rivers',{}).get(gauge)
         related=[c for c in changes if c.startswith((name+' ',name+':'))]
-        if not v or not (related or river_signal(v)): continue
-        if (drop:=v.get('post_forecast_drop')) and not river_stage_signal(v):
+        if not v or not (related or river_signal(v,gauge)): continue
+        if gauge not in DOWNSTREAM_DAM_GAUGES and (drop:=v.get('post_forecast_drop')) and not river_stage_signal(v):
             line=(f'{name}: observed flow fell from {drop["from_cfs"]:,} to '
                   f'{drop["to_cfs"]:,} cfs as of {stamp(drop["time"])}')
             if gauge not in {'lpvc2','frvc2'}:
@@ -771,12 +770,18 @@ def river_brief(operational,changes,now,mode='routine'):
             matched.update(related)
             continue
         info=river_line(name,v,related)
-        if not v.get('observed'):
+        if gauge in DOWNSTREAM_DAM_GAUGES:
+            observed_changes=[c.removeprefix(name+': ') for c in related if c.startswith(name+': observed ')]
+            if v.get('observed') and v.get('category')=='below action' and observed_changes:
+                info=info.replace(' — below action stage',' — back below the near-action band')
+            elif observed_changes:
+                info+=' · '+' · '.join(observed_changes)
+        if not v.get('observed') and not (gauge in DOWNSTREAM_DAM_GAUGES and observed_changes):
             if v.get('baseline_category') in STAGE_ALERTS:
-                observed_label={'action':'action stage','minor':'minor flood stage',
+                observed_label={'near action':'near action stage','action':'action stage','minor':'minor flood stage',
                                 'moderate':'moderate flood stage','major':'major flood stage'}
                 info+=f' · observed {observed_label[v["baseline_category"]]} as of {stamp(v["baseline_time"])}'
-            elif not related and river_signal(v) and v.get('baseline_cfs') is not None:
+            elif not related and river_signal(v,gauge) and v.get('baseline_cfs') is not None:
                 info+=f' · baseline {v["baseline_cfs"]:,} cfs'
         # Keep timing changes, but the line already communicates the current
         # stage or flow change. Don't repeat the gauge name or current peak.

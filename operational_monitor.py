@@ -19,6 +19,10 @@ RIVERS = {"drgc2": "Animas at Durango", "vnbc2": "Vallecito Creek",
           "lphc2": "La Plata at Hesperus", "fric2": "Florida above Lemon",
           "frvc2": "Florida below Lemon"}
 OBSERVED_ONLY_RIVERS = {"fric2"}
+DOWNSTREAM_DAM_GAUGES = {"lpvc2", "frvc2"}
+NEAR_ACTION_FEET = 0.5
+HIGH_STORAGE_PCT = 90
+DAM_ALERT_STAGES = ("near action", "action", "minor", "moderate", "major")
 TOWNS = {"Durango": (37.2753, -107.8801), "Bayfield": (37.2256, -107.5981),
          "Ignacio": (37.115, -107.633)}
 ERO = "https://mapservices.weather.noaa.gov/vector/rest/services/hazards/wpc_precip_hazards/MapServer"
@@ -76,16 +80,20 @@ def reservoir(key, now):
         "provisional": True,
     }
 
-def stage_category(metadata, stage):
+def stage_category(metadata, stage, near_action=False):
     categories = metadata.get("flood", {}).get("categories", {})
     category = "undefined" if all((v.get("stage") or -9999) < 0 for v in categories.values()) else "below action"
     for label in ("action", "minor", "moderate", "major"):
         threshold = categories.get(label, {}).get("stage")
         if stage is not None and threshold is not None and threshold >= 0 and stage >= threshold:
             category = label
+    action = categories.get("action", {}).get("stage")
+    if (near_action and category == "below action" and stage is not None
+            and action is not None and action >= 0 and 0 < action-stage <= NEAR_ACTION_FEET):
+        return "near action"
     return category
 
-def observed_river(metadata, series, now):
+def observed_river(metadata, series, now, near_action=False):
     observed = series.get("observed") or {}
     unit = observed.get("secondaryUnits")
     if unit not in ("kcfs", "cfs"):
@@ -100,7 +108,7 @@ def observed_river(metadata, series, now):
     flow = latest["secondary"] * (1000 if unit == "kcfs" else 1)
     stage = latest.get("primary") if observed.get("primaryUnits") == "ft" else None
     return {"cfs": round(flow), "time": latest["validTime"],
-            "category": stage_category(metadata, stage), "stage_ft": stage,
+            "category": stage_category(metadata, stage, near_action), "stage_ft": stage,
             "issued": observed.get("issuedTime") or latest["validTime"],
             "at_horizon": False, "observed": True}
 
@@ -140,10 +148,11 @@ def river(gauge, now):
     url = "https://api.water.noaa.gov/nwps/v1/gauges/" + gauge
     metadata, series = get(url), get(url + "/stageflow")
     forecast = series.get("forecast") or {}
+    near_action = gauge in DOWNSTREAM_DAM_GAUGES
 
     def observation_without_forecast(reason):
         try:
-            observation = observed_river(metadata, series, now)
+            observation = observed_river(metadata, series, now, near_action)
         except ValueError as exc:
             raise ValueError(f"{reason}; {exc}") from exc
         observation["forecast_unavailable"] = reason
@@ -152,7 +161,7 @@ def river(gauge, now):
     issued = forecast.get("issuedTime")
     if not issued or issued.startswith("0001-"):
         if gauge in OBSERVED_ONLY_RIVERS:
-            return observed_river(metadata, series, now)
+            return observed_river(metadata, series, now, near_action)
         return observation_without_forecast("no river forecast")
     if now - dt(issued) > timedelta(hours=36):
         return observation_without_forecast("stale river forecast")
@@ -164,14 +173,21 @@ def river(gauge, now):
     if not rows:
         return observation_without_forecast("no future river forecast")
     peak = max(rows, key=lambda r: r["secondary"])
+    if near_action and forecast.get("primaryUnits") == "ft":
+        stage_rows = [row for row in rows
+                      if stage_category(metadata, row.get("primary"), True) in DAM_ALERT_STAGES]
+        if stage_rows:
+            peak = max(stage_rows, key=lambda row: row["primary"])
     flow = peak["secondary"] * (1000 if unit == "kcfs" else 1)
     stage = peak.get("primary") if forecast.get("primaryUnits") == "ft" else None
-    category = stage_category(metadata, stage)
+    category = stage_category(metadata, stage, near_action)
     baseline = {}
     try:
-        observation = observed_river(metadata, series, now)
+        observation = observed_river(metadata, series, now, near_action)
         baseline = {"baseline_cfs": observation["cfs"], "baseline_time": observation["time"],
                     "baseline_category": observation["category"], "baseline_source": "observed"}
+        if near_action:
+            baseline["baseline_stage_ft"] = observation["stage_ft"]
         drop = post_forecast_drop(series, issued, now)
         if drop:
             baseline["post_forecast_drop"] = drop
@@ -391,10 +407,41 @@ def warning_changes(current, previous, now):
     return list(dict.fromkeys(changes))
 
 
+def downstream_stage_changes(name, value, old):
+    """Compare observed and forecast stages independently; missing isn't recovery."""
+    changes = []
+    levels = {"below action": 0, **{stage:i for i,stage in enumerate(DAM_ALERT_STAGES, 1)}}
+    def observed_category(row):
+        if row.get("observed"):
+            return row.get("category") if row.get("stage_ft") is not None else None
+        return row.get("baseline_category") if row.get("baseline_stage_ft") is not None else None
+    for source, current, prior, when in (
+        ("forecast", value.get("category") if not value.get("observed") and value.get("stage_ft") is not None else None,
+         old.get("category") if not old.get("observed") and old.get("stage_ft") is not None else None, value.get("time")),
+        ("observed", observed_category(value), observed_category(old),
+         value.get("time") if value.get("observed") else value.get("baseline_time")),
+    ):
+        if current not in levels or not when or current == prior:
+            continue
+        if current in DAM_ALERT_STAGES or prior in DAM_ALERT_STAGES:
+            if source == "forecast":
+                changes.append(f"{name}: {prior or 'unflagged'}→{current}")
+            elif not value.get("observed"):
+                stage_names={"near action":"near action stage","action":"action stage","below action":"below the near-action band"}
+                label=stage_names.get(current,current+" flood stage")
+                changes.append(f"{name}: observed {label} at {stamp(when)}")
+            else:
+                changes.append(f"{name}: observed stage changed")
+    return changes
+
+
 def compare(current, previous, now):
     """Material changes relative to last delivered values, never last poll."""
     changes = warning_changes(current, previous, now)
     for gauge, value in current.get("rivers", {}).items():
+        if gauge in DOWNSTREAM_DAM_GAUGES:
+            changes.extend(downstream_stage_changes(RIVERS[gauge],value,previous.get("rivers", {}).get(gauge, {})))
+            continue
         if value.get("observed"):
             continue
         old = previous.get("rivers", {}).get(gauge)
@@ -449,18 +496,9 @@ def compare(current, previous, now):
         elif bool(old) != bool(new):
             changes.append(f"{town}: NWS likely precipitation window {'added' if new else 'removed'}")
     for key, value in current.get("reservoirs", {}).items():
-        old = previous.get("reservoirs", {}).get(key)
-        if not old:
-            continue
-        storage_delta = value["percent_full"] - old["percent_full"]
-        release_delta = value["release_cfs"] - old["release_cfs"]
-        release_threshold = max(100, old["release_cfs"] * .25)
-        if abs(storage_delta) >= 5:
-            changes.append(f"{value['name']} storage {'increased' if storage_delta > 0 else 'decreased'} "
-                           f"{old['percent_full']}% to {value['percent_full']}%")
-        elif abs(release_delta) >= release_threshold:
-            changes.append(f"{value['name']} release {'increased' if release_delta > 0 else 'decreased'} "
-                           f"{old['release_cfs']:,} to {value['release_cfs']:,} cfs")
+        old = previous.get("reservoirs", {}).get(key) or {}
+        if value["percent_full"] >= HIGH_STORAGE_PCT and old.get("percent_full",0) < HIGH_STORAGE_PCT:
+            changes.append(f"{value['name']} storage reached {value['percent_full']}%")
     return changes
 
 def delivered_baseline(current, previous):
@@ -476,6 +514,23 @@ def delivered_baseline(current, previous):
         current_river = current.get("rivers", {}).get(gauge, {})
         if current_river.get("forecast_unavailable") and not old.get("observed"):
             baseline["rivers"][gauge] = old
+        if gauge in DOWNSTREAM_DAM_GAUGES and current_river:
+            # Keep the last valid observation independently of the forecast.
+            observation = old
+            value = current_river
+            stage = value.get("stage_ft") if value.get("observed") else value.get("baseline_stage_ft")
+            category = value.get("category") if value.get("observed") else value.get("baseline_category")
+            if stage is not None and category in (*DAM_ALERT_STAGES, "below action"):
+                observation = value
+            target = dict(baseline["rivers"][gauge])
+            if not target.get("observed"):
+                for field in ("stage_ft", "category", "time", "cfs"):
+                    key = "baseline_" + field
+                    if observation.get("observed"):
+                        target[key] = observation.get(field)
+                    elif key in observation:
+                        target[key] = observation[key]
+            baseline["rivers"][gauge] = target
     return baseline
 
 def message_lines(current, changes):

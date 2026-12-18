@@ -241,7 +241,7 @@ def test_unchanged_forecast_and_sustained_observed_drop_are_not_a_forecast_rise(
     meta={'flood':{'categories':{'action':{'stage':4.95}}}}
     series={
         'forecast':{'issuedTime':issued.isoformat(),'secondaryUnits':'kcfs','primaryUnits':'ft',
-                    'data':[{'validTime':(NOW+timedelta(hours=1)).isoformat(),'secondary':.4,'primary':4.93}]},
+                    'data':[{'validTime':(NOW+timedelta(hours=1)).isoformat(),'secondary':.4,'primary':4.43}]},
         'observed':{'secondaryUnits':'kcfs','primaryUnits':'ft','data':[
             {'validTime':(NOW-timedelta(hours=age)).isoformat(),'secondary':flow,'primary':stage}
             for age,flow,stage in [(11,.377,4.88),(6,.377,4.88),(4,.036,3.55),(3,.036,3.55),
@@ -250,22 +250,20 @@ def test_unchanged_forecast_and_sustained_observed_drop_are_not_a_forecast_rise(
     value=river('lpvc2',NOW)
     assert value['baseline_cfs']==36 and value['cfs']==400
     assert value['post_forecast_drop']['from_cfs']==377
-    assert not groupme_notify.river_signal(value)
+    assert not groupme_notify.river_signal(value, 'lpvc2')
     current={'rivers':{'lpvc2':value}}
     previous={'rivers':{'lpvc2':{k:v for k,v in value.items() if k!='post_forecast_drop'}}}
     changes=compare(current,previous,NOW)
-    assert len(changes)==1 and 'observed flow fell from 377 to 36 cfs' in changes[0]
-    brief=groupme_notify.river_brief(current,changes,NOW)
-    assert 'predates the drop' not in brief and '400 cfs' not in brief
-    assert 'observed flow fell' in groupme_notify.operational_headline(current, changes)
-    assert groupme_notify.operational_headline(current) is None
+    assert not changes
+    assert not groupme_notify.river_brief(current, changes, NOW)
+    assert groupme_notify.operational_headline(current, changes) is None
     assert not compare(current,delivered_baseline(current,previous),NOW)
     assert groupme_notify.river_signal({**value,'forecast_hazard':True})
     assert groupme_notify.river_signal({**value,'baseline_category':'action'})
 
     series['forecast']['issuedTime']=(NOW-timedelta(hours=1)).isoformat()
     refreshed=river('lpvc2',NOW)
-    assert 'post_forecast_drop' not in refreshed and groupme_notify.river_signal(refreshed)
+    assert 'post_forecast_drop' not in refreshed and not groupme_notify.river_signal(refreshed, 'lpvc2')
 
 def test_lemon_uses_fresh_observation_when_no_forecast(monkeypatch):
     meta={'flood':{'categories':{'action':{'stage':3.9}}}}
@@ -690,7 +688,9 @@ def test_river_text_reports_changed_flow_stage_and_timing_once(gauge, scenario):
     current = {"rivers": {} if scenario == "missing" else {gauge: row}}
     changes = compare(current, {"rivers": {gauge: prior}}, NOW)
     text = groupme_notify.river_brief(current, changes, NOW)
-    if scenario in ("steady", "previous observed drop", "stale", "missing"):
+    quiet_dam = gauge in {"lpvc2", "frvc2"} and scenario in (
+        "forecast rise", "forecast drop", "new observed drop", "peak shift")
+    if quiet_dam or scenario in ("steady", "previous observed drop", "stale", "missing"):
         assert not text
         return
     assert text.count(name) == 1
@@ -708,16 +708,35 @@ def test_river_text_reports_changed_flow_stage_and_timing_once(gauge, scenario):
         assert "peak previously" in text
 
 
-def test_reservoir_at_75_percent_does_not_trigger_but_release_change_does():
-    prior={"name":"Vallecito","percent_full":75,"inflow_cfs":261,"release_cfs":323,
-           "time":NOW.isoformat()}
-    current={**prior,"release_cfs":212}
+@pytest.mark.parametrize("reservoir_key,name", [("vallecito", "Vallecito"), ("lemon", "Lemon")])
+def test_reservoir_alerts_at_90_and_ignores_routine_operations(reservoir_key, name):
+    prior = dict(name=name, percent_full=75, inflow_cfs=150, release_cfs=323,
+                 time=NOW.isoformat())
+    current = {**prior, "release_cfs": 212}
     def snapshot(row):
-        return {"reservoirs":{"vallecito":row}}
+        return {"reservoirs": {reservoir_key: row}}
     assert not groupme_notify.reservoir_signal(current)
-    assert not compare(snapshot(prior),snapshot(prior),NOW)
-    changes=compare(snapshot(current),snapshot(prior),NOW)
-    assert changes == ["Vallecito release decreased 323 to 212 cfs"]
-    text=groupme_notify.river_brief(snapshot(current),changes,NOW)
-    assert "daily-average release decreased 323 → 212 cfs" in text
-    assert "75%" not in text
+    assert not compare(snapshot(current), snapshot(prior), NOW)
+    full = {**current, "percent_full": 90}
+    assert groupme_notify.reservoir_signal(full)
+    assert compare(snapshot(full), snapshot(current), NOW) == [f"{name} storage reached 90%"]
+    assert not compare(snapshot(full), snapshot(full), NOW)
+    assert not compare(snapshot(current), snapshot(full), NOW)
+
+
+@pytest.mark.parametrize("gauge", ["lpvc2", "frvc2"])
+@pytest.mark.parametrize("observed", [False, True])
+def test_downstream_stage_transitions_only(gauge, observed):
+    from operational_monitor import stage_category
+    meta = {"flood": {"categories": {"action": {"stage": 7.0}, "minor": {"stage": 8.0}}}}
+    assert stage_category(meta, 6.49, near_action=True) == "below action"
+    assert stage_category(meta, 6.5, near_action=True) == "near action"
+    assert stage_category(meta, 6.5) == "below action"
+    assert stage_category({}, 6.5, near_action=True) == "undefined"
+    def at(stage):
+        return {"rivers": {gauge: dict(observed=observed, time=NOW.isoformat(),
+                stage_ft=stage, category=stage_category(meta, stage, near_action=True))}}
+    for before, after in [(6.49, 6.5), (6.5, 7.0), (7.0, 8.0), (8.0, 7.0), (6.5, 6.49)]:
+        assert len(compare(at(after), at(before), NOW)) == 1
+    for before, after in [(6.5, 6.9), (6.49, 6.0), (8.0, None)]:
+        assert not compare(at(after), at(before), NOW)
