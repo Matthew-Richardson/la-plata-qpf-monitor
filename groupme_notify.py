@@ -545,7 +545,8 @@ def distinct_discussion_context(lead,pattern):
     return not (lead and re.search(alert,lead,re.I) and re.search(alert,pattern,re.I))
 
 def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=False,
-                  snow_follow=None,river_follow=None,late=None,rrfs_skip=None,inline_river=None):
+                  snow_follow=None,river_follow=None,late=None,rrfs_skip=None,inline_river=None,
+                  rrfs_silent_skip=False):
     mode=mode or brief_mode(report,operational,reason,changes,now)
     periods=report['periods']
     period=periods['Days 1-7']
@@ -623,7 +624,7 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
             lines.append(warning)
     if risk_lines: lines.extend(risk_lines)
     elif not risk_changes and risk and lead!='WPC: '+risk+'.': lines.append(risk)
-    closing=product_line(snow_follow,river_follow,rrfs_ready or bool(rrfs_skip),operational,now,mode,report)
+    closing=product_line(snow_follow,river_follow,rrfs_ready or bool(rrfs_skip) or rrfs_silent_skip,operational,now,mode,report)
     if closing: lines.append(closing)
     if rrfs_skip: lines.append(rrfs_skip)
     return '\n'.join(lines)
@@ -843,23 +844,6 @@ def late_rrfs_skip_line(rrfs_end):
             "before the WPC outlook period.")
 
 
-def zero_rrfs_skip_line(rrfs_end, operational, now):
-    """Explain the model horizon, not the snowfall forecast for a later event."""
-    if not rrfs_end:
-        return ("No RRFS map or table: this model run shows no measurable totals at monitored locations. "
-                "That does not describe the full WPC or NWS outlook.")
-    end=dt(rrfs_end)
-    through=end.astimezone(ZoneInfo("America/Denver")).strftime("%a %-m/%-d at %-I:%M %p %Z")
-    windows=[value["window"] for value in operational.get("timing",{}).values()
-             if value.get("window") and dt(value["window"]["end"])>now]
-    if windows and all(dt(window["start"])>=end for window in windows):
-        snow=all(window.get("phase")=="snow" for window in windows)
-        return (f"No RRFS map or table: the verified run ends {through}, "
-                f"before the NWS {'snow' if snow else 'precipitation'} window.")
-    return ("No RRFS map or table: RRFS shows no measurable totals at monitored locations "
-            f"through {through}. This does not describe the full WPC or NWS outlook.")
-
-
 def late_signal_line(signal, rrfs_end):
     return (f"7-day heads-up: WPC shows {signal['average']:.2f} in countywide on average "
             f"and up to {signal['maximum']:.2f} in liquid equivalent "
@@ -907,12 +891,11 @@ def main():
         river_follow=river_notable(operational,changes,now)
         rrfs_ready=args.rrfs_ready and mode!='dry'
         rrfs_skip=late_rrfs_skip_line(rrfs_end) if late and not late_alert else None
-        if not late and os.getenv("RRFS_ZERO_TOTALS")=="true":
-            rrfs_skip=zero_rrfs_skip_line(rrfs_end,operational,now)
         river_text=river_brief(operational,changes,now,mode) if river_follow else ''
         inline_river=river_for_weather_lead(operational,changes,now,report,river_text)
         texts=[weather_brief(report,operational,reason,changes,now,mode,rrfs_ready or bool(late_alert),
-                            snow_follow,river_follow,late if late_alert else None,rrfs_skip,inline_river)]
+                            snow_follow,river_follow,late if late_alert else None,rrfs_skip,inline_river,
+                            rrfs_silent_skip=os.getenv("RRFS_ZERO_TOTALS")=="true")]
         for product in detail_order(mode,snow_follow,bool(river_text and not inline_river),operational,now,report):
             texts.append(river_text if product=='rivers' else
                          snow_brief(report,reason,now,rrfs_ready,args.rrfs_directory,args.rrfs_state))
