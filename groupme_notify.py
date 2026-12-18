@@ -277,16 +277,30 @@ def has_current_timing_change(town,changes):
 
 def timing_line(operational,now,changes=(),changed_only=False):
     windows=sorted(((town,value['window']) for town,value in operational.get('timing',{}).items()
-                    if value.get('window') and dt(value['window']['end'])>now
-                    and (not changed_only or has_current_timing_change(town,changes))),
+                    if value.get('window') and dt(value['window']['end'])>now),
                    key=lambda item:dt(item[1]['start']))
     if not windows: return None
-    end=dt(windows[0][1]['end'])
+    # A change selects an event, not a list of towns: the published timing
+    # must also include unchanged towns in that same overlapping window.
+    events=[]
+    end=None
+    for town,row in windows:
+        if end is None or dt(row['start'])>end:
+            events.append([])
+            end=dt(row['end'])
+        else:
+            end=max(end,dt(row['end']))
+        events[-1].append((town,row))
+    if changed_only:
+        windows=[(town,row) for event in events
+                 if any(has_current_timing_change(place,changes) for place,_ in event)
+                 for town,row in event]
+        if not windows: return None
+    else:
+        windows=events[0]
     groups={}
     included=[]
     for town,row in windows:
-        if not changed_only and dt(row['start'])>end: break
-        end=max(end,dt(row['end']))
         phase=row.get('phase')
         if phase not in ('snow','rain','rain or snow','wintry mix possible'):
             phase='precipitation'
