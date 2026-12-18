@@ -494,13 +494,13 @@ def test_reservoir_text_uses_realtime_gauges_not_computed_usbr_inflow():
     text=groupme_notify.river_brief(
         current,['Vallecito release increased 523 to 1,160 cfs',
                  'Lemon release increased 5 to 13 cfs'],NOW)
-    assert ('Vallecito: USBR 78% full · observed inflows 203 cfs '
-            '(Los Pinos 141 + Vallecito Creek 62) · downstream flow 1,410 cfs at LPVC2 · '
-            'observations through Mon 10/19 11:45 AM') in text
-    assert ('Lemon: USBR 82% full · observed inflow 33 cfs (Florida River 33) · '
-            'downstream flow 13 cfs at FRVC2') in text
+    assert 'Vallecito: USBR daily-average release increased 523 → 1,160 cfs' in text
+    assert 'downstream gauge 1,410 cfs observed Mon 10/19 11 AM' in text
+    assert 'Lemon: USBR daily-average release increased 5 → 13 cfs' in text
+    assert 'downstream gauge 13 cfs observed' in text
     assert '1,047' not in text and 'no flooding' not in text
-    assert 'release increased' not in text
+    info=groupme_notify.realtime_reservoir_line('vallecito', current['reservoirs']['vallecito'], current, NOW)
+    assert 'observed inflows 203 cfs (Los Pinos 141 + Vallecito Creek 62)' in info
 
 
 def test_reservoir_text_never_falls_back_to_computed_inflow():
@@ -511,8 +511,8 @@ def test_reservoir_text_never_falls_back_to_computed_inflow():
         'time':'2026-10-19T07:00:00Z'}}
     text=groupme_notify.river_brief(
         current,['Vallecito release increased 523 to 1,160 cfs'],NOW)
-    assert 'daily-average release 1,160 cfs' in text
-    assert 'real-time inflow/outflow gauges unavailable' in text
+    assert 'daily-average release increased 523 → 1,160 cfs' in text
+    assert 'downstream gauge' not in text
     assert '1,047' not in text
 
 
@@ -706,3 +706,18 @@ def test_river_text_reports_changed_flow_stage_and_timing_once(gauge, scenario):
         assert ("predates the drop" in text) == (gauge not in {"lpvc2", "frvc2"})
     if scenario == "peak shift":
         assert "peak previously" in text
+
+
+def test_reservoir_at_75_percent_does_not_trigger_but_release_change_does():
+    prior={"name":"Vallecito","percent_full":75,"inflow_cfs":261,"release_cfs":323,
+           "time":NOW.isoformat()}
+    current={**prior,"release_cfs":212}
+    def snapshot(row):
+        return {"reservoirs":{"vallecito":row}}
+    assert not groupme_notify.reservoir_signal(current)
+    assert not compare(snapshot(prior),snapshot(prior),NOW)
+    changes=compare(snapshot(current),snapshot(prior),NOW)
+    assert changes == ["Vallecito release decreased 323 to 212 cfs"]
+    text=groupme_notify.river_brief(snapshot(current),changes,NOW)
+    assert "daily-average release decreased 323 → 212 cfs" in text
+    assert "75%" not in text
