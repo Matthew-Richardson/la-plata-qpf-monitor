@@ -60,3 +60,24 @@ def test_river_led_post_groups_shifted_towns_and_explains_verified_skip(monkeypa
     assert "NWS timing:" not in text
     assert "Current RRFS map/table unavailable" not in text
     assert "verified model run ends late Saturday night, before the WPC outlook period" in text
+
+
+def test_changed_event_still_describes_unchanged_town():
+    now = datetime.fromisoformat("2026-12-17T18:28:00-07:00")
+    timing = {
+        town: {"window": dict(start="2026-12-21T17:00:00-07:00",
+                              end=f"2026-12-22T{hour:02d}:00:00-07:00",
+                              phase="snow", open_end=False)}
+        for town, hour in {"Durango": 5, "Bayfield": 11, "Ignacio": 5}.items()
+    }
+    changes = [f"{town} NWS timing: prior window → current window"
+               for town in ("Bayfield", "Ignacio")]
+    text = timing_line({"timing": timing}, now, changes, changed_only=True)
+    assert text == (
+        "NWS: Snow likely Monday evening, with the higher-chance window into "
+        "early Tuesday morning near Durango and Ignacio and Tuesday morning near Bayfield."
+    )
+    # A different, unchanged storm shouldn't be pulled into the timing update.
+    timing["Durango"]["window"].update(start="2026-12-20T17:00:00-07:00",
+                                      end="2026-12-21T05:00:00-07:00")
+    assert "Durango" not in timing_line({"timing": timing}, now, changes, changed_only=True)
