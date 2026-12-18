@@ -83,18 +83,15 @@ def test_changed_event_still_describes_unchanged_town():
     assert "Durango" not in timing_line({"timing": timing}, now, changes, changed_only=True)
 
 
-def test_zero_rrfs_skip_explains_coverage_before_the_snow_window():
+def test_zero_rrfs_skip_does_not_add_map_commentary():
     now = datetime.fromisoformat("2026-12-17T18:28:00-07:00")
-    snow = {"timing": {"Durango": {"window": {
-        "start": "2026-12-21T17:00:00-07:00",
-        "end": "2026-12-22T05:00:00-07:00", "phase": "snow",
-    }}}}
-    line = groupme_notify.zero_rrfs_skip_line("2026-12-21T06:00:00Z", snow, now)
-    assert line == (
-        "No RRFS map or table: the verified run ends Sun 12/20 at 11:00 PM MST, "
-        "before the NWS snow window."
-    )
-    overlap = groupme_notify.zero_rrfs_skip_line("2026-12-22T06:00:00Z", snow, now)
-    assert "through Mon 12/21 at 11:00 PM MST" in overlap
-    assert "before the NWS" not in overlap and "full WPC or NWS outlook" in overlap
-    assert "verified run ends" not in groupme_notify.zero_rrfs_skip_line(None, snow, now)
+    periods = {
+        label: dict(average_in=0.21 if label == "Days 4-5" else 0,
+                    valid_period=["2026-12-17T12:00:00Z", "2026-12-24T12:00:00Z"])
+        for label in ("Day 1", "Day 2", "Day 3", "Days 4-5", "Days 6-7", "Days 1-7")
+    }
+    args = ({"periods": periods}, {}, "Forecast update", [], now)
+    silent = groupme_notify.weather_brief(*args, mode="storm tracking", rrfs_silent_skip=True)
+    assert "0.21" in silent and "RRFS map" not in silent
+    failed = groupme_notify.weather_brief(*args, mode="storm tracking")
+    assert "Current RRFS map/table unavailable." in failed
