@@ -2,8 +2,10 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import numpy as np
 from shapely.geometry import box
-from snow_monitor import analyze
-from groupme_notify import decide, message
+from snow_monitor import analyze, snow_features, snow_report
+from groupme_notify import decide, essentially_no_moisture, message, weather_brief
+from operational_monitor import warning_changes
+import pytest
 
 def synthetic(q=0.1,snow=False):
     p={x:{"average_in":q,"valid_period":["2026-10-08 12:00:00","2026-10-09 12:00:00"]} for x in ("Day 1","Day 2","Day 3","Days 4-5","Days 6-7")}
@@ -54,3 +56,46 @@ def test_snow_change_says_increased_or_decreased():
 def test_snow_message_fallback():
     msg=message(synthetic(snow=True),"Snow guidance increased")
     assert '40–69% for 4+"' in msg and "\n" in msg
+
+def test_wpc_snow_query_does_not_send_pagination_parameters(monkeypatch):
+    feature={"geometry":box(0,0,1,1).__geo_interface__}
+    def fetch(url,params):
+        assert url.endswith("/query")
+        assert "resultOffset" not in params and "resultRecordCount" not in params
+        assert params["f"]=="geojson"
+        return {"type":"FeatureCollection","features":[feature]}
+    monkeypatch.setattr("snow_monitor.fetch",fetch)
+    assert snow_features("snow/1",{"where":"1=1"})==[feature]
+    monkeypatch.setattr("snow_monitor.fetch",lambda *a: {
+        "type":"FeatureCollection","features":[feature],"properties":{"exceededTransferLimit":True}})
+    with pytest.raises(RuntimeError,match="transfer limit"):
+        snow_features("snow/1",{})
+
+
+def test_snow_service_failure_preserves_last_comparison_and_advisory(capsys):
+    now=datetime(2026,10,8,19,tzinfo=ZoneInfo("America/Denver"))
+    forecast=synthetic(snow=True)
+    _,prior=decide(forecast,{},now=now)
+    def analysis():
+        raise RuntimeError("Pagination is not supported.")
+    failed=synthetic(q=0)
+    failed["snow"]=snow_report(analysis)
+    assert failed["snow"]["unavailable"] and not failed["snow"]["active"]
+    assert "Pagination is not supported" in capsys.readouterr().out
+    reason,state=decide(failed,{**prior,"dry_streak":1},now=now)
+    assert reason is None and state["status"]=="wet" and state["dry_streak"]==0
+    assert state["snow_signature"]==prior["snow_signature"]
+    assert state["snow_point_signature"]==prior["snow_point_signature"]
+    assert state["snow_elevation_signature"]==prior["snow_elevation_signature"]
+    assert not essentially_no_moisture(failed)
+    assert decide(forecast,state,now=now)[0] is None
+    alerts={"nws":{"alerts":[{
+        "event":"Winter Weather Advisory","where":"Southwest San Juan Mountains",
+        "impact":"Blowing snow may reduce visibility.",
+        "start":"2026-10-09T01:00:00Z","end":"2026-10-10T00:00:00Z"}]}}
+    changes=warning_changes(alerts,{},now)
+    assert len(changes)==1
+    assert not warning_changes(alerts,alerts,now)
+    brief=weather_brief(failed,alerts,"River / flood / timing change",changes,now)
+    assert "Summary: NWS Winter Weather Advisory" in brief
+    assert "WPC snowfall probabilities unavailable." in brief

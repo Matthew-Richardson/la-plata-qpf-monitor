@@ -6,7 +6,7 @@ from PIL import Image
 import requests
 from shapely import contains_xy
 from shapely.geometry import Point, shape
-from qpf_monitor import county, features
+from qpf_monitor import county, fetch
 
 SNOW="https://mapservices.weather.noaa.gov/vector/rest/services/precip/wpc_prob_winter_precip/MapServer"
 ELEVATION="https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"
@@ -70,7 +70,27 @@ def point_rows(polygons_by_day,points=SNOW_POINTS):
         result[item["name"]]=days
     return result
 
-def analyze(geom,query=features,elevation=elevation_grid,points=SNOW_POINTS):
+def snow_features(url, params):
+    """WPC snowfall layers reject resultOffset/resultRecordCount."""
+    doc=fetch(url+"/query",{**params,"f":"geojson"})
+    if doc.get("type")!="FeatureCollection" or not isinstance(doc.get("features"),list):
+        raise RuntimeError("Expected snowfall GeoJSON from "+url)
+    if doc.get("exceededTransferLimit") or doc.get("properties",{}).get("exceededTransferLimit"):
+        raise RuntimeError("Snowfall response exceeded the transfer limit: "+url)
+    return doc["features"]
+
+
+def snow_report(analysis):
+    """A failed optional source is unavailable, not an empty valid forecast."""
+    try:
+        return analysis()
+    except (requests.RequestException, RuntimeError, ValueError, KeyError, TypeError, OSError) as exc:
+        print(f"::warning::WPC snowfall probabilities unavailable: {exc}")
+        return {"source":SNOW,"active":False,"unavailable":True,
+                "periods":{},"point_probabilities":{},"elevation_bands":{}}
+
+
+def analyze(geom,query=snow_features,elevation=elevation_grid,points=SNOW_POINTS):
     bbox=",".join(str(n) for n in geom.bounds)
     periods={}; polygons_by_day={}
     for day,layers in LAYERS.items():
@@ -102,11 +122,13 @@ def analyze(geom,query=features,elevation=elevation_grid,points=SNOW_POINTS):
 
 def main():
     file=Path("data/latest.json"); report=json.loads(file.read_text())
-    snow=analyze(county()); report["snow"]=snow
+    snow=snow_report(lambda: analyze(county())); report["snow"]=snow
     file.write_text(json.dumps(report,indent=2)+"\n")
     md=Path("data/latest.md")
     lines=["","## WPC Day 1–3 snowfall probability by elevation",""]
-    if snow["active"]:
+    if snow.get("unavailable"):
+        lines.append("Current WPC snowfall probabilities unavailable; see run log. NWS forecast and advisory checks continue.")
+    elif snow["active"]:
         lines.extend(["","### Named-point probabilities",""])
         for name,days in snow["point_probabilities"].items():
             for day,rows in days.items():

@@ -368,13 +368,14 @@ def collect(now=None):
     return result
 
 def warning_changes(current, previous, now):
-    """Detect new warnings and meaningful updates, not routine NWS reissuances."""
+    """Detect new warnings and winter weather advisories, not routine reissuances."""
     prior = previous.get("nws", {}).get("alerts", [])
     def norm(text):
         return " ".join(re.findall(r"\w+", (text or "").lower()))
     changes = []
     for alert in current.get("nws", {}).get("alerts", []):
-        if not alert["event"].lower().endswith("warning") or dt(alert["end"]) <= now:
+        event=alert["event"].lower()
+        if not (event.endswith("warning") or event=="winter weather advisory") or dt(alert["end"])<=now:
             continue
         tracking = set(alert.get("tracking", []))
         same_event = [

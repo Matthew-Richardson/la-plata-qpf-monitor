@@ -60,6 +60,8 @@ def totals(r):
 
 def essentially_no_moisture(report):
     """True only when the seven-day liquid/snow signal is negligible countywide."""
+    if report.get("snow",{}).get("unavailable"):
+        return False
     values=totals(report)
     return (values["county"]<0.10
             and report["periods"]["Days 1-7"]["max_in"]<0.25
@@ -77,9 +79,10 @@ def decide(report,state,force=False,now=None):
     t=totals(report)
     snow=report.get("snow",{})
     snow_signature=snow_summary(snow)
-    snow_active=bool(snow_signature)
+    snow_available=not snow.get("unavailable",False)
+    snow_active=snow_available and bool(snow_signature)
     wet=t["county"]>=0.50 or any(t[n]>=1.00 for n in WATCHED) or snow_active
-    dry=t["county"]<0.25 and all(t[n]<0.50 for n in WATCHED) and not snow_active
+    dry=snow_available and t["county"]<0.25 and all(t[n]<0.50 for n in WATCHED) and not snow_active
     streak=(state.get("dry_streak",0)+1) if dry else 0
     previous=state.get("status","dry")
     status="wet" if wet else ("dry" if previous=="wet" and streak>=2 else previous)
@@ -102,7 +105,7 @@ def decide(report,state,force=False,now=None):
     # reports, so an unseen elevation-only change cannot create a point alert.
     elevation_changed=(not point_signature and "snow_elevation_signature" in state
                        and previous_elevation!=elevation_signature)
-    snow_changed=previous_snow!=snow_signature or elevation_changed or points_changed
+    snow_changed=snow_available and (previous_snow!=snow_signature or elevation_changed or points_changed)
     if status=="wet":
         if previous!="wet": reason="Wet pattern detected"
         elif dry: reason=None  # wait for second dry forecast before declaring pattern over
@@ -122,11 +125,11 @@ def decide(report,state,force=False,now=None):
     elif previous=="wet": reason=DRY_TRANSITION
     if force and not reason:
         reason="Manual status: "+("No material changes" if status=="wet" else "Dry pattern; monitoring continues")
-    next_state={**state,"status":status,"dry_streak":streak,
-                "qpf_area_schema":schema,
-                "snow_signature":[list(x) for x in snow_signature],
-                "snow_point_signature":[list(x) for x in point_signature],
-                "snow_elevation_signature":[list(x) for x in elevation_signature]}
+    next_state={**state,"status":status,"dry_streak":streak,"qpf_area_schema":schema}
+    if snow_available:
+        next_state.update(snow_signature=[list(x) for x in snow_signature],
+                          snow_point_signature=[list(x) for x in point_signature],
+                          snow_elevation_signature=[list(x) for x in elevation_signature])
     if state.get("qpf_area_schema")!=schema and status=="wet":
         next_state["last_alert_totals"]=t
     if reason:
@@ -624,6 +627,8 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
     if risk_lines: lines.extend(risk_lines)
     elif not risk_changes and risk and lead!='WPC: '+risk+'.': lines.append(risk)
     closing=product_line(snow_follow,river_follow,rrfs_ready or bool(rrfs_skip) or rrfs_silent_skip,operational,now,mode,report)
+    if report.get("snow",{}).get("unavailable"):
+        lines.append("WPC snowfall probabilities unavailable.")
     if closing: lines.append(closing)
     if rrfs_skip: lines.append(rrfs_skip)
     return '\n'.join(lines)
