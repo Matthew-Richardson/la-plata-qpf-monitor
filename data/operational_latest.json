@@ -2,29 +2,29 @@
   "rivers": {
     "drgc2": {
       "cfs": 468,
-      "time": "2026-12-20T10:00:00Z",
+      "time": "2026-12-20T16:00:00Z",
       "category": "below action",
       "stage_ft": 2.75,
       "issued": "2026-12-19T15:33:00Z",
       "at_horizon": false,
       "observed": false,
       "forecast_hazard": false,
-      "baseline_cfs": 441,
-      "baseline_time": "2026-12-20T00:30:00Z",
+      "baseline_cfs": 454,
+      "baseline_time": "2026-12-20T14:30:00Z",
       "baseline_category": "below action",
       "baseline_source": "observed"
     },
     "vnbc2": {
-      "cfs": 53,
-      "time": "2026-12-20T02:00:00Z",
+      "cfs": 52,
+      "time": "2026-12-20T16:00:00Z",
       "category": "undefined",
-      "stage_ft": 1.15,
+      "stage_ft": 1.14,
       "issued": "2026-12-19T15:33:00Z",
       "at_horizon": false,
       "observed": false,
       "forecast_hazard": false,
-      "baseline_cfs": 52,
-      "baseline_time": "2026-12-20T00:45:00Z",
+      "baseline_cfs": 43,
+      "baseline_time": "2026-12-20T13:45:00Z",
       "baseline_category": "undefined",
       "baseline_source": "observed"
     },
@@ -37,8 +37,8 @@
       "at_horizon": false,
       "observed": false,
       "forecast_hazard": false,
-      "baseline_cfs": 133,
-      "baseline_time": "2026-12-20T00:45:00Z",
+      "baseline_cfs": 113,
+      "baseline_time": "2026-12-20T13:45:00Z",
       "baseline_category": "undefined",
       "baseline_source": "observed"
     },
@@ -52,7 +52,7 @@
       "observed": false,
       "forecast_hazard": false,
       "baseline_cfs": 198,
-      "baseline_time": "2026-12-20T00:45:00Z",
+      "baseline_time": "2026-12-20T13:45:00Z",
       "baseline_category": "below action",
       "baseline_source": "observed",
       "baseline_stage_ft": 3.2
@@ -66,23 +66,23 @@
       "at_horizon": false,
       "observed": false,
       "forecast_hazard": false,
-      "baseline_cfs": 18,
-      "baseline_time": "2026-12-20T00:30:00Z",
+      "baseline_cfs": 17,
+      "baseline_time": "2026-12-20T14:30:00Z",
       "baseline_category": "below action",
       "baseline_source": "observed"
     },
     "fric2": {
-      "cfs": 29,
-      "time": "2026-12-20T00:45:00Z",
+      "cfs": 27,
+      "time": "2026-12-20T14:15:00Z",
       "category": "below action",
-      "stage_ft": 1.7,
-      "issued": "2026-12-20T00:45:00Z",
+      "stage_ft": 1.68,
+      "issued": "2026-12-20T14:15:00Z",
       "at_horizon": false,
       "observed": true
     },
     "frvc2": {
       "cfs": 12,
-      "time": "2026-12-20T02:00:00Z",
+      "time": "2026-12-20T16:00:00Z",
       "category": "below action",
       "stage_ft": 1.84,
       "issued": "2026-12-19T15:33:00Z",
@@ -90,19 +90,13 @@
       "observed": false,
       "forecast_hazard": false,
       "baseline_cfs": 13,
-      "baseline_time": "2026-12-20T00:30:00Z",
+      "baseline_time": "2026-12-20T14:30:00Z",
       "baseline_category": "below action",
       "baseline_source": "observed",
       "baseline_stage_ft": 1.86
     }
   },
   "outlooks": {
-    "2026-12-20T12:00:00+00:00": {
-      "level": 0,
-      "start": "2026-12-19T12:00:00+00:00",
-      "end": "2026-12-20T12:00:00+00:00",
-      "issued": null
-    },
     "2026-12-21T12:00:00+00:00": {
       "level": 0,
       "start": "2026-12-20T12:00:00+00:00",
@@ -126,6 +120,12 @@
       "start": "2026-12-23T12:00:00+00:00",
       "end": "2026-12-24T12:00:00+00:00",
       "issued": null
+    },
+    "2026-12-25T12:00:00+00:00": {
+      "level": 0,
+      "start": "2026-12-24T12:00:00+00:00",
+      "end": "2026-12-25T12:00:00+00:00",
+      "issued": null
     }
   },
   "timing": {
@@ -136,16 +136,16 @@
         "open_end": false,
         "phase": "snow"
       },
-      "issued": "2026-12-19T21:52:31+00:00"
+      "issued": "2026-12-20T14:37:08+00:00"
     },
     "Bayfield": {
       "window": {
-        "start": "2026-12-21T17:00:00-07:00",
+        "start": "2026-12-21T23:00:00-07:00",
         "end": "2026-12-22T11:00:00-07:00",
         "open_end": false,
         "phase": "snow"
       },
-      "issued": "2026-12-19T21:52:31+00:00"
+      "issued": "2026-12-20T14:37:08+00:00"
     },
     "Ignacio": {
       "window": {
@@ -154,28 +154,55 @@
         "open_end": false,
         "phase": "snow"
       },
-      "issued": "2026-12-19T21:52:31+00:00"
+      "issued": "2026-12-20T14:37:08+00:00"
     }
   },
   "reservoirs": {
+    "vallecito": {
+      "name": "Vallecito",
+      "time": "2026-12-19T07:00:00+00:00",
+      "storage_af": 97480,
+      "capacity_af": 129700,
+      "percent_full": 75,
+      "headroom_af": 32220,
+      "inflow_cfs": 187,
+      "release_cfs": 198,
+      "provisional": true
+    },
     "lemon": {
       "name": "Lemon",
-      "time": "2026-12-18T07:00:00+00:00",
-      "storage_af": 32874,
+      "time": "2026-12-19T07:00:00+00:00",
+      "storage_af": 32931,
       "capacity_af": 40146,
       "percent_full": 82,
-      "headroom_af": 7272,
-      "inflow_cfs": 40,
-      "release_cfs": 48,
+      "headroom_af": 7215,
+      "inflow_cfs": 42,
+      "release_cfs": 13,
       "provisional": true
     }
   },
   "nws": {
     "discussion": null,
-    "alerts": []
+    "alerts": [
+      {
+        "event": "Winter Weather Advisory",
+        "where": "Northwest San Juan Mountains and Southwest San Juan Mountains",
+        "tracking": [
+          "KGJT.WW.Y.0024"
+        ],
+        "zones": [
+          "COZ018",
+          "COZ019"
+        ],
+        "severity": "Moderate",
+        "impact": "Travel could be very difficult.",
+        "start": "2026-12-21T17:00:00-07:00",
+        "end": "2026-12-22T17:00:00-07:00",
+        "issued": "2026-12-19T22:29:00-07:00",
+        "source": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.49ca942b27c2a2ac64a293d79dbe8e8745531555.003.1"
+      }
+    ]
   },
-  "errors": [
-    "reservoirs/vallecito: HTTPSConnectionPool(host='www.usbr.gov', port=443): Max retries exceeded with url: /rsvrWater/rsv40Day.html?reservoirtype=Reservoir&siteid=933 (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.usbr.gov', port=443) at 0x7f185eccaba0>, 'Connection to www.usbr.gov timed out. (connect timeout=30)'))"
-  ],
-  "checked": "2026-12-20T01:30:24.479864+00:00"
+  "errors": [],
+  "checked": "2026-12-20T15:08:33.346224+00:00"
 }
