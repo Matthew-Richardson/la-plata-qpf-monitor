@@ -1,17 +1,29 @@
 {
-  "run_url": "https://github.com/Matthew-Richardson/la-plata-qpf-monitor/actions/runs/50493818381",
+  "run_url": "https://github.com/Matthew-Richardson/la-plata-qpf-monitor/actions/runs/50565060216",
   "run_attempt": 1,
-  "commit": "82b0a7d1d082e590773c7af2848bd3a9fde6ac7c",
+  "commit": "0d164519abc6435a9753754bfcc4cbbb9509e04f",
   "messages": [
     {
       "kind": "weather_text",
-      "text": "LPC WEATHER | Sat 12/19, 6:37 AM MST\nSummary: WPC: Accumulating snow possible in the high country (Mon 12/21 5 AM–Tue 12/22 5 AM).\nNWS: Rain or snow likely Monday evening into early Tuesday morning near Durango and Ignacio. Snow likely Monday evening into early Tuesday morning near Bayfield.\nWPC county-average precipitation (liquid equivalent): Days 1–3 (Sat 12/19–Tue 12/22): 0.11\" | Days 4–5 (Tue 12/22–Thu 12/24): 0.01\" | Days 6–7 (Thu 12/24–Sat 12/26): 0.00\"\nCurrent RRFS map/table unavailable.",
+      "text": "LPC WEATHER | Sat 12/19, 6:30 PM MST\nSummary: WPC: Accumulating snow possible in the high country (Mon 12/21 5 PM–Tue 12/22 5 PM).\nNWS: Snow likely Monday evening, with the higher-chance window into early Tuesday morning near Durango and Tuesday morning near Bayfield. Snow likely late Monday night into early Tuesday morning near Ignacio.\nWPC county-average precipitation (liquid equivalent): Days 1–3 (Sat 12/19–Tue 12/22): 0.14\" | Days 4–5 (Tue 12/22–Thu 12/24): 0.00\" | Days 6–7 (Thu 12/24–Sat 12/26): 0.00\"",
       "status": "accepted",
       "http_status": 202
     },
     {
       "kind": "weather_text",
-      "text": "LPC SNOW | Sat 12/19, 6:37 AM MST\nTrend (WPC): New snow signal.\nWPC local odds | Mon 12/21 5 AM–Tue 12/22 5 AM: Valleys: 10–39% for 4+\" · Foothills / High country: 40–69% for 4+\"",
+      "text": "LPC SNOW | Sat 12/19, 6:30 PM MST\nTrend (WPC): Increased.\nRRFS 84h model: basin precip/rain increased; modeled snow highest Kennebec Pass 6.2\".\nWPC local odds | Mon 12/21 5 PM–Tue 12/22 5 PM: Valleys: 40–69% for 4+\" · Foothills / High country: 70%+ for 4+\"",
+      "status": "accepted",
+      "http_status": 202
+    },
+    {
+      "kind": "rrfs_caption",
+      "text": "RRFS 84h totals: Increased.",
+      "status": "accepted",
+      "http_status": 202
+    },
+    {
+      "kind": "rrfs_caption",
+      "text": "RRFS daily period totals; arrows show change from the previous model run.",
       "status": "accepted",
       "http_status": 202
     }
