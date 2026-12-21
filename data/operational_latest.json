@@ -1,99 +1,73 @@
 {
   "rivers": {
     "drgc2": {
-      "cfs": 468,
-      "time": "2026-12-20T16:00:00Z",
+      "cfs": 441,
+      "time": "2026-12-21T00:30:00Z",
       "category": "below action",
-      "stage_ft": 2.75,
-      "issued": "2026-12-19T15:33:00Z",
+      "stage_ft": 2.71,
+      "issued": "2026-12-21T00:30:00Z",
       "at_horizon": false,
-      "observed": false,
-      "forecast_hazard": false,
-      "baseline_cfs": 454,
-      "baseline_time": "2026-12-20T14:30:00Z",
-      "baseline_category": "below action",
-      "baseline_source": "observed"
+      "observed": true,
+      "forecast_unavailable": "no future river forecast"
     },
     "vnbc2": {
-      "cfs": 52,
-      "time": "2026-12-20T16:00:00Z",
+      "cfs": 48,
+      "time": "2026-12-21T00:45:00Z",
       "category": "undefined",
-      "stage_ft": 1.14,
-      "issued": "2026-12-19T15:33:00Z",
+      "stage_ft": 1.09,
+      "issued": "2026-12-21T00:45:00Z",
       "at_horizon": false,
-      "observed": false,
-      "forecast_hazard": false,
-      "baseline_cfs": 43,
-      "baseline_time": "2026-12-20T13:45:00Z",
-      "baseline_category": "undefined",
-      "baseline_source": "observed"
+      "observed": true,
+      "forecast_unavailable": "no future river forecast"
     },
     "lpac2": {
-      "cfs": 101,
-      "time": "2026-12-21T10:00:00Z",
+      "cfs": 127,
+      "time": "2026-12-21T00:45:00Z",
       "category": "undefined",
-      "stage_ft": 3.77,
-      "issued": "2026-12-19T15:33:00Z",
+      "stage_ft": 3.88,
+      "issued": "2026-12-21T00:45:00Z",
       "at_horizon": false,
-      "observed": false,
-      "forecast_hazard": false,
-      "baseline_cfs": 113,
-      "baseline_time": "2026-12-20T13:45:00Z",
-      "baseline_category": "undefined",
-      "baseline_source": "observed"
+      "observed": true,
+      "forecast_unavailable": "no future river forecast"
     },
     "lpvc2": {
-      "cfs": 400,
-      "time": "2026-12-21T12:00:00Z",
+      "cfs": 198,
+      "time": "2026-12-21T00:45:00Z",
       "category": "below action",
-      "stage_ft": 3.73,
-      "issued": "2026-12-19T15:33:00Z",
+      "stage_ft": 3.2,
+      "issued": "2026-12-21T00:45:00Z",
       "at_horizon": false,
-      "observed": false,
-      "forecast_hazard": false,
-      "baseline_cfs": 198,
-      "baseline_time": "2026-12-20T13:45:00Z",
-      "baseline_category": "below action",
-      "baseline_source": "observed",
-      "baseline_stage_ft": 3.2
+      "observed": true,
+      "forecast_unavailable": "no future river forecast"
     },
     "lphc2": {
-      "cfs": 20,
-      "time": "2026-12-21T06:00:00Z",
+      "cfs": 17,
+      "time": "2026-12-21T00:30:00Z",
       "category": "below action",
-      "stage_ft": 3.54,
-      "issued": "2026-12-19T15:33:00Z",
+      "stage_ft": 3.5,
+      "issued": "2026-12-21T00:30:00Z",
       "at_horizon": false,
-      "observed": false,
-      "forecast_hazard": false,
-      "baseline_cfs": 17,
-      "baseline_time": "2026-12-20T14:30:00Z",
-      "baseline_category": "below action",
-      "baseline_source": "observed"
+      "observed": true,
+      "forecast_unavailable": "no future river forecast"
     },
     "fric2": {
       "cfs": 27,
-      "time": "2026-12-20T14:15:00Z",
+      "time": "2026-12-21T00:45:00Z",
       "category": "below action",
       "stage_ft": 1.68,
-      "issued": "2026-12-20T14:15:00Z",
+      "issued": "2026-12-21T00:45:00Z",
       "at_horizon": false,
       "observed": true
     },
     "frvc2": {
-      "cfs": 12,
-      "time": "2026-12-20T16:00:00Z",
+      "cfs": 13,
+      "time": "2026-12-21T00:30:00Z",
       "category": "below action",
-      "stage_ft": 1.84,
-      "issued": "2026-12-19T15:33:00Z",
+      "stage_ft": 1.86,
+      "issued": "2026-12-21T00:30:00Z",
       "at_horizon": false,
-      "observed": false,
-      "forecast_hazard": false,
-      "baseline_cfs": 13,
-      "baseline_time": "2026-12-20T14:30:00Z",
-      "baseline_category": "below action",
-      "baseline_source": "observed",
-      "baseline_stage_ft": 1.86
+      "observed": true,
+      "forecast_unavailable": "no future river forecast"
     }
   },
   "outlooks": {
@@ -131,21 +105,21 @@
   "timing": {
     "Durango": {
       "window": {
-        "start": "2026-12-21T17:00:00-07:00",
+        "start": "2026-12-21T23:00:00-07:00",
         "end": "2026-12-22T05:00:00-07:00",
         "open_end": false,
         "phase": "snow"
       },
-      "issued": "2026-12-20T14:37:08+00:00"
+      "issued": "2026-12-21T00:51:59+00:00"
     },
     "Bayfield": {
       "window": {
         "start": "2026-12-21T23:00:00-07:00",
-        "end": "2026-12-22T11:00:00-07:00",
+        "end": "2026-12-22T05:00:00-07:00",
         "open_end": false,
         "phase": "snow"
       },
-      "issued": "2026-12-20T14:37:08+00:00"
+      "issued": "2026-12-21T00:51:59+00:00"
     },
     "Ignacio": {
       "window": {
@@ -154,7 +128,7 @@
         "open_end": false,
         "phase": "snow"
       },
-      "issued": "2026-12-20T14:37:08+00:00"
+      "issued": "2026-12-21T00:51:59+00:00"
     }
   },
   "reservoirs": {
@@ -195,14 +169,21 @@
           "COZ019"
         ],
         "severity": "Moderate",
-        "impact": "Travel could be very difficult.",
+        "impact": "Travel could become difficult at times.",
         "start": "2026-12-21T17:00:00-07:00",
         "end": "2026-12-22T17:00:00-07:00",
-        "issued": "2026-12-19T22:29:00-07:00",
-        "source": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.49ca942b27c2a2ac64a293d79dbe8e8745531555.003.1"
+        "issued": "2026-12-20T11:33:00-07:00",
+        "source": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ad9909c608ed4c4a33780f8733e48c494f39735a.003.1"
       }
     ]
   },
-  "errors": [],
-  "checked": "2026-12-20T15:08:33.346224+00:00"
+  "errors": [
+    "rivers/drgc2: no future river forecast; fresh observation retained",
+    "rivers/vnbc2: no future river forecast; fresh observation retained",
+    "rivers/lpac2: no future river forecast; fresh observation retained",
+    "rivers/lpvc2: no future river forecast; fresh observation retained",
+    "rivers/lphc2: no future river forecast; fresh observation retained",
+    "rivers/frvc2: no future river forecast; fresh observation retained"
+  ],
+  "checked": "2026-12-21T01:35:20.442640+00:00"
 }

@@ -1,14 +1,14 @@
 {
   "status": "wet",
   "dry_streak": 0,
-  "last_sent_at": "2026-12-20T08:08:33.346224-07:00",
+  "last_sent_at": "2026-12-20T18:35:20.442640-07:00",
   "last_alert_totals": {
-    "county": 0.109,
+    "county": 0.081,
     "Vallecito": 0.25,
-    "Los Pinos": 0.249,
-    "Lemon": 0.25,
-    "Animas": 0.234,
-    "La Plata": 0.225
+    "Los Pinos": 0.237,
+    "Lemon": 0.221,
+    "Animas": 0.184,
+    "La Plata": 0.19
   },
   "unchanged_day": "2026-11-29",
   "snow_signature": [
@@ -16,11 +16,6 @@
       "Day 2",
       4,
       40
-    ],
-    [
-      "Day 3",
-      4,
-      10
     ]
   ],
   "snow_elevation_signature": [
@@ -37,19 +32,13 @@
       40
     ],
     [
-      "Day 3",
-      "7,000\u20139,000 ft",
-      4,
-      10
-    ],
-    [
-      "Day 3",
-      "Above 9,000 ft",
+      "Day 2",
+      "Below 7,000 ft",
       4,
       10
     ]
   ],
-  "wet_update_slot": "2026-12-20 AM",
+  "wet_update_slot": "2026-12-20 PM",
   "operational": {
     "rivers": {
       "drgc2": {
@@ -110,10 +99,10 @@
       },
       "fric2": {
         "cfs": 27,
-        "time": "2026-12-20T14:15:00Z",
+        "time": "2026-12-21T00:45:00Z",
         "category": "below action",
         "stage_ft": 1.68,
-        "issued": "2026-12-20T14:15:00Z",
+        "issued": "2026-12-21T00:45:00Z",
         "at_horizon": false,
         "observed": true
       },
@@ -127,7 +116,7 @@
         "observed": false,
         "forecast_hazard": false,
         "baseline_cfs": 198,
-        "baseline_time": "2026-12-20T13:45:00Z",
+        "baseline_time": "2026-12-21T00:45:00Z",
         "baseline_category": "below action",
         "baseline_source": "observed",
         "baseline_stage_ft": 3.2
@@ -142,7 +131,7 @@
         "observed": false,
         "forecast_hazard": false,
         "baseline_cfs": 13,
-        "baseline_time": "2026-12-20T14:30:00Z",
+        "baseline_time": "2026-12-21T00:30:00Z",
         "baseline_category": "below action",
         "baseline_source": "observed",
         "baseline_stage_ft": 1.86
@@ -543,21 +532,21 @@
     "timing": {
       "Durango": {
         "window": {
-          "start": "2026-12-21T17:00:00-07:00",
+          "start": "2026-12-21T23:00:00-07:00",
           "end": "2026-12-22T05:00:00-07:00",
           "open_end": false,
           "phase": "snow"
         },
-        "issued": "2026-12-20T14:37:08+00:00"
+        "issued": "2026-12-21T00:51:59+00:00"
       },
       "Bayfield": {
         "window": {
           "start": "2026-12-21T23:00:00-07:00",
-          "end": "2026-12-22T11:00:00-07:00",
+          "end": "2026-12-22T05:00:00-07:00",
           "open_end": false,
           "phase": "snow"
         },
-        "issued": "2026-12-20T14:37:08+00:00"
+        "issued": "2026-12-21T00:51:59+00:00"
       },
       "Ignacio": {
         "window": {
@@ -566,7 +555,7 @@
           "open_end": false,
           "phase": "snow"
         },
-        "issued": "2026-12-20T14:37:08+00:00"
+        "issued": "2026-12-21T00:51:59+00:00"
       }
     },
     "reservoirs": {
@@ -606,11 +595,11 @@
             "COZ019"
           ],
           "severity": "Moderate",
-          "impact": "Travel could be very difficult.",
+          "impact": "Travel could become difficult at times.",
           "start": "2026-12-21T17:00:00-07:00",
           "end": "2026-12-22T17:00:00-07:00",
-          "issued": "2026-12-19T22:29:00-07:00",
-          "source": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.49ca942b27c2a2ac64a293d79dbe8e8745531555.003.1"
+          "issued": "2026-12-20T11:33:00-07:00",
+          "source": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ad9909c608ed4c4a33780f8733e48c494f39735a.003.1"
         }
       ]
     }
@@ -873,7 +862,7 @@
       "Day 2",
       "Hesperus",
       4,
-      10
+      0
     ],
     [
       "Day 2",
@@ -927,7 +916,7 @@
       "Day 2",
       "Lemon",
       4,
-      0
+      10
     ],
     [
       "Day 2",
@@ -963,7 +952,7 @@
       "Day 2",
       "Vallecito",
       4,
-      0
+      10
     ],
     [
       "Day 2",
@@ -1017,7 +1006,7 @@
       "Day 3",
       "Chicago Basin",
       4,
-      10
+      0
     ],
     [
       "Day 3",
