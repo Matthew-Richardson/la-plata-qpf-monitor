@@ -1,17 +1,29 @@
 {
-  "run_url": "https://github.com/Matthew-Richardson/la-plata-qpf-monitor/actions/runs/50945297862",
+  "run_url": "https://github.com/Matthew-Richardson/la-plata-qpf-monitor/actions/runs/51070509823",
   "run_attempt": 1,
-  "commit": "cadad342f3d65f6f226b66974eaa09b16f41a5fb",
+  "commit": "039c9d7534a4960219edeca1d111c1bc6808db17",
   "messages": [
     {
       "kind": "weather_text",
-      "text": "LPC WEATHER | Mon 12/21, 6:33 PM MST\nSummary: NWS Winter Weather Advisory for Northwest San Juan Mountains and Southwest San Juan Mountains through Tue 12/22 5 PM. Travel could become difficult at times.\nNWS now shows: Snow likely late Monday night into early Tuesday morning near Durango and Bayfield.\nWPC county-average precipitation (liquid equivalent): Days 1–3 (Mon 12/21–Thu 12/24): 0.12\" | Days 4–5 (Thu 12/24–Sat 12/26): 0.00\" | Days 6–7 (Sat 12/26–Mon 12/28): 0.00\"\nCurrent RRFS map/table unavailable.",
+      "text": "LPC WEATHER | Tue 12/22, 6:34 AM MST\nSummary: NWS Winter Weather Advisory for Northwest San Juan Mountains and Southwest San Juan Mountains through Tue 12/22 5 PM. Travel could become difficult at times.\nWPC county-average precipitation (liquid equivalent): Days 1–3 (Tue 12/22–Fri 12/25): 0.01\" | Days 4–5 (Fri 12/25–Sun 12/27): 0.00\" | Days 6–7 (Sun 12/27–Tue 12/29): 0.00\"",
       "status": "accepted",
       "http_status": 202
     },
     {
       "kind": "weather_text",
-      "text": "LPC SNOW | Mon 12/21, 6:33 PM MST\nTrend (WPC): Increased.\nWPC local odds | Mon 12/21 5 PM–Tue 12/22 5 PM: Valleys: 10–39% for 4+\" · Foothills: 40–69% for 4+\" · High country: 70%+ for 4+\"",
+      "text": "LPC SNOW | Tue 12/22, 6:34 AM MST\nTrend (WPC): Decreased.\nRRFS 84h model: basin precip/rain increased; modeled snow highest Chicago Basin 6.6\".\nWPC local odds | Tue 12/22 5 AM–Wed 12/23 5 AM: Foothills / High country: 10–39% for 4+\"",
+      "status": "accepted",
+      "http_status": 202
+    },
+    {
+      "kind": "rrfs_caption",
+      "text": "RRFS 84h totals: Increased.",
+      "status": "accepted",
+      "http_status": 202
+    },
+    {
+      "kind": "rrfs_caption",
+      "text": "RRFS daily period totals; arrows show change from the previous model run.",
       "status": "accepted",
       "http_status": 202
     }
