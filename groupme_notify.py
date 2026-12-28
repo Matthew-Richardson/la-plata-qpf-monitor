@@ -548,7 +548,7 @@ def distinct_discussion_context(lead,pattern):
 
 def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=False,
                   snow_follow=None,river_follow=None,late=None,rrfs_skip=None,inline_river=None,
-                  rrfs_silent_skip=False):
+                  rrfs_silent_skip=False,rrfs_end=None):
     mode=mode or brief_mode(report,operational,reason,changes,now)
     periods=report['periods']
     period=periods['Days 1-7']
@@ -631,6 +631,8 @@ def weather_brief(report,operational,reason,changes,now,mode=None,rrfs_ready=Fal
         lines.append("WPC snowfall probabilities unavailable.")
     if closing: lines.append(closing)
     if rrfs_skip: lines.append(rrfs_skip)
+    elif rrfs_ready and not late:
+        if coverage:=rrfs_coverage_note(report,rrfs_end): lines.append(coverage)
     return '\n'.join(lines)
 
 
@@ -834,6 +836,29 @@ DRY_TRANSITION = "Returned to dry pattern; routine alerts paused"
 DRY_NOTICE = ("LPC WEATHER | Dry outlook. Morning and evening checks continue, "
               "but GroupMe stays quiet unless weather, rivers, or flood risk materially change.")
 
+def rrfs_coverage_note(report, rrfs_end):
+    """Explain when a posted short-range map misses the main WPC window."""
+    if not rrfs_end:
+        return None
+    try:
+        periods=report['periods']
+        late=periods['Days 6-7']
+        cutoff=wpc_time(rrfs_end)
+        start,end=map(wpc_time,late['valid_period'])
+        if not cutoff<=start<end:
+            return None
+        early=sum(float(periods[key]['average_in'])
+                  for key in ('Day 1','Day 2','Day 3','Days 4-5'))
+        average=float(late['average_in'])
+        if average<0.10 or average<=early:
+            return None
+        local=cutoff.astimezone(ZoneInfo('America/Denver'))
+        return (f"RRFS map/table cover only through {local:%a %-m/%-d at %-I:%M %p %Z}, "
+                "before the main WPC precipitation window.")
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return None
+
+
 def late_precipitation_signal(report, rrfs_end):
     """Flag a meaningful WPC day 6–7 signal after a verified RRFS horizon."""
     if not rrfs_end or snow_summary(report.get('snow',{})):
@@ -920,7 +945,7 @@ def main():
         inline_river=river_for_weather_lead(operational,changes,now,report,river_text)
         texts=[weather_brief(report,operational,reason,changes,now,mode,rrfs_ready or bool(late_alert),
                             snow_follow,river_follow,late if late_alert else None,rrfs_skip,inline_river,
-                            rrfs_silent_skip=os.getenv("RRFS_ZERO_TOTALS")=="true")]
+                            rrfs_silent_skip=os.getenv("RRFS_ZERO_TOTALS")=="true",rrfs_end=rrfs_end)]
         for product in detail_order(mode,snow_follow,bool(river_text and not inline_river),operational,now,report):
             texts.append(river_text if product=='rivers' else
                          snow_brief(report,reason,now,rrfs_ready,args.rrfs_directory,args.rrfs_state))
