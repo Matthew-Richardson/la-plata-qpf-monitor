@@ -1,11 +1,23 @@
 {
-  "run_url": "https://github.com/Matthew-Richardson/la-plata-qpf-monitor/actions/runs/52116093963",
+  "run_url": "https://github.com/Matthew-Richardson/la-plata-qpf-monitor/actions/runs/52202291584",
   "run_attempt": 1,
-  "commit": "125ca9188c1cf6f0f63af1c803bd459465341941",
+  "commit": "6f42696ed28357d460b8ed324a919f31d6552659",
   "messages": [
     {
       "kind": "weather_text",
-      "text": "LPC WEATHER | Sun 12/27, 6:34 AM MST\nSummary: NWS: Snow likely late Friday night, with the higher-chance window into Saturday afternoon near Bayfield and Saturday evening or later near Durango. Snow likely early Saturday morning into Saturday afternoon near Ignacio.\nWPC county-average precipitation (liquid equivalent): Days 1–3 (Sun 12/27–Wed 12/30): 0.00\" | Days 4–5 (Wed 12/30–Fri 1/1): 0.00\" | Days 6–7 (Fri 1/1–Sun 1/3): 0.44\"\nCurrent RRFS map/table unavailable.",
+      "text": "LPC WEATHER | MONITOR | Sun 12/27, 6:28 PM MST\nSummary: NWS: Snow likely early Saturday morning into Saturday afternoon near Durango, Bayfield and Ignacio.\nWPC county-average precipitation (liquid equivalent): Days 1–3 (Sun 12/27–Wed 12/30): 0.00\" | Days 4–5 (Wed 12/30–Fri 1/1): 0.02\" | Days 6–7 (Fri 1/1–Sun 1/3): 0.56\"\nChange: Vallecito increased 0.30\", Los Pinos increased 0.37\", Lemon increased 0.25\", Animas increased 0.32\".",
+      "status": "accepted",
+      "http_status": 202
+    },
+    {
+      "kind": "rrfs_caption",
+      "text": "RRFS 84h totals: Decreased.",
+      "status": "accepted",
+      "http_status": 202
+    },
+    {
+      "kind": "rrfs_caption",
+      "text": "RRFS daily period totals; arrows show change from the previous model run.",
       "status": "accepted",
       "http_status": 202
     }
