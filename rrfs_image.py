@@ -235,25 +235,11 @@ def snow_point_totals(grid, manifest):
             for point in points}
 
 
-def caption(manifest, current=None, previous=None):
-    if not current or not previous or set(current)!=set(previous):
-        return 'RRFS 84h forecast.'
-    differences=[current[b][f]-previous[b][f] for b in current for f in ('qpf','rain')]
-    up=any(d>=.10-1e-9 for d in differences)
-    down=any(d<=-.10+1e-9 for d in differences)
-    label='Mixed changes' if up and down else 'Increased' if up else 'Decreased' if down else 'Unchanged'
-    return 'RRFS 84h totals: '+label+'.'
-
-
 def written_summary(destination, state_path):
     """Brief model context for the separate official WPC snow text."""
     manifest=json.loads((destination/'manifest.json').read_text())
     grid=json.loads((destination/'grid.json').read_text())
     validate_grid(grid,manifest)
-    state=json.loads(state_path.read_text()) if state_path.exists() else {}
-    liquid=caption(manifest,basin_totals(grid),state.get('basin_totals'))
-    comparison=liquid.removeprefix('RRFS 84h totals: ').removesuffix('.').lower()
-    if liquid=='RRFS 84h forecast.': comparison='no prior posted basin comparison'
     snow=snow_point_totals(grid,manifest)
     highest=max(snow.values(),default=0)
     if highest < .05:
@@ -261,7 +247,7 @@ def written_summary(destination, state_path):
     else:
         leaders=[name for name,value in snow.items() if round(value,1)==round(highest,1)]
         snowfall=f"modeled snow highest {'/'.join(leaders[:3])} {highest:.1f}\""
-    return f'RRFS 84h model: basin precip/rain {comparison}; {snowfall}.'
+    return f'RRFS 84h model: {snowfall}.'
 
 
 def post_text(text):
@@ -355,8 +341,8 @@ def send(destination, state_path, now, force=False):
         raise RuntimeError('RRFS image requires GitHub Actions secrets GROUPME_BOT_ID and GROUPME_ACCESS_TOKEN; text delivery is unchanged')
     map_url = upload_image(destination/IMAGE, token)
     table_url = upload_image(destination/TABLE_IMAGE, token)
-    post_image(bot, caption(manifest, totals, state.get('basin_totals')), map_url, 'RRFS map')
-    post_image(bot, 'RRFS daily period totals; arrows show change from the previous model run.', table_url, 'RRFS daily table')
+    post_image(bot, 'RRFS 84-hour precipitation and estimated rainfall', map_url, 'RRFS map')
+    post_image(bot, 'RRFS table', table_url, 'RRFS daily table')
     current_profile = json.loads((destination/'current-profile.json').read_text())
     profiles_path = state_path.parent/'rrfs_model_profiles.json'
     profile_state = json.loads(profiles_path.read_text()) if profiles_path.exists() else {'profiles': []}

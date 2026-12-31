@@ -1,4 +1,3 @@
-from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 import json
 import math
@@ -58,21 +57,7 @@ def test_rain_cannot_exceed_precip(prepared):
     with pytest.raises(ValueError,match='exceeds'):rrfs.validate_grid(g,m)
 
 
-@pytest.mark.parametrize('delta,label',[(0,'Unchanged'),(.09,'Unchanged'),(.1,'Increased'),(-.1,'Decreased')])
-def test_caption_is_short_and_compares_last_delivered_totals(prepared,delta,label):
-    _,m,g=prepared;old=rrfs.basin_totals(g);new=deepcopy(old)
-    for row in new.values():row['qpf']+=delta
-    assert rrfs.caption(m,new,old)=='RRFS 84h totals: '+label+'.'
-    assert rrfs.caption(m,new,None)=='RRFS 84h forecast.'
-
-
-def test_caption_keeps_opposing_basin_changes_explicit(prepared):
-    _,m,g=prepared;old=rrfs.basin_totals(g);new=deepcopy(old)
-    ids=list(new);new[ids[0]]['rain']+=.2;new[ids[1]]['rain']-=.2
-    assert rrfs.caption(m,new,old)=='RRFS 84h totals: Mixed changes.'
-
-
-def test_written_summary_combines_liquid_trend_and_highest_snow(prepared,tmp_path):
+def test_written_summary_reports_snow_without_unmatched_total_trend(prepared,tmp_path):
     directory,manifest,grid=prepared
     state=tmp_path/'state.json'
     previous=rrfs.basin_totals(grid)
@@ -91,7 +76,7 @@ def test_written_summary_combines_liquid_trend_and_highest_snow(prepared,tmp_pat
     values[row*width+col]=5.2
     (directory/'grid.json').write_text(json.dumps(grid))
     text=rrfs.written_summary(directory,state)
-    assert 'basin precip/rain unchanged' in text
+    assert 'basin precip/rain' not in text
     assert 'modeled snow highest Hesperus 5.2"' in text
 
 
@@ -114,6 +99,8 @@ def test_upload_attach_and_deduplicate_only_after_success(prepared,monkeypatch):
     assert posts[0][1]['headers']['X-Access-Token']=='test-token'
     assert posts[2][1]['json']['attachments']==[{'type':'image','url':'https://i.groupme.com/test.png'}]
     assert posts[3][1]['json']['attachments']==[{'type':'image','url':'https://i.groupme.com/test.png'}]
+    assert posts[2][1]['json']['text']=='RRFS 84-hour precipitation and estimated rainfall'
+    assert posts[3][1]['json']['text']=='RRFS table'
     assert json.loads(state.read_text())['basin_totals']==rrfs.basin_totals(prepared[2])
     assert not rrfs.send(p,state,NOW)
     assert len(posts)==4
