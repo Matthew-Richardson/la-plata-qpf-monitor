@@ -1,19 +1,90 @@
 {
   "status": "wet",
   "dry_streak": 0,
-  "last_sent_at": "2026-12-30T06:34:40.139797-07:00",
+  "last_sent_at": "2026-12-30T18:30:57.507416-07:00",
   "last_alert_totals": {
-    "county": 0.494,
-    "Vallecito": 0.75,
-    "Los Pinos": 0.749,
-    "Lemon": 0.75,
-    "Animas": 0.745,
-    "La Plata": 0.837
+    "county": 0.635,
+    "Vallecito": 0.97,
+    "Los Pinos": 0.78,
+    "Lemon": 1.0,
+    "Animas": 0.911,
+    "La Plata": 1.125
   },
   "unchanged_day": "2026-11-29",
-  "snow_signature": [],
-  "snow_elevation_signature": [],
-  "wet_update_slot": "2026-12-30 AM",
+  "snow_signature": [
+    [
+      "Day 3",
+      4,
+      70
+    ],
+    [
+      "Day 3",
+      8,
+      40
+    ],
+    [
+      "Day 3",
+      12,
+      10
+    ]
+  ],
+  "snow_elevation_signature": [
+    [
+      "Day 3",
+      "7,000\u20139,000 ft",
+      4,
+      70
+    ],
+    [
+      "Day 3",
+      "7,000\u20139,000 ft",
+      8,
+      40
+    ],
+    [
+      "Day 3",
+      "7,000\u20139,000 ft",
+      12,
+      10
+    ],
+    [
+      "Day 3",
+      "Above 9,000 ft",
+      4,
+      70
+    ],
+    [
+      "Day 3",
+      "Above 9,000 ft",
+      8,
+      40
+    ],
+    [
+      "Day 3",
+      "Above 9,000 ft",
+      12,
+      10
+    ],
+    [
+      "Day 3",
+      "Below 7,000 ft",
+      4,
+      70
+    ],
+    [
+      "Day 3",
+      "Below 7,000 ft",
+      8,
+      40
+    ],
+    [
+      "Day 3",
+      "Below 7,000 ft",
+      12,
+      10
+    ]
+  ],
+  "wet_update_slot": "2026-12-30 PM",
   "operational": {
     "rivers": {
       "drgc2": {
@@ -21,12 +92,12 @@
         "time": "2027-01-02T10:00:00Z",
         "category": "below action",
         "stage_ft": 2.6,
-        "issued": "2026-12-29T16:10:00Z",
+        "issued": "2026-12-30T15:46:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
-        "baseline_cfs": 348,
-        "baseline_time": "2026-12-30T12:30:00Z",
+        "baseline_cfs": 342,
+        "baseline_time": "2026-12-31T00:30:00Z",
         "baseline_category": "below action",
         "baseline_source": "observed"
       },
@@ -63,12 +134,12 @@
         "time": "2027-01-02T06:00:00Z",
         "category": "below action",
         "stage_ft": 3.5,
-        "issued": "2026-12-29T16:10:00Z",
+        "issued": "2026-12-30T15:46:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
         "baseline_cfs": 14,
-        "baseline_time": "2026-12-30T12:31:00Z",
+        "baseline_time": "2026-12-31T00:32:00Z",
         "baseline_category": "below action",
         "baseline_source": "observed"
       },
@@ -83,30 +154,30 @@
       },
       "lpvc2": {
         "cfs": 351,
-        "time": "2026-12-30T14:00:00Z",
+        "time": "2026-12-31T02:00:00Z",
         "category": "below action",
         "stage_ft": 3.62,
-        "issued": "2026-12-29T16:10:00Z",
+        "issued": "2026-12-30T15:46:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
         "baseline_cfs": 351,
-        "baseline_time": "2026-12-30T12:45:00Z",
+        "baseline_time": "2026-12-31T00:45:00Z",
         "baseline_category": "below action",
         "baseline_source": "observed",
         "baseline_stage_ft": 3.62
       },
       "frvc2": {
         "cfs": 12,
-        "time": "2026-12-30T14:00:00Z",
+        "time": "2026-12-31T02:00:00Z",
         "category": "below action",
         "stage_ft": 1.84,
-        "issued": "2026-12-29T16:10:00Z",
+        "issued": "2026-12-30T15:46:00Z",
         "at_horizon": false,
         "observed": false,
         "forecast_hazard": false,
         "baseline_cfs": 12,
-        "baseline_time": "2026-12-30T12:30:00Z",
+        "baseline_time": "2026-12-31T00:30:00Z",
         "baseline_category": "below action",
         "baseline_source": "observed",
         "baseline_stage_ft": 1.85
@@ -572,25 +643,25 @@
           "open_end": false,
           "phase": "snow"
         },
-        "issued": "2026-12-30T12:26:40+00:00"
+        "issued": "2026-12-31T00:26:38+00:00"
       },
       "Bayfield": {
         "window": {
           "start": "2027-01-02T05:00:00-07:00",
-          "end": "2027-01-02T23:00:00-07:00",
+          "end": "2027-01-03T05:00:00-07:00",
           "open_end": false,
           "phase": "snow"
         },
-        "issued": "2026-12-30T12:26:40+00:00"
+        "issued": "2026-12-31T00:26:38+00:00"
       },
       "Ignacio": {
         "window": {
           "start": "2027-01-02T05:00:00-07:00",
-          "end": "2027-01-02T23:00:00-07:00",
+          "end": "2027-01-03T05:00:00-07:00",
           "open_end": false,
           "phase": "snow"
         },
-        "issued": "2026-12-30T12:26:40+00:00"
+        "issued": "2026-12-31T00:26:38+00:00"
       }
     },
     "reservoirs": {
@@ -622,6 +693,547 @@
     }
   },
   "qpf_area_schema": "gauge-catchments-v1",
-  "snow_point_signature": [],
+  "snow_point_signature": [
+    [
+      "Day 1",
+      "Bayfield",
+      4,
+      0
+    ],
+    [
+      "Day 1",
+      "Bayfield",
+      8,
+      0
+    ],
+    [
+      "Day 1",
+      "Bayfield",
+      12,
+      0
+    ],
+    [
+      "Day 1",
+      "Bondad",
+      4,
+      0
+    ],
+    [
+      "Day 1",
+      "Bondad",
+      8,
+      0
+    ],
+    [
+      "Day 1",
+      "Bondad",
+      12,
+      0
+    ],
+    [
+      "Day 1",
+      "Chicago Basin",
+      4,
+      0
+    ],
+    [
+      "Day 1",
+      "Chicago Basin",
+      8,
+      0
+    ],
+    [
+      "Day 1",
+      "Chicago Basin",
+      12,
+      0
+    ],
+    [
+      "Day 1",
+      "Durango",
+      4,
+      0
+    ],
+    [
+      "Day 1",
+      "Durango",
+      8,
+      0
+    ],
+    [
+      "Day 1",
+      "Durango",
+      12,
+      0
+    ],
+    [
+      "Day 1",
+      "Hesperus",
+      4,
+      0
+    ],
+    [
+      "Day 1",
+      "Hesperus",
+      8,
+      0
+    ],
+    [
+      "Day 1",
+      "Hesperus",
+      12,
+      0
+    ],
+    [
+      "Day 1",
+      "Ignacio",
+      4,
+      0
+    ],
+    [
+      "Day 1",
+      "Ignacio",
+      8,
+      0
+    ],
+    [
+      "Day 1",
+      "Ignacio",
+      12,
+      0
+    ],
+    [
+      "Day 1",
+      "Kennebec Pass",
+      4,
+      0
+    ],
+    [
+      "Day 1",
+      "Kennebec Pass",
+      8,
+      0
+    ],
+    [
+      "Day 1",
+      "Kennebec Pass",
+      12,
+      0
+    ],
+    [
+      "Day 1",
+      "Lemon",
+      4,
+      0
+    ],
+    [
+      "Day 1",
+      "Lemon",
+      8,
+      0
+    ],
+    [
+      "Day 1",
+      "Lemon",
+      12,
+      0
+    ],
+    [
+      "Day 1",
+      "Purgatory",
+      4,
+      0
+    ],
+    [
+      "Day 1",
+      "Purgatory",
+      8,
+      0
+    ],
+    [
+      "Day 1",
+      "Purgatory",
+      12,
+      0
+    ],
+    [
+      "Day 1",
+      "Vallecito",
+      4,
+      0
+    ],
+    [
+      "Day 1",
+      "Vallecito",
+      8,
+      0
+    ],
+    [
+      "Day 1",
+      "Vallecito",
+      12,
+      0
+    ],
+    [
+      "Day 2",
+      "Bayfield",
+      4,
+      0
+    ],
+    [
+      "Day 2",
+      "Bayfield",
+      8,
+      0
+    ],
+    [
+      "Day 2",
+      "Bayfield",
+      12,
+      0
+    ],
+    [
+      "Day 2",
+      "Bondad",
+      4,
+      0
+    ],
+    [
+      "Day 2",
+      "Bondad",
+      8,
+      0
+    ],
+    [
+      "Day 2",
+      "Bondad",
+      12,
+      0
+    ],
+    [
+      "Day 2",
+      "Chicago Basin",
+      4,
+      0
+    ],
+    [
+      "Day 2",
+      "Chicago Basin",
+      8,
+      0
+    ],
+    [
+      "Day 2",
+      "Chicago Basin",
+      12,
+      0
+    ],
+    [
+      "Day 2",
+      "Durango",
+      4,
+      0
+    ],
+    [
+      "Day 2",
+      "Durango",
+      8,
+      0
+    ],
+    [
+      "Day 2",
+      "Durango",
+      12,
+      0
+    ],
+    [
+      "Day 2",
+      "Hesperus",
+      4,
+      0
+    ],
+    [
+      "Day 2",
+      "Hesperus",
+      8,
+      0
+    ],
+    [
+      "Day 2",
+      "Hesperus",
+      12,
+      0
+    ],
+    [
+      "Day 2",
+      "Ignacio",
+      4,
+      0
+    ],
+    [
+      "Day 2",
+      "Ignacio",
+      8,
+      0
+    ],
+    [
+      "Day 2",
+      "Ignacio",
+      12,
+      0
+    ],
+    [
+      "Day 2",
+      "Kennebec Pass",
+      4,
+      0
+    ],
+    [
+      "Day 2",
+      "Kennebec Pass",
+      8,
+      0
+    ],
+    [
+      "Day 2",
+      "Kennebec Pass",
+      12,
+      0
+    ],
+    [
+      "Day 2",
+      "Lemon",
+      4,
+      0
+    ],
+    [
+      "Day 2",
+      "Lemon",
+      8,
+      0
+    ],
+    [
+      "Day 2",
+      "Lemon",
+      12,
+      0
+    ],
+    [
+      "Day 2",
+      "Purgatory",
+      4,
+      0
+    ],
+    [
+      "Day 2",
+      "Purgatory",
+      8,
+      0
+    ],
+    [
+      "Day 2",
+      "Purgatory",
+      12,
+      0
+    ],
+    [
+      "Day 2",
+      "Vallecito",
+      4,
+      0
+    ],
+    [
+      "Day 2",
+      "Vallecito",
+      8,
+      0
+    ],
+    [
+      "Day 2",
+      "Vallecito",
+      12,
+      0
+    ],
+    [
+      "Day 3",
+      "Bayfield",
+      4,
+      10
+    ],
+    [
+      "Day 3",
+      "Bayfield",
+      8,
+      0
+    ],
+    [
+      "Day 3",
+      "Bayfield",
+      12,
+      0
+    ],
+    [
+      "Day 3",
+      "Bondad",
+      4,
+      10
+    ],
+    [
+      "Day 3",
+      "Bondad",
+      8,
+      0
+    ],
+    [
+      "Day 3",
+      "Bondad",
+      12,
+      0
+    ],
+    [
+      "Day 3",
+      "Chicago Basin",
+      4,
+      70
+    ],
+    [
+      "Day 3",
+      "Chicago Basin",
+      8,
+      40
+    ],
+    [
+      "Day 3",
+      "Chicago Basin",
+      12,
+      10
+    ],
+    [
+      "Day 3",
+      "Durango",
+      4,
+      40
+    ],
+    [
+      "Day 3",
+      "Durango",
+      8,
+      10
+    ],
+    [
+      "Day 3",
+      "Durango",
+      12,
+      0
+    ],
+    [
+      "Day 3",
+      "Hesperus",
+      4,
+      70
+    ],
+    [
+      "Day 3",
+      "Hesperus",
+      8,
+      10
+    ],
+    [
+      "Day 3",
+      "Hesperus",
+      12,
+      10
+    ],
+    [
+      "Day 3",
+      "Ignacio",
+      4,
+      10
+    ],
+    [
+      "Day 3",
+      "Ignacio",
+      8,
+      0
+    ],
+    [
+      "Day 3",
+      "Ignacio",
+      12,
+      0
+    ],
+    [
+      "Day 3",
+      "Kennebec Pass",
+      4,
+      70
+    ],
+    [
+      "Day 3",
+      "Kennebec Pass",
+      8,
+      40
+    ],
+    [
+      "Day 3",
+      "Kennebec Pass",
+      12,
+      10
+    ],
+    [
+      "Day 3",
+      "Lemon",
+      4,
+      70
+    ],
+    [
+      "Day 3",
+      "Lemon",
+      8,
+      40
+    ],
+    [
+      "Day 3",
+      "Lemon",
+      12,
+      10
+    ],
+    [
+      "Day 3",
+      "Purgatory",
+      4,
+      70
+    ],
+    [
+      "Day 3",
+      "Purgatory",
+      8,
+      40
+    ],
+    [
+      "Day 3",
+      "Purgatory",
+      12,
+      10
+    ],
+    [
+      "Day 3",
+      "Vallecito",
+      4,
+      70
+    ],
+    [
+      "Day 3",
+      "Vallecito",
+      8,
+      40
+    ],
+    [
+      "Day 3",
+      "Vallecito",
+      12,
+      10
+    ]
+  ],
   "quiet_morning_date": "2026-12-14"
 }
