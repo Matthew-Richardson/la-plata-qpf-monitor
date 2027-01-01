@@ -349,7 +349,8 @@ def official_snow_headline(report,now):
         if odds:
             t,p=max(odds,key=lambda row:(row[1]>=40,row[1],row[0]))
             chance=f'{p}%+' if p>=70 else f'{p}–{39 if p==10 else 69}%'
-            return f'WPC: {chance} chance of {t}"+ snow in {name} ({short_range(period,include_time=True)}).'
+            area=name if name=='part of LPC' else 'parts of '+name
+            return f'WPC: {chance} chance of {t}"+ snow in {area} ({short_range(period,include_time=True)}).'
     return None
 
 def snow_trend(reason):
@@ -359,22 +360,23 @@ def snow_trend(reason):
 
 def terrain_snow_lines(report):
     snow=report.get('snow',{})
-    terrain=(('Below 7,000 ft','Valleys'),('7,000–9,000 ft','Foothills'),
-             ('Above 9,000 ft','High country'))
+    terrain=('Below 7,000 ft','7,000–9,000 ft','Above 9,000 ft')
     bands=snow_elevation_summary(snow)
     lines=[]
     for day in ('Day 1','Day 2','Day 3'):
         profiles={}
         deep=[(p,name) for d,name,t,p in snow_point_summary(snow) if d==day and t==12 and p>=40]
-        for band,name in terrain:
+        for band in terrain:
             odds=[(t,p) for d,b,t,p in bands if d==day and b==band and p>=10]
             if odds:
                 main=max(odds,key=lambda pair:(pair[1]>=40,pair[0]))
                 strong=max(odds,key=lambda pair:(pair[1],pair[0]))
                 profile=tuple(sorted({main,strong}))
-                profiles.setdefault(profile,[]).append(name)
-        groups=[' / '.join(names)+': '+', '.join(chance_label(p,t) for t,p in odds)
-                for odds,names in profiles.items()]
+                profiles.setdefault(profile,[]).append(band)
+        groups=[]
+        for odds,names in profiles.items():
+            label='7,000 ft and above' if names==list(terrain[1:]) else ' / '.join(names)
+            groups.append(f'{label}: '+', '.join(chance_label(p,t) for t,p in odds)+' in some areas')
         # Highlight at most one named high-end exception per forecast window.
         if deep:
             p,name=max(deep)
@@ -384,9 +386,9 @@ def terrain_snow_lines(report):
             county=[(t,p) for d,t,p in snow_summary(snow) if d==day]
             if county:
                 t,p=max(county,key=lambda pair:(pair[1]>=40,pair[0]))
-                groups.append(chance_label(p,t))
+                groups.append(chance_label(p,t)+' in parts of the county')
         if groups:
-            lines.append('WPC local odds | '+short_range(report['periods'][day],include_time=True)+': '+' · '.join(groups))
+            lines.append('WPC snowfall odds | '+short_range(report['periods'][day],include_time=True)+': '+' · '.join(groups))
     return lines
 
 def snow_brief(report,reason,now,rrfs_ready=False,

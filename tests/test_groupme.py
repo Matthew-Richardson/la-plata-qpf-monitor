@@ -1,7 +1,8 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import pytest
-from groupme_notify import decide, message, essentially_no_moisture, brief_mode, weather_brief
+from groupme_notify import (decide, message, essentially_no_moisture, brief_mode,
+                            weather_brief, terrain_snow_lines, official_snow_headline)
 
 def report(q=2.0):
     return {"area_schema":"gauge-catchments-v1",
@@ -282,3 +283,24 @@ def test_late_wpc_signal_after_verified_rrfs_horizon():
     current['periods']['Day 2']['max_in']=0
     current['periods']['Days 6-7'].update(average_in=.05,max_in=.10)
     assert late_precipitation_signal(current,horizon) is None
+
+
+def test_terrain_snow_odds_are_labeled_as_local_not_townwide():
+    current=report()
+    valley={"threshold_in":8,"minimum_probability_pct":70}
+    high={"threshold_in":12,"minimum_probability_pct":70}
+    current["snow"]={
+        "elevation_bands":{"Day 1":{
+            "Below 7,000 ft":[valley],
+            "7,000–9,000 ft":[high],
+            "Above 9,000 ft":[high],
+        }},
+        "point_probabilities":{"Ignacio":{"Day 1":[
+            {"threshold_in":8,"minimum_probability_pct":10}
+        ]}},
+    }
+    line,=terrain_snow_lines(current)
+    assert 'Below 7,000 ft: 70%+ for 8+" in some areas' in line
+    assert '7,000 ft and above: 70%+ for 12+" in some areas' in line
+    assert 'Ignacio' not in line
+    assert 'in parts of the high country' in official_snow_headline(current,MORNING)
