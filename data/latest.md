@@ -1,6 +1,6 @@
 # La Plata County WPC QPF
 
-Generated UTC: 2027-01-01T13:33:56.010803+00:00
+Generated UTC: 2027-01-01T13:44:33.790407+00:00
 
 | Period | Avg (in) | Min (in) | Max (in) | Coverage | WPC issue |
 |---|---:|---:|---:|---:|---|
