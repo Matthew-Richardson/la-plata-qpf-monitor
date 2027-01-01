@@ -112,11 +112,11 @@ def test_snow_headline_uses_official_terrain_and_validity_not_trend():
         {'threshold_in':8,'minimum_probability_pct':70},
         {'threshold_in':12,'minimum_probability_pct':40}]}}}
     text=groupme_notify.weather_brief(r,{},'Snow guidance mixed',[],NOW)
-    assert 'Summary: WPC: Accumulating snow possible in the high country (Mon 10/19 12 PM–Tue 10/20 12 PM).' in text
+    assert 'Summary: WPC: Accumulating snow possible in parts of the high country (Mon 10/19 12 PM–Tue 10/20 12 PM).' in text
     assert '70%' not in text and '8"+ snow' not in text
     assert 'mixed' not in text
     detail=groupme_notify.snow_brief(r,'Snow guidance mixed',NOW)
-    assert 'High country:' in detail and '70' in detail and '8+' in detail
+    assert 'Above 9,000 ft:' in detail and '70' in detail and '8+' in detail
 
 def test_dry_river_stage_alert_leads_over_dry_label():
     r=report(.05)
@@ -428,13 +428,13 @@ def test_snow_probabilities_move_to_separate_lpc_snow_text():
     assert 'WPC point odds' not in weather and '70–100%' not in weather
     assert snow.startswith('LPC SNOW |')
     assert 'Trend (WPC): Increased.' in snow
-    assert 'Valleys: 40–69% for 4+"' in snow
-    assert 'High country: 70%+ for 4+", 40–69% for 8+"' in snow
+    assert 'Below 7,000 ft: 40–69% for 4+" in some areas' in snow
+    assert 'Above 9,000 ft: 70%+ for 4+", 40–69% for 8+" in some areas' in snow
     assert 'Purgatory' not in snow and 'Durango' not in snow
     bands=current['snow']['elevation_bands']['Day 1']
     bands['7,000–9,000 ft']=bands['Above 9,000 ft']
     snow=groupme_notify.snow_brief(current,'Snow guidance increased',NOW)
-    assert 'Foothills / High country:' in snow and snow.count('40–69% for 8+"')==1
+    assert '7,000 ft and above:' in snow and snow.count('40–69% for 8+"')==1
 
 def test_stage_labels_are_in_every_river_brief_even_if_unchanged():
     for category,label in [('action','ACTION STAGE'),('minor','MINOR FLOOD STAGE'),
